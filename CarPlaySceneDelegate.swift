@@ -8,11 +8,17 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     var interfaceController: CPInterfaceController?
 
     private var refreshTimer: Timer?
-    /// Bestehendes Template wird bei jedem Refresh nur noch aktualisiert (title/items/actions),
+    /// Bestehendes Template wird bei jedem Refresh nur noch aktualisiert (title/sections/buttons),
     /// statt per setRootTemplate komplett ersetzt zu werden – sonst zappelt/blinkt der Bildschirm
     /// alle 5 Sekunden sichtbar, weil CarPlay das komplette Template neu einblendet.
-    private var currentTemplate: CPInformationTemplate?
+    private var currentTemplate: CPListTemplate?
     private static let appGroup = "group.de.tommwagner.fahrtkosten"
+
+    /// Echte SF-Symbol-Icons statt Emoji-Text für die Listenzeilen (immer getemplated,
+    /// damit CarPlay sie in der jeweils passenden Vordergrundfarbe einfärbt).
+    private func symbol(_ name: String) -> UIImage? {
+        UIImage(systemName: name)?.withRenderingMode(.alwaysTemplate)
+    }
 
     // MARK: - Connect / Disconnect
     func templateApplicationScene(_ scene: CPTemplateApplicationScene,
@@ -85,8 +91,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let active   = CarPlayDataAccess.activeTrip()
         let gps      = readGPSState()
 
-        var items: [CPInformationItem] = []
-        var actions: [CPTextButton]    = []
+        var listItems: [CPListItem] = []
+        var trailingButtons: [CPBarButton] = []
 
         // ── Aktive Siri-Fahrt ──────────────────────────────────────
         if let trip = active {
@@ -98,14 +104,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 ? String(format: "%d:%02d:%02d", h, m, s)
                 : String(format: "%02d:%02d", m, s)
 
-            items.append(CPInformationItem(title: "🔴 Fahrt läuft", detail: "→ \(trip.to)"))
-            items.append(CPInformationItem(title: "Fahrzeit", detail: timeStr))
+            listItems.append(CPListItem(text: "Fahrt läuft", detailText: "→ \(trip.to)", image: symbol("record.circle")))
+            listItems.append(CPListItem(text: "Fahrzeit", detailText: timeStr, image: symbol("clock.fill")))
 
-            let stopBtn = CPTextButton(title: "Fahrt stoppen",
-                                       textStyle: .confirm) { [weak self] _ in
+            trailingButtons.append(CPBarButton(title: "Fahrt stoppen") { [weak self] _ in
                 self?.stopActiveTripFromCarPlay(trip: trip)
-            }
-            actions.append(stopBtn)
+            })
 
         // ── GPS-Aufzeichnung läuft ─────────────────────────────────
         } else if gps.recording {
@@ -119,41 +123,34 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             let avgSpeed = gps.elapsed > 10 ? gps.km / (Double(gps.elapsed) / 3600.0) : 0.0
             let tripEuro = carPlayEuro(gps.km * CarPlayDataAccess.kmRate())
 
-            items.append(CPInformationItem(title: "⚡ \(Int(gps.speedKmh)) km/h",           detail: "Ø \(Int(avgSpeed)) km/h"))
-            items.append(CPInformationItem(title: "📍 \(gpsDistanceFormatted(gps.km))",     detail: "⏱ \(timeStr)"))
-            items.append(CPInformationItem(title: "💶 \(tripEuro)",                          detail: "📅 \(carPlayEuro(monthly.monthEuro))"))
+            listItems.append(CPListItem(text: "\(Int(gps.speedKmh)) km/h", detailText: "Ø \(Int(avgSpeed)) km/h", image: symbol("speedometer")))
+            listItems.append(CPListItem(text: gpsDistanceFormatted(gps.km), detailText: "Dauer \(timeStr)", image: symbol("location.fill")))
+            listItems.append(CPListItem(text: tripEuro, detailText: "Monat \(carPlayEuro(monthly.monthEuro))", image: symbol("eurosign.circle.fill")))
 
-            // Pause / Weiter Button
-            let pauseResumeBtn: CPTextButton
-            if gps.paused {
-                pauseResumeBtn = CPTextButton(title: "▶ Weiter", textStyle: .confirm) { _ in
-                    LocationTracker.shared.resumeTracking()
-                }
-            } else {
-                pauseResumeBtn = CPTextButton(title: "⏸ Pause", textStyle: .normal) { _ in
-                    LocationTracker.shared.pauseTracking()
-                }
-            }
-            actions.append(pauseResumeBtn)
-
-            let stopGPSBtn = CPTextButton(title: "⏹ Stoppen", textStyle: .cancel) { [weak self] _ in
+            trailingButtons.append(CPBarButton(title: "Stoppen") { [weak self] _ in
                 self?.stopGPSFromCarPlay()
+            })
+            if gps.paused {
+                trailingButtons.append(CPBarButton(title: "Weiter") { _ in
+                    LocationTracker.shared.resumeTracking()
+                })
+            } else {
+                trailingButtons.append(CPBarButton(title: "Pause") { _ in
+                    LocationTracker.shared.pauseTracking()
+                })
             }
-            actions.append(stopGPSBtn)
 
         // ── Bereit → GPS starten anbieten ─────────────────────────
         } else {
-            items.append(CPInformationItem(title: "Heute", detail: "\(Int(monthly.monthKm)) km · \(monthly.tripCount) Fahrten"))
-            items.append(CPInformationItem(title: "Erstattung", detail: carPlayEuro(monthly.monthEuro)))
+            listItems.append(CPListItem(text: "Heute", detailText: "\(Int(monthly.monthKm)) km · \(monthly.tripCount) Fahrten", image: symbol("car.fill")))
+            listItems.append(CPListItem(text: "Erstattung", detailText: carPlayEuro(monthly.monthEuro), image: symbol("eurosign.circle.fill")))
 
-            let startGPSBtn = CPTextButton(title: "🛰 GPS starten",
-                                           textStyle: .confirm) { [weak self] _ in
+            trailingButtons.append(CPBarButton(title: "GPS starten") { [weak self] _ in
                 self?.startGPSFromCarPlay()
-            }
-            actions.append(startGPSBtn)
+            })
         }
 
-        // Monatsdaten sind bereits in den 6 Kacheln enthalten (📅 Monat gesamt)
+        listItems.forEach { $0.accessoryType = .none }
 
         // ── Template ───────────────────────────────────────────────
         let title = active != nil
@@ -164,17 +161,16 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
         // Bestehendes Template nur aktualisieren statt komplett neu zu setzen – verhindert das
         // sichtbare Zappeln alle 5 Sekunden, das durch ein wiederholtes setRootTemplate entsteht.
-        if let existing = currentTemplate {
-            existing.title = title
-            existing.items = items
-            existing.actions = actions
+        // CPListTemplate.title lässt sich anders als bei CPInformationTemplate nicht nachträglich
+        // setzen – bei echtem Statuswechsel (z. B. "Fahrtkosten" → "Fahrtkosten GPS") muss das
+        // Template neu gesetzt werden; innerhalb desselben Status (gleicher Titel) reicht ein
+        // Update von Sections/Buttons, um das sichtbare Zappeln alle 5 Sekunden zu vermeiden.
+        if let existing = currentTemplate, existing.title == title {
+            existing.trailingNavigationBarButtons = trailingButtons
+            existing.updateSections([CPListSection(items: listItems)])
         } else {
-            let tpl = CPInformationTemplate(
-                title: title,
-                layout: .leading,
-                items: items,
-                actions: actions
-            )
+            let tpl = CPListTemplate(title: title, sections: [CPListSection(items: listItems)])
+            tpl.trailingNavigationBarButtons = trailingButtons
             currentTemplate = tpl
             interfaceController?.setRootTemplate(tpl, animated: false, completion: nil)
         }
