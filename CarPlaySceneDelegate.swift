@@ -20,6 +20,13 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         UIImage(systemName: name)?.withRenderingMode(.alwaysTemplate)
     }
 
+    /// Farbige Icons für die Action-Zeilen (Start/Pause/Stop) – bewusst NICHT getemplated,
+    /// damit CarPlay die hier gesetzte Farbe (grün/orange/rot) beibehält statt sie auf die
+    /// einheitliche Vordergrundfarbe der Liste umzufärben.
+    private func coloredSymbol(_ name: String, _ color: UIColor) -> UIImage? {
+        UIImage(systemName: name)?.withTintColor(color, renderingMode: .alwaysOriginal)
+    }
+
     // MARK: - Connect / Disconnect
     func templateApplicationScene(_ scene: CPTemplateApplicationScene,
                                   didConnect interfaceController: CPInterfaceController) {
@@ -92,7 +99,6 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let gps      = readGPSState()
 
         var listItems: [CPListItem] = []
-        var trailingButtons: [CPBarButton] = []
 
         // ── Aktive Siri-Fahrt ──────────────────────────────────────
         if let trip = active {
@@ -107,9 +113,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             listItems.append(CPListItem(text: "Fahrt läuft", detailText: "→ \(trip.to)", image: symbol("record.circle")))
             listItems.append(CPListItem(text: "Fahrzeit", detailText: timeStr, image: symbol("clock.fill")))
 
-            trailingButtons.append(CPBarButton(title: "Fahrt stoppen") { [weak self] _ in
+            let stopItem = CPListItem(text: "Fahrt stoppen", detailText: nil, image: coloredSymbol("stop.circle.fill", .systemRed))
+            stopItem.handler = { [weak self] _, completion in
                 self?.stopActiveTripFromCarPlay(trip: trip)
-            })
+                completion()
+            }
+            listItems.append(stopItem)
 
         // ── GPS-Aufzeichnung läuft ─────────────────────────────────
         } else if gps.recording {
@@ -127,17 +136,29 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             listItems.append(CPListItem(text: gpsDistanceFormatted(gps.km), detailText: "Dauer \(timeStr)", image: symbol("location.fill")))
             listItems.append(CPListItem(text: tripEuro, detailText: "Monat \(carPlayEuro(monthly.monthEuro))", image: symbol("eurosign.circle.fill")))
 
-            trailingButtons.append(CPBarButton(title: "Stoppen") { [weak self] _ in
+            let stopItem = CPListItem(text: "Stoppen", detailText: nil, image: coloredSymbol("stop.circle.fill", .systemRed))
+            stopItem.handler = { [weak self] _, completion in
                 self?.stopGPSFromCarPlay()
-            })
+                completion()
+            }
+            listItems.append(stopItem)
+
             if gps.paused {
-                trailingButtons.append(CPBarButton(title: "Weiter") { _ in
+                let resumeItem = CPListItem(text: "Weiter", detailText: nil, image: coloredSymbol("play.circle.fill", .systemGreen))
+                resumeItem.handler = { [weak self] _, completion in
                     LocationTracker.shared.resumeTracking()
-                })
+                    self?.renderDashboard()
+                    completion()
+                }
+                listItems.append(resumeItem)
             } else {
-                trailingButtons.append(CPBarButton(title: "Pause") { _ in
+                let pauseItem = CPListItem(text: "Pause", detailText: nil, image: coloredSymbol("pause.circle.fill", .systemOrange))
+                pauseItem.handler = { [weak self] _, completion in
                     LocationTracker.shared.pauseTracking()
-                })
+                    self?.renderDashboard()
+                    completion()
+                }
+                listItems.append(pauseItem)
             }
 
         // ── Bereit → GPS starten anbieten ─────────────────────────
@@ -145,9 +166,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             listItems.append(CPListItem(text: "Heute", detailText: "\(Int(monthly.monthKm)) km · \(monthly.tripCount) Fahrten", image: symbol("car.fill")))
             listItems.append(CPListItem(text: "Erstattung", detailText: carPlayEuro(monthly.monthEuro), image: symbol("eurosign.circle.fill")))
 
-            trailingButtons.append(CPBarButton(title: "GPS starten") { [weak self] _ in
+            let startItem = CPListItem(text: "GPS starten", detailText: nil, image: coloredSymbol("play.circle.fill", .systemGreen))
+            startItem.handler = { [weak self] _, completion in
                 self?.startGPSFromCarPlay()
-            })
+                completion()
+            }
+            listItems.append(startItem)
         }
 
         listItems.forEach { $0.accessoryType = .none }
@@ -166,11 +190,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // Template neu gesetzt werden; innerhalb desselben Status (gleicher Titel) reicht ein
         // Update von Sections/Buttons, um das sichtbare Zappeln alle 5 Sekunden zu vermeiden.
         if let existing = currentTemplate, existing.title == title {
-            existing.trailingNavigationBarButtons = trailingButtons
             existing.updateSections([CPListSection(items: listItems)])
         } else {
             let tpl = CPListTemplate(title: title, sections: [CPListSection(items: listItems)])
-            tpl.trailingNavigationBarButtons = trailingButtons
             currentTemplate = tpl
             interfaceController?.setRootTemplate(tpl, animated: false, completion: nil)
         }
