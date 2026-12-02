@@ -1263,83 +1263,29 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.58 Build 106 – aktuell -->
+<!-- 1.17.53 Build 102 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.58
+        Version 1.17.53
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Kettenprüfung, überprüfbare Signaturen, zweiter Zeitstempel-Anbieter</div>
+      <div class="preview-text">Fahrtenbuch-Export, Kunde/Geschäftspartner, CarPlay-Auto-Stopp, Kettenprüfung</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 106</span>
+    <span class="build-info">Dezember 2026 · Build 102</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-new">NEU</span> <strong>Eigenständiger Fahrtenbuch-Export:</strong> Im Fahrtenbuchmodus gibt es jetzt einen eigenen Export (PDF &amp; CSV), der ausschließlich das Fahrtenbuch enthält – Datum, Von/Nach mit Adresse, Kunde, Anlass/Zweck, Kilometerstand Start/Ende, gefahrene km, geschäftlich/privat sowie Zeitstempel der Ersterfassung, inklusive Anhang mit dem vollständigen Änderungsprotokoll der Fahrten.</li>
+      <li><span class="badge-new">NEU</span> <strong>Kunde / Geschäftspartner:</strong> Im Fahrt-Formular lässt sich jetzt optional ein Kunde bzw. Geschäftspartner erfassen – erscheint auch als eigene Spalte im Fahrtenbuch-Export.</li>
+      <li><span class="badge-new">NEU</span> <strong>CarPlay: automatisches Stoppen:</strong> Trennt sich CarPlay während einer laufenden GPS-Fahrt, wird nach einer kurzen Gnadenfrist automatisch gestoppt, geocodiert und als Fahrt gespeichert – ganz ohne dass das Telefon dafür entsperrt oder die App geöffnet werden muss. Beim nächsten Öffnen der App öffnet sich wie bisher das Bearbeiten-Sheet zur Kontrolle.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Backup enthielt kein Änderungsprotokoll:</strong> Das Backup sicherte bisher nur die Fahrten und übrigen Daten, nicht aber das Änderungsprotokoll des Fahrtenbuchmodus (Hash-Kette, Signaturen, Zeitstempel). Beim Wiederherstellen auf einem anderen Gerät ging dadurch die komplette Nachvollziehbarkeits-Historie verloren. Backups enthalten das Änderungsprotokoll jetzt; ältere Backups lassen sich weiterhin einspielen, die bestehende Historie bleibt dabei erhalten.</li>
       <li><span class="badge-new">NEU</span> <strong>Kettenprüfung des Änderungsprotokolls:</strong> Die Hash-Kette des Fahrtenbuchmodus wird jetzt tatsächlich nachgerechnet, nicht nur beim Anlegen gebildet. Der Fahrtenbuch-Export (PDF &amp; CSV) zeigt beim Erstellen eine automatische Prüfung „Kette und Signaturen unverändert" bzw. warnt, ab welchem Eintrag die Kette unterbrochen ist.</li>
       <li><span class="badge-new">NEU</span> <strong>Signaturen sind jetzt überprüfbar:</strong> Jeder Änderungseintrag speichert den öffentlichen Schlüssel mit, mit dem er signiert wurde. Die Signatur lässt sich damit erstmals tatsächlich verifizieren.</li>
       <li><span class="badge-new">NEU</span> <strong>Zweiter, unabhängiger Zeitstempel-Anbieter:</strong> Neben freetsa.org wird zusätzlich beim DFN-Verein (Deutsches Forschungsnetz) ein RFC-3161-Zeitstempel angefragt. Fällt ein Anbieter aus, bleibt die zeitliche Verankerung über den anderen bestehen.</li>
-      <li><span class="badge-fix">FIX</span> <strong>Zeitstempel-Rundung im Backup:</strong> Das Backup rundete Datumswerte beim Speichern auf volle Sekunden, wodurch die neue Kettenprüfung nach einer Wiederherstellung fälschlich eine Manipulation gemeldet hätte. Zeitstempel werden jetzt mit voller Genauigkeit gesichert.</li>
-    </ul>
-  </div>
-</details>
-
-<hr>
-
-<!-- 1.17.57 Build 105 -->
-<details>
-  <summary>
-    <div class="summary-inner">
-      <div class="version-title">Version 1.17.57</div>
-      <div class="preview-text">Backup enthält jetzt auch das Änderungsprotokoll</div>
-    </div>
-    <span class="build-info">Dezember 2026 · Build 105</span>
-    <span class="chevron">›</span>
-  </summary>
-  <div class="detail-content">
-    <ul>
-      <li><span class="badge-fix">FIX</span> <strong>Backup enthielt kein Änderungsprotokoll:</strong> Das Backup sicherte bisher nur die Fahrten und übrigen Daten, nicht aber das Änderungsprotokoll des Fahrtenbuchmodus (Hash-Kette, Signaturen, Zeitstempel). Beim Wiederherstellen auf einem anderen Gerät ging dadurch die komplette Nachvollziehbarkeits-Historie verloren. Backups enthalten das Änderungsprotokoll jetzt; ältere Backups lassen sich weiterhin einspielen, die bestehende Historie bleibt dabei erhalten.</li>
-    </ul>
-  </div>
-</details>
-
-<hr>
-
-<!-- 1.17.56 Build 104 -->
-<details>
-  <summary>
-    <div class="summary-inner">
-      <div class="version-title">Version 1.17.56</div>
-      <div class="preview-text">CarPlay: automatisches Stoppen der GPS-Aufzeichnung</div>
-    </div>
-    <span class="build-info">Dezember 2026 · Build 104</span>
-    <span class="chevron">›</span>
-  </summary>
-  <div class="detail-content">
-    <ul>
-      <li><span class="badge-new">NEU</span> <strong>CarPlay: automatisches Stoppen:</strong> Trennt sich CarPlay während einer laufenden GPS-Fahrt, wird nach einer kurzen Gnadenfrist automatisch gestoppt, geocodiert und als Fahrt gespeichert – ganz ohne dass das Telefon dafür entsperrt oder die App geöffnet werden muss. Beim nächsten Öffnen der App öffnet sich wie bisher das Bearbeiten-Sheet zur Kontrolle.</li>
-    </ul>
-  </div>
-</details>
-
-<hr>
-
-<!-- 1.17.55 Build 103 -->
-<details>
-  <summary>
-    <div class="summary-inner">
-      <div class="version-title">Version 1.17.55</div>
-      <div class="preview-text">Eigenständiger Fahrtenbuch-Export (PDF &amp; CSV) · Kunde/Geschäftspartner</div>
-    </div>
-    <span class="build-info">Dezember 2026 · Build 103</span>
-    <span class="chevron">›</span>
-  </summary>
-  <div class="detail-content">
-    <ul>
-      <li><span class="badge-new">NEU</span> <strong>Kunde / Geschäftspartner:</strong> Im Fahrt-Formular lässt sich jetzt optional ein Kunde bzw. Geschäftspartner erfassen – erscheint auch als eigene Spalte im Fahrtenbuch-Export.</li>
-      <li><span class="badge-new">NEU</span> <strong>Eigenständiger Fahrtenbuch-Export:</strong> Im Fahrtenbuchmodus gibt es jetzt einen eigenen Export (PDF &amp; CSV), der ausschließlich das Fahrtenbuch enthält – Datum, Von/Nach mit Adresse, Anlass/Zweck, Kilometerstand Start/Ende, gefahrene km, geschäftlich/privat sowie Zeitstempel der Ersterfassung, inklusive Anhang mit dem vollständigen Änderungsprotokoll der Fahrten.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Zeitstempel-Rundung im Backup:</strong> Das Backup rundete Datumswerte beim Speichern auf volle Sekunden, wodurch die Kettenprüfung nach einer Wiederherstellung fälschlich eine Manipulation gemeldet hätte. Zeitstempel werden jetzt mit voller Genauigkeit gesichert.</li>
     </ul>
   </div>
 </details>
