@@ -28,6 +28,33 @@ enum FahrtenbuchSigner {
         }
     }
 
+    /// Hex-kodierter öffentlicher Schlüssel (unkomprimierte x9.63-Form, 65 Byte: 0x04 + X + Y) zum
+    /// aktuell aktiven privaten Schlüssel dieses Geräts. Der private Schlüssel selbst verlässt die
+    /// Hardware nie – der öffentliche darf und muss aber weitergegeben werden, sonst ließe sich
+    /// `deviceSignature` nie von irgendjemandem nachprüfen. Wird pro Änderungseintrag mit
+    /// gespeichert (ChangeLogEntry.devicePublicKey), nicht nur einmal zentral abgelegt.
+    static func publicKeyHex() -> String {
+        if SecureEnclave.isAvailable {
+            guard let key = loadOrCreateSecureEnclaveKey() else { return "" }
+            return key.publicKey.x963Representation.map { String(format: "%02x", $0) }.joined()
+        } else {
+            guard let key = loadOrCreateSoftwareKey() else { return "" }
+            return key.publicKey.x963Representation.map { String(format: "%02x", $0) }.joined()
+        }
+    }
+
+    /// Prüft eine Signatur gegen Hash und (im Eintrag mitgespeicherten) öffentlichen Schlüssel.
+    /// Bewusst zustandslos und ohne Zugriff auf die Keychain dieses Geräts – funktioniert deshalb
+    /// identisch für Einträge, die auf einem anderen oder längst ersetzten Gerät signiert wurden.
+    static func verify(signatureHex: String, hashHex: String, publicKeyHex: String) -> Bool {
+        guard let sigData = Data(hexString: signatureHex), !sigData.isEmpty,
+              let keyData = Data(hexString: publicKeyHex), !keyData.isEmpty,
+              let publicKey = try? P256.Signing.PublicKey(x963Representation: keyData),
+              let signature = try? P256.Signing.ECDSASignature(rawRepresentation: sigData)
+        else { return false }
+        return publicKey.isValidSignature(signature, for: Data(hashHex.utf8))
+    }
+
     private static func loadOrCreateSecureEnclaveKey() -> SecureEnclave.P256.Signing.PrivateKey? {
         if let data = readKeychain(), let key = try? SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: data) {
             return key

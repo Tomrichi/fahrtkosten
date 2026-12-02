@@ -1263,14 +1263,36 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.57 Build 105 – aktuell -->
+<!-- 1.17.58 Build 106 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.57
+        Version 1.17.58
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Kettenprüfung, überprüfbare Signaturen, zweiter Zeitstempel-Anbieter</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 106</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-new">NEU</span> <strong>Kettenprüfung des Änderungsprotokolls:</strong> Die Hash-Kette des Fahrtenbuchmodus wird jetzt tatsächlich nachgerechnet, nicht nur beim Anlegen gebildet. Der Fahrtenbuch-Export (PDF &amp; CSV) zeigt beim Erstellen eine automatische Prüfung „Kette und Signaturen unverändert" bzw. warnt, ab welchem Eintrag die Kette unterbrochen ist.</li>
+      <li><span class="badge-new">NEU</span> <strong>Signaturen sind jetzt überprüfbar:</strong> Jeder Änderungseintrag speichert den öffentlichen Schlüssel mit, mit dem er signiert wurde. Die Signatur lässt sich damit erstmals tatsächlich verifizieren.</li>
+      <li><span class="badge-new">NEU</span> <strong>Zweiter, unabhängiger Zeitstempel-Anbieter:</strong> Neben freetsa.org wird zusätzlich beim DFN-Verein (Deutsches Forschungsnetz) ein RFC-3161-Zeitstempel angefragt. Fällt ein Anbieter aus, bleibt die zeitliche Verankerung über den anderen bestehen.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Zeitstempel-Rundung im Backup:</strong> Das Backup rundete Datumswerte beim Speichern auf volle Sekunden, wodurch die neue Kettenprüfung nach einer Wiederherstellung fälschlich eine Manipulation gemeldet hätte. Zeitstempel werden jetzt mit voller Genauigkeit gesichert.</li>
+    </ul>
+  </div>
+</details>
+
+<hr>
+
+<!-- 1.17.57 Build 105 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.57</div>
       <div class="preview-text">Backup enthält jetzt auch das Änderungsprotokoll</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 105</span>

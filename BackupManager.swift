@@ -62,6 +62,38 @@ struct AppBackup: Codable {
     }
 }
 
+// MARK: - Datumscodierung mit Sekundenbruchteilen
+// Die Hashes im Änderungsprotokoll rechnen den Zeitstempel bis auf die Millisekunde genau ein
+// (siehe DataStore.logChange: String(timestamp.timeIntervalSince1970)). Reines ISO-8601 ohne
+// Sekundenbruchteile (Swifts .iso8601-Strategie) würde beim Zurückspielen eines Backups den
+// Zeitstempel auf volle Sekunden runden – die nachträgliche Kettenprüfung würde dann jeden
+// restaurierten Eintrag fälschlich als manipuliert melden, obwohl nur gerundet wurde. Beim
+// Decodieren wird trotzdem auch das knappere Format akzeptiert (Alt-Backups, Android-Import).
+enum BackupDateCoding {
+    private static let fractional: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private static let plain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    static let encoding = JSONEncoder.DateEncodingStrategy.custom { date, encoder in
+        var container = encoder.singleValueContainer()
+        try container.encode(fractional.string(from: date))
+    }
+
+    static let decoding = JSONDecoder.DateDecodingStrategy.custom { decoder in
+        let container = try decoder.singleValueContainer()
+        let s = try container.decode(String.self)
+        if let d = fractional.date(from: s) ?? plain.date(from: s) { return d }
+        throw DecodingError.dataCorruptedError(in: container, debugDescription: "Ungültiges Datum: \(s)")
+    }
+}
+
 // MARK: - Android-Backup → iOS-Format
 /// Wandelt eine Sicherung der Android-App (snake_case, Zeitstempel in ms) in das iOS-Backup-Format
 /// um, damit sie sich beim Gerätewechsel (Android → iPhone) einspielen lässt.
@@ -429,7 +461,7 @@ class BackupManager: ObservableObject {
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = .prettyPrinted
-        encoder.dateEncodingStrategy = .iso8601
+        encoder.dateEncodingStrategy = BackupDateCoding.encoding
         return try? encoder.encode(backup)
     }
 
@@ -523,7 +555,7 @@ class BackupManager: ObservableObject {
                 fromAndroid = true
             }
             let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
+            decoder.dateDecodingStrategy = BackupDateCoding.decoding
             let backup = try decoder.decode(AppBackup.self, from: data)
             // Früher gelöschte Einträge bekommen neue IDs, damit der iCloud-Abgleich sie nicht
             // wieder als „gelöscht“ entfernt.

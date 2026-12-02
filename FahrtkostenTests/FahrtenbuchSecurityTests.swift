@@ -38,6 +38,13 @@ final class FahrtenbuchSecurityTests: XCTestCase {
         XCTAssertNotEqual(der1, der2, "Nonce muss pro Anfrage zufällig sein")
     }
 
+    func testProvidersHaveDistinctEndpoints() {
+        XCTAssertNotEqual(TSAClient.Provider.freeTSA.endpoint, TSAClient.Provider.dfn.endpoint,
+            "Zwei unabhängige Anbieter dürfen nicht auf denselben Endpunkt zeigen")
+        XCTAssertEqual(TSAClient.Provider.freeTSA.endpoint.host, "freetsa.org")
+        XCTAssertEqual(TSAClient.Provider.dfn.endpoint.host, "zeitstempel.dfn.de")
+    }
+
     // MARK: - FahrtenbuchSigner
 
     func testSignatureIsVerifiableWithItsOwnPublicKey() {

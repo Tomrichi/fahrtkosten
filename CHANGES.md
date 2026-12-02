@@ -2,6 +2,15 @@
 
 ---
 
+## Version 1.17.58 Build 106 (Dezember 2026)
+
+- **Neu: Kettenprüfung des Änderungsprotokolls** – Die Hash-Kette des Fahrtenbuchmodus wird jetzt tatsächlich nachgerechnet, nicht nur beim Anlegen gebildet: Der Fahrtenbuch-Export (PDF & CSV) zeigt beim Erstellen eine automatische Prüfung „Kette und Signaturen unverändert" bzw. warnt, ab welchem Eintrag die Kette unterbrochen ist.
+- **Neu: Signaturen sind jetzt überprüfbar** – Jeder Änderungseintrag speichert künftig den öffentlichen Schlüssel, mit dem er signiert wurde, mit. Die Signatur lässt sich damit erstmals tatsächlich verifizieren (vorher gab es nur die Signatur selbst, aber keine Möglichkeit, sie zu prüfen).
+- **Neu: Zweiter, unabhängiger Zeitstempel-Anbieter** – Neben freetsa.org wird jetzt zusätzlich beim DFN-Verein (Deutsches Forschungsnetz) ein RFC-3161-Zeitstempel angefragt. Fällt ein Anbieter aus, bleibt die zeitliche Verankerung über den anderen bestehen.
+- **Fehlerbehebung: Zeitstempel-Rundung im Backup** – Das Backup rundete Datumswerte beim Speichern auf volle Sekunden, wodurch die neue Kettenprüfung nach einer Wiederherstellung fälschlich eine Manipulation gemeldet hätte. Zeitstempel werden jetzt mit voller Genauigkeit gesichert.
+
+---
+
 ## Version 1.17.57 Build 105 (Dezember 2026)
 
 - **Fehlerbehebung: Backup enthielt kein Änderungsprotokoll** – Das Backup (Einstellungen → Backup) sicherte bisher nur die Fahrten und übrigen Daten, nicht aber das Änderungsprotokoll des Fahrtenbuchmodus (Hash-Kette, Signaturen, Zeitstempel). Beim Wiederherstellen eines Backups auf einem anderen Gerät ging dadurch die komplette Nachvollziehbarkeits-Historie verloren. Backups ab sofort mit Änderungsprotokoll (Version 6); ältere Backups lassen sich weiterhin einspielen, die bestehende Historie bleibt dabei erhalten.

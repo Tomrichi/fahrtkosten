@@ -717,6 +717,34 @@ class DataStore: ObservableObject {
     /// Hängt bei aktivem Fahrtenbuchmodus einen unveränderlichen, mit dem vorherigen Eintrag
     /// verketteten Änderungseintrag an (siehe ChangeLogEntry). `before`/`after` sind nil, wenn
     /// der Eintrag neu angelegt bzw. gelöscht wurde. Kein Logging, solange der Modus aus ist.
+    /// Berechnet den Hash eines regulären (nicht .rollbackDetected) Änderungseintrags – exakt
+    /// dieselbe Bildungsregel wie beim ursprünglichen Anlegen. Wird sowohl beim Anhängen neuer
+    /// Einträge (hier) als auch bei der nachträglichen Kettenprüfung (verifyChangeLogIntegrity)
+    /// verwendet, damit beide garantiert nie auseinanderlaufen.
+    nonisolated static func changeHash(
+        previousHash: String, entityType: LoggedEntityType, entityID: UUID,
+        changeType: ChangeType, timestamp: Date, snapshotBefore: Data?, snapshotAfter: Data?
+    ) -> String {
+        var hasher = SHA256()
+        hasher.update(data: Data(previousHash.utf8))
+        hasher.update(data: Data(entityType.rawValue.utf8))
+        hasher.update(data: Data(entityID.uuidString.utf8))
+        hasher.update(data: Data(changeType.rawValue.utf8))
+        hasher.update(data: Data(String(timestamp.timeIntervalSince1970).utf8))
+        if let snapshotBefore { hasher.update(data: snapshotBefore) }
+        if let snapshotAfter  { hasher.update(data: snapshotAfter) }
+        return hasher.finalize().compactMap { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Berechnet den Hash eines .rollbackDetected-Eintrags – eigene, einfachere Bildungsregel
+    /// ohne Entität/Snapshot, da er keine fachliche Änderung beschreibt.
+    nonisolated static func rollbackHash(previousHash: String) -> String {
+        var hasher = SHA256()
+        hasher.update(data: Data(previousHash.utf8))
+        hasher.update(data: Data("rollbackDetected".utf8))
+        return hasher.finalize().compactMap { String(format: "%02x", $0) }.joined()
+    }
+
     private func logChange<E: Codable>(_ entityType: LoggedEntityType, id: UUID, before: E?, after: E?, changeReason: String? = nil) {
         guard fahrtenbuchModusEnabled else { return }
 
@@ -725,16 +753,14 @@ class DataStore: ObservableObject {
         // eigentlichen Eintrag, direkt konstruiert (nicht über logChange, sonst Rekursion).
         if RollbackGuard.checkForRollback(currentChainCount: changeLog.count) {
             let prevHash = changeLog.last?.hash ?? "genesis"
-            var hasher = SHA256()
-            hasher.update(data: Data(prevHash.utf8))
-            hasher.update(data: Data("rollbackDetected".utf8))
-            let rollbackHash = hasher.finalize().compactMap { String(format: "%02x", $0) }.joined()
+            let rollbackHash = Self.rollbackHash(previousHash: prevHash)
             let seq = changeLog.count + 1
             changeLog.append(ChangeLogEntry(
                 id: UUID(), entityType: entityType, entityID: id, changeType: .rollbackDetected,
                 timestamp: Date(), snapshotBefore: nil, snapshotAfter: nil,
                 previousHash: prevHash, hash: rollbackHash, seq: seq,
-                deviceSignature: FahrtenbuchSigner.sign(rollbackHash)
+                deviceSignature: FahrtenbuchSigner.sign(rollbackHash),
+                devicePublicKey: FahrtenbuchSigner.publicKeyHex()
             ))
             RollbackGuard.record(seq: seq, hash: rollbackHash)
         }
@@ -746,15 +772,11 @@ class DataStore: ObservableObject {
         let timestamp = Date()
         let previousHash = changeLog.last?.hash ?? "genesis"
 
-        var hasher = SHA256()
-        hasher.update(data: Data(previousHash.utf8))
-        hasher.update(data: Data(entityType.rawValue.utf8))
-        hasher.update(data: Data(id.uuidString.utf8))
-        hasher.update(data: Data(changeType.rawValue.utf8))
-        hasher.update(data: Data(String(timestamp.timeIntervalSince1970).utf8))
-        if let beforeData { hasher.update(data: beforeData) }
-        if let afterData  { hasher.update(data: afterData) }
-        let hashString = hasher.finalize().compactMap { String(format: "%02x", $0) }.joined()
+        let hashString = Self.changeHash(
+            previousHash: previousHash, entityType: entityType, entityID: id,
+            changeType: changeType, timestamp: timestamp,
+            snapshotBefore: beforeData, snapshotAfter: afterData
+        )
         let seq = changeLog.count + 1
         let entryID = UUID()
 
@@ -762,39 +784,111 @@ class DataStore: ObservableObject {
             id: entryID, entityType: entityType, entityID: id, changeType: changeType,
             timestamp: timestamp, snapshotBefore: beforeData, snapshotAfter: afterData,
             previousHash: previousHash, hash: hashString, seq: seq,
-            deviceSignature: FahrtenbuchSigner.sign(hashString), changeReason: changeReason
+            deviceSignature: FahrtenbuchSigner.sign(hashString),
+            devicePublicKey: FahrtenbuchSigner.publicKeyHex(), changeReason: changeReason
         ))
         RollbackGuard.record(seq: seq, hash: hashString)
 
         // RFC-3161-Zeitstempel best-effort nachholen (Netz evtl. nicht vorhanden) – verankert
-        // den Hash bei einer externen, öffentlichen Zeitstempelstelle, unabhängig von der
-        // (manipulierbaren) Systemzeit des Geräts. Nicht in Unit-Tests – die sollen
-        // deterministisch bleiben und den kostenlosen öffentlichen Dienst nicht belasten.
+        // den Hash bei zwei unabhängigen, externen, öffentlichen Zeitstempelstellen, unabhängig
+        // von der (manipulierbaren) Systemzeit des Geräts. Beide Anfragen laufen unabhängig
+        // nebeneinander, damit der Ausfall eines Anbieters den anderen nicht verzögert. Nicht in
+        // Unit-Tests – die sollen deterministisch bleiben und die kostenlosen öffentlichen
+        // Dienste nicht belasten.
         guard !Self.isRunningUnitTests, let hashData = Data(hexString: hashString) else { return }
         Task { @MainActor [weak self] in
-            guard let token = await TSAClient.requestTimestamp(forHash: hashData) else { return }
+            guard let token = await TSAClient.requestTimestamp(forHash: hashData, from: .freeTSA) else { return }
             guard let self, let idx = self.changeLog.firstIndex(where: { $0.id == entryID }) else { return }
             self.changeLog[idx].tsaTokenBase64 = token.base64EncodedString()
+        }
+        Task { @MainActor [weak self] in
+            guard let token = await TSAClient.requestTimestamp(forHash: hashData, from: .dfn) else { return }
+            guard let self, let idx = self.changeLog.firstIndex(where: { $0.id == entryID }) else { return }
+            self.changeLog[idx].tsaTokenBase64DFN = token.base64EncodedString()
         }
     }
 
     /// Versucht beim App-Start, fehlende RFC-3161-Zeitstempel nachträglich zu holen (z. B.
-    /// weil beim Anlegen kein Netz vorhanden war). Kleine Pause zwischen den Anfragen, um den
-    /// kostenlosen öffentlichen Dienst nicht zu belasten.
+    /// weil beim Anlegen kein Netz vorhanden war). Kleine Pause zwischen den Anfragen, um die
+    /// kostenlosen öffentlichen Dienste nicht zu belasten.
     func retryMissingTSATimestamps() {
         guard fahrtenbuchModusEnabled, !Self.isRunningUnitTests else { return }
-        let missingIDs = changeLog.filter { $0.tsaTokenBase64 == nil }.map { $0.id }
+        let missingIDs = changeLog.filter { $0.tsaTokenBase64 == nil || $0.tsaTokenBase64DFN == nil }.map { $0.id }
         guard !missingIDs.isEmpty else { return }
         Task { @MainActor [weak self] in
             for entryID in missingIDs {
                 guard let self, let idx = self.changeLog.firstIndex(where: { $0.id == entryID }) else { continue }
                 guard let hashData = Data(hexString: self.changeLog[idx].hash) else { continue }
-                if let token = await TSAClient.requestTimestamp(forHash: hashData) {
+                if self.changeLog[idx].tsaTokenBase64 == nil,
+                   let token = await TSAClient.requestTimestamp(forHash: hashData, from: .freeTSA) {
                     self.changeLog[idx].tsaTokenBase64 = token.base64EncodedString()
+                }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                if self.changeLog[idx].tsaTokenBase64DFN == nil,
+                   let token = await TSAClient.requestTimestamp(forHash: hashData, from: .dfn) {
+                    self.changeLog[idx].tsaTokenBase64DFN = token.base64EncodedString()
                 }
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }
         }
+    }
+
+    /// Grund, warum verifyChangeLogIntegrity die Kette an einer Stelle als gebrochen einstuft.
+    enum IntegrityBreakReason {
+        case previousHashMismatch  // zeigt nicht mehr auf den Hash des tatsächlich vorherigen Eintrags
+        case hashMismatch         // gespeicherter Inhalt des Eintrags wurde nachträglich verändert
+        case signatureInvalid     // Signatur passt nicht zu Hash + mitgespeichertem Schlüssel
+    }
+
+    /// Ergebnis der Kettenprüfung (siehe verifyChangeLogIntegrity).
+    struct ChainIntegrityResult {
+        let totalEntries: Int
+        let tripEntries: Int
+        let isValid: Bool
+        /// Laufende Nummer (seq) des ersten Eintrags, der nicht mehr zur gespeicherten Kette
+        /// passt – alles ab hier gilt automatisch als nicht mehr vertrauenswürdig verkettet.
+        let brokenAtSeq: Int?
+        let breakReason: IntegrityBreakReason?
+    }
+
+    /// Rechnet die komplette Hash-Kette des Änderungsprotokolls von vorne nach und prüft dabei auch
+    /// jede vorhandene Signatur gegen den mitgespeicherten öffentlichen Schlüssel. Fahrten,
+    /// Mahlzeiten, Hotels etc. teilen sich EINE fortlaufende Kette (jeder Eintrag referenziert per
+    /// previousHash den Hash des vorherigen, unabhängig vom Eintragstyp) – ein einzelner
+    /// Fahrten-Eintrag lässt sich deshalb nur zusammen mit der gesamten Kette verifizieren, nicht
+    /// isoliert für sich. Ohne diese Funktion wird eine nachträgliche Veränderung eines Eintrags
+    /// (z. B. direkt in der gespeicherten Datei) von nichts in der App bemerkt – die Hash-Kette
+    /// existiert zwar, wird aber nie nachgerechnet. Einträge von vor Einführung des Schlüssel-Felds
+    /// (devicePublicKey leer) werden nur über den Hash geprüft, nicht über die Signatur.
+    func verifyChangeLogIntegrity() -> ChainIntegrityResult {
+        let tripEntries = changeLog.filter { $0.entityType == .trip }.count
+        func result(isValid: Bool, brokenAtSeq: Int? = nil, breakReason: IntegrityBreakReason? = nil) -> ChainIntegrityResult {
+            ChainIntegrityResult(totalEntries: changeLog.count, tripEntries: tripEntries, isValid: isValid, brokenAtSeq: brokenAtSeq, breakReason: breakReason)
+        }
+
+        var previousHash = "genesis"
+        for entry in changeLog {
+            guard entry.previousHash == previousHash else {
+                return result(isValid: false, brokenAtSeq: entry.seq, breakReason: .previousHashMismatch)
+            }
+            let expected = entry.changeType == .rollbackDetected
+                ? Self.rollbackHash(previousHash: previousHash)
+                : Self.changeHash(
+                    previousHash: previousHash, entityType: entry.entityType, entityID: entry.entityID,
+                    changeType: entry.changeType, timestamp: entry.timestamp,
+                    snapshotBefore: entry.snapshotBefore, snapshotAfter: entry.snapshotAfter
+                  )
+            guard entry.hash == expected else {
+                return result(isValid: false, brokenAtSeq: entry.seq, breakReason: .hashMismatch)
+            }
+            if !entry.devicePublicKey.isEmpty, !entry.deviceSignature.isEmpty {
+                guard FahrtenbuchSigner.verify(signatureHex: entry.deviceSignature, hashHex: entry.hash, publicKeyHex: entry.devicePublicKey) else {
+                    return result(isValid: false, brokenAtSeq: entry.seq, breakReason: .signatureInvalid)
+                }
+            }
+            previousHash = entry.hash
+        }
+        return result(isValid: true)
     }
 
     /// Tachostand-Kontinuität: letzter bekannter End-Kilometerstand vor einem Zeitpunkt –

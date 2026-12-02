@@ -7,8 +7,20 @@ import Foundation
 /// Zeitpunkt existiert hat – unabhängig von der (manipulierbaren) Systemzeit des Geräts.
 /// Verifiziert gegen https://freetsa.org/tsr (kostenlos, öffentlich, per `openssl ts`
 /// getestet) – es werden nur 32 Byte SHA-256-Hash übertragen, keine Fahrt- oder Ortsdaten.
+/// Zwei unabhängige Anbieter statt nur einem: Fällt freetsa.org aus oder wird er angezweifelt,
+/// bleibt der Zeitstempel über das DFN-Verein-eigene TSA (deutsches Forschungsnetz, eigene PKI)
+/// trotzdem bestehen – beide Anfragen laufen parallel, jeder Treffer wird unabhängig gespeichert.
 enum TSAClient {
-    private static let endpoint = URL(string: "https://freetsa.org/tsr")!
+    enum Provider: String, CaseIterable {
+        case freeTSA, dfn
+
+        var endpoint: URL {
+            switch self {
+            case .freeTSA: return URL(string: "https://freetsa.org/tsr")!
+            case .dfn:     return URL(string: "https://zeitstempel.dfn.de")!
+            }
+        }
+    }
 
     /// Baut die DER-kodierte RFC-3161 TimeStampReq für einen SHA-256-Hash von Hand zusammen.
     /// Alle Felder dieser festen, kleinen Struktur bleiben < 128 Byte, daher reichen
@@ -49,12 +61,12 @@ enum TSAClient {
         return Data(request)
     }
 
-    /// Fragt freetsa.org nach einem Zeitstempel für den gegebenen SHA-256-Hash an.
-    /// Gibt die rohen Antwort-Bytes (DER-kodiertes TimeStampResp) zurück – die App
-    /// validiert/parst das Token nicht selbst, sondern speichert es nur base64-kodiert für
+    /// Fragt die angegebene Time Stamping Authority nach einem Zeitstempel für den gegebenen
+    /// SHA-256-Hash an. Gibt die rohen Antwort-Bytes (DER-kodiertes TimeStampResp) zurück – die
+    /// App validiert/parst das Token nicht selbst, sondern speichert es nur base64-kodiert für
     /// eine spätere externe Prüfung. `nil` bei fehlendem Netz/Timeout – kein hartes Fehlschlagen.
-    static func requestTimestamp(forHash hash: Data) async -> Data? {
-        var request = URLRequest(url: endpoint)
+    static func requestTimestamp(forHash hash: Data, from provider: Provider = .freeTSA) async -> Data? {
+        var request = URLRequest(url: provider.endpoint)
         request.httpMethod = "POST"
         request.setValue("application/timestamp-query", forHTTPHeaderField: "Content-Type")
         request.httpBody = buildTimeStampRequest(sha256Hash: hash)

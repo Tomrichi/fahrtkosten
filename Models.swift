@@ -237,24 +237,33 @@ struct ChangeLogEntry: Identifiable, Codable {
     let hash: String
     var seq: Int = 0                     // fortlaufende Nummer, für RollbackGuard
     var deviceSignature: String = ""     // ECDSA-Signatur von `hash`, siehe FahrtenbuchSigner
-    var tsaTokenBase64: String?          // RFC-3161-Zeitstempel-Token, asynchron nachgetragen
+    // Öffentlicher Schlüssel, der zu `deviceSignature` gehört (hex, x9.63-Form) – pro Eintrag
+    // mitgespeichert statt nur einmal zentral, damit jede Signatur auch nach einem Geräte- oder
+    // Schlüsselwechsel noch für sich allein überprüfbar bleibt (siehe FahrtenbuchSigner.verify).
+    var devicePublicKey: String = ""
+    var tsaTokenBase64: String?          // RFC-3161-Zeitstempel-Token (freetsa.org), asynchron nachgetragen
+    // Zweiter, unabhängiger Zeitstempel (DFN-Verein) – fällt ein Anbieter aus oder wird er
+    // angezweifelt, bleibt die zeitliche Verankerung über den anderen trotzdem bestehen.
+    var tsaTokenBase64DFN: String?
     var changeReason: String?            // Pflicht-Änderungsgrund bei .updated im Fahrtenbuchmodus
 
     init(id: UUID, entityType: LoggedEntityType, entityID: UUID, changeType: ChangeType,
          timestamp: Date, snapshotBefore: Data?, snapshotAfter: Data?, previousHash: String,
-         hash: String, seq: Int = 0, deviceSignature: String = "", tsaTokenBase64: String? = nil,
-         changeReason: String? = nil) {
+         hash: String, seq: Int = 0, deviceSignature: String = "", devicePublicKey: String = "",
+         tsaTokenBase64: String? = nil, tsaTokenBase64DFN: String? = nil, changeReason: String? = nil) {
         self.id = id; self.entityType = entityType; self.entityID = entityID
         self.changeType = changeType; self.timestamp = timestamp
         self.snapshotBefore = snapshotBefore; self.snapshotAfter = snapshotAfter
         self.previousHash = previousHash; self.hash = hash
-        self.seq = seq; self.deviceSignature = deviceSignature
-        self.tsaTokenBase64 = tsaTokenBase64; self.changeReason = changeReason
+        self.seq = seq; self.deviceSignature = deviceSignature; self.devicePublicKey = devicePublicKey
+        self.tsaTokenBase64 = tsaTokenBase64; self.tsaTokenBase64DFN = tsaTokenBase64DFN
+        self.changeReason = changeReason
     }
 
-    // Eigener Decoder: seq/deviceSignature/tsaTokenBase64/changeReason kamen erst später dazu –
-    // ohne decodeIfPresent-Fallback würde das Decodieren bereits bestehender, gespeicherter
-    // Änderungsprotokolle (ohne diese Felder) komplett fehlschlagen und die Historie verlieren.
+    // Eigener Decoder: seq/deviceSignature/devicePublicKey/tsaTokenBase64/tsaTokenBase64DFN/
+    // changeReason kamen erst später dazu – ohne decodeIfPresent-Fallback würde das Decodieren
+    // bereits bestehender, gespeicherter Änderungsprotokolle (ohne diese Felder) komplett
+    // fehlschlagen und die Historie verlieren.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
@@ -268,7 +277,9 @@ struct ChangeLogEntry: Identifiable, Codable {
         hash = try c.decode(String.self, forKey: .hash)
         seq = try c.decodeIfPresent(Int.self, forKey: .seq) ?? 0
         deviceSignature = try c.decodeIfPresent(String.self, forKey: .deviceSignature) ?? ""
+        devicePublicKey = try c.decodeIfPresent(String.self, forKey: .devicePublicKey) ?? ""
         tsaTokenBase64 = try c.decodeIfPresent(String.self, forKey: .tsaTokenBase64)
+        tsaTokenBase64DFN = try c.decodeIfPresent(String.self, forKey: .tsaTokenBase64DFN)
         changeReason = try c.decodeIfPresent(String.self, forKey: .changeReason)
     }
 }

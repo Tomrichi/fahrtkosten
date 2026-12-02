@@ -686,6 +686,16 @@ struct PDFExportService {
                     .draw(in: CGRect(x: margin, y: y, width: tableW, height: 26), withAttributes: a(.systemFont(ofSize: 7.5), textSec))
                 y += 30
 
+                let integrity = store.verifyChangeLogIntegrity()
+                let integrityLine = integrity.isValid
+                    ? "Automatische Prüfung bei Erstellung dieses Dokuments: ✓ Kette und Signaturen unverändert (\(integrity.totalEntries) Einträge gesamt)."
+                    : "⚠️ Automatische Prüfung bei Erstellung dieses Dokuments: Kette unterbrochen ab Eintrag #\(integrity.brokenAtSeq ?? 0) – Historie ab hier nicht mehr lückenlos nachweisbar!"
+                integrityLine.draw(
+                    in: CGRect(x: margin, y: y, width: tableW, height: 16),
+                    withAttributes: a(.boldSystemFont(ofSize: 7.5), integrity.isValid ? textSec : .systemRed)
+                )
+                y += 18
+
                 for entry in tripLog {
                     newPageIfNeeded(needed: 12)
                     let changeLabel: String
@@ -696,7 +706,8 @@ struct PDFExportService {
                     case .rollbackDetected: changeLabel = "ROLLBACK ERKANNT"
                     }
                     var line = "#\(entry.seq) · \(dfStamp.string(from: entry.timestamp))  ·  Fahrt  ·  \(changeLabel)  ·  ID \(entry.entityID.uuidString.prefix(8))…"
-                    line += entry.tsaTokenBase64 != nil ? "  ·  TSA ✓" : "  ·  TSA –"
+                    let tsaCount = [entry.tsaTokenBase64, entry.tsaTokenBase64DFN].compactMap { $0 }.count
+                    line += "  ·  TSA \(tsaCount)/2"
                     if let reason = entry.changeReason, !reason.isEmpty { line += "  ·  Grund: \(reason)" }
                     line.draw(at: CGPoint(x: margin, y: y), withAttributes: a(.systemFont(ofSize: 7), textSec))
                     y += 11
@@ -888,8 +899,12 @@ struct CSVExportService {
 
         let tripLog = store.changeLog.filter { $0.entityType == .trip }.sorted { $0.timestamp < $1.timestamp }
         if store.fahrtenbuchModusEnabled && !tripLog.isEmpty {
+            let integrity = store.verifyChangeLogIntegrity()
             csv += "\n\nÄnderungsprotokoll (Fahrten)\n"
-            csv += "Seq;Zeitstempel;Änderungsart;Entität-ID;Hash;Geräte-Signatur;TSA-Zeitstempel;Grund\n"
+            csv += integrity.isValid
+                ? "Automatische Prüfung bei Erstellung dieses Dokuments: Kette und Signaturen unverändert (\(integrity.totalEntries) Einträge gesamt)\n"
+                : "ACHTUNG – Automatische Prüfung bei Erstellung dieses Dokuments: Kette unterbrochen ab Eintrag #\(integrity.brokenAtSeq ?? 0)\n"
+            csv += "Seq;Zeitstempel;Änderungsart;Entität-ID;Hash;Geräte-Signatur;Öffentlicher Schlüssel;RFC-3161-Zeitstempel (freetsa.org/DFN);Grund\n"
             for entry in tripLog {
                 let changeLabel: String
                 switch entry.changeType {
@@ -898,10 +913,10 @@ struct CSVExportService {
                 case .deleted: changeLabel = "storniert/gelöscht"
                 case .rollbackDetected: changeLabel = "ROLLBACK ERKANNT"
                 }
-                let tsa = entry.tsaTokenBase64 != nil ? "vorhanden" : "fehlt"
-                csv += "\(entry.seq);\(dfStamp.string(from: entry.timestamp));\(changeLabel);\(entry.entityID.uuidString.prefix(8));\(entry.hash);\(entry.deviceSignature.prefix(16));\(tsa);\(entry.changeReason ?? "")\n"
+                let tsa = "\(entry.tsaTokenBase64 != nil ? "vorhanden" : "fehlt")/\(entry.tsaTokenBase64DFN != nil ? "vorhanden" : "fehlt")"
+                csv += "\(entry.seq);\(dfStamp.string(from: entry.timestamp));\(changeLabel);\(entry.entityID.uuidString.prefix(8));\(entry.hash);\(entry.deviceSignature);\(entry.devicePublicKey);\(tsa);\(entry.changeReason ?? "")\n"
             }
-            csv += "Letzter Ketten-Hash;;;;\(tripLog.last!.hash);;;\n"
+            csv += "Letzter Ketten-Hash;;;;\(tripLog.last!.hash);;;;\n"
         }
 
         return csv

@@ -59,6 +59,16 @@ private struct ChangeLogRow: View {
         case .rollbackDetected: return .red
         }
     }
+    private var tsaCount: Int {
+        [entry.tsaTokenBase64, entry.tsaTokenBase64DFN].compactMap { $0 }.count
+    }
+    private var tsaStatusText: String {
+        switch tsaCount {
+        case 2:  return "RFC-3161-Zeitstempel: vorhanden ✓ (2 unabhängige Anbieter)"
+        case 1:  return "RFC-3161-Zeitstempel: vorhanden ✓ (1 von 2 Anbietern)"
+        default: return "RFC-3161-Zeitstempel: noch nicht abgerufen"
+        }
+    }
     private var changeLabel: String {
         switch entry.changeType {
         case .created: return "Angelegt"
@@ -89,9 +99,9 @@ private struct ChangeLogRow: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .monospaced()
-                Text(entry.tsaTokenBase64 != nil ? "RFC-3161-Zeitstempel: vorhanden ✓" : "RFC-3161-Zeitstempel: noch nicht abgerufen")
+                Text(tsaStatusText)
                     .font(.caption2)
-                    .foregroundStyle(entry.tsaTokenBase64 != nil ? Color.secondary : Color.orange)
+                    .foregroundStyle(tsaCount == 0 ? Color.orange : Color.secondary)
             }
             .padding(.top, 4)
         } label: {
