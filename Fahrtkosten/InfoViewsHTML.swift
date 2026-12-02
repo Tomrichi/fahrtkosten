@@ -1263,14 +1263,33 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.56 Build 104 – aktuell -->
+<!-- 1.17.57 Build 105 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.56
+        Version 1.17.57
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Backup enthält jetzt auch das Änderungsprotokoll</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 105</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Backup enthielt kein Änderungsprotokoll:</strong> Das Backup sicherte bisher nur die Fahrten und übrigen Daten, nicht aber das Änderungsprotokoll des Fahrtenbuchmodus (Hash-Kette, Signaturen, Zeitstempel). Beim Wiederherstellen auf einem anderen Gerät ging dadurch die komplette Nachvollziehbarkeits-Historie verloren. Backups enthalten das Änderungsprotokoll jetzt; ältere Backups lassen sich weiterhin einspielen, die bestehende Historie bleibt dabei erhalten.</li>
+    </ul>
+  </div>
+</details>
+
+<hr>
+
+<!-- 1.17.56 Build 104 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.56</div>
       <div class="preview-text">CarPlay: automatisches Stoppen der GPS-Aufzeichnung</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 104</span>

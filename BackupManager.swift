@@ -50,8 +50,12 @@ struct AppBackup: Codable {
     // Version 5: Favoriten & Wiederkehrende Fahrten
     let favorites: [FavoriteTrip]?
     let recurringTrips: [RecurringTrip]?
+    // Version 6: Änderungsprotokoll (Fahrtenbuchmodus) – Hash-Kette, Signaturen, TSA-Zeitstempel.
+    // Ohne dieses Feld ging beim Wiederherstellen eines Backups die komplette
+    // Nachvollziehbarkeits-Historie verloren, obwohl die Fahrten selbst erhalten blieben.
+    let changeLog: [ChangeLogEntry]?
 
-    static let currentVersion = 5
+    static let currentVersion = 6
 
     var totalEntries: Int {
         trips.count + meals.count + hotels.count + vehicleCosts.count + reiseSpesen.count + privateExpenses.count
@@ -420,7 +424,8 @@ class BackupManager: ObservableObject {
             legalAbroadDay: store.legalAbroadDay,
             legalAbroadFullDay: store.legalAbroadFullDay,
             favorites: store.favorites,
-            recurringTrips: store.recurringTrips
+            recurringTrips: store.recurringTrips,
+            changeLog: store.changeLog
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = .prettyPrinted
@@ -566,6 +571,10 @@ class BackupManager: ObservableObject {
             // Version 5: Favoriten & Wiederkehrende Fahrten (ältere Backups enthalten sie nicht → bestehende bleiben)
             if let v = backup.favorites      { store.favorites = v }
             if let v = backup.recurringTrips { store.recurringTrips = v }
+            // Version 6: Änderungsprotokoll. Bewusst direkt ersetzt statt mit dem lokalen Stand
+            // zusammengeführt – wird dabei ein älteres Backup eingespielt, soll RollbackGuard das
+            // beim nächsten Eintrag erkennen (siehe DataStore.logChange), nicht hier verschleiert werden.
+            if let v = backup.changeLog { store.changeLog = v }
             let dateStr = backup.exportedAt.formatted(date: .abbreviated, time: .shortened)
             lastSuccess = "Backup vom \(dateStr) wiederhergestellt (\(backup.totalEntries) Einträge)"
                 + (fromAndroid ? " – aus der Android-App übernommen" : "")

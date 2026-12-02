@@ -2,6 +2,12 @@
 
 ---
 
+## Version 1.17.57 Build 105 (Dezember 2026)
+
+- **Fehlerbehebung: Backup enthielt kein Änderungsprotokoll** – Das Backup (Einstellungen → Backup) sicherte bisher nur die Fahrten und übrigen Daten, nicht aber das Änderungsprotokoll des Fahrtenbuchmodus (Hash-Kette, Signaturen, Zeitstempel). Beim Wiederherstellen eines Backups auf einem anderen Gerät ging dadurch die komplette Nachvollziehbarkeits-Historie verloren. Backups ab sofort mit Änderungsprotokoll (Version 6); ältere Backups lassen sich weiterhin einspielen, die bestehende Historie bleibt dabei erhalten.
+
+---
+
 ## Version 1.17.56 Build 104 (Dezember 2026)
 
 - **Neu: CarPlay – automatisches Stoppen der GPS-Aufzeichnung** – Trennt sich CarPlay während einer laufenden GPS-Fahrt, wird nach einer kurzen Gnadenfrist (15 Sekunden, gegen kurze Verbindungsabbrüche) automatisch gestoppt, geocodiert und als Fahrt gespeichert – ganz ohne dass das Telefon dafür entsperrt oder die App geöffnet werden muss. Beim nächsten Öffnen der App öffnet sich wie bisher das Bearbeiten-Sheet zur Kontrolle.
