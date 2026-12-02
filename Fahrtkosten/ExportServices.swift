@@ -510,18 +510,20 @@ struct PDFExportService {
         let tableW              = pageWidth - 2 * margin
 
         let cDatum:    CGFloat = margin
-        let cVon:      CGFloat = margin + 46
-        let cNach:     CGFloat = margin + 174
-        let cZweck:    CGFloat = margin + 302
-        let cKmStart:  CGFloat = margin + 452
-        let cKmEnde:   CGFloat = margin + 507
-        let cKm:       CGFloat = margin + 562
-        let cArt:      CGFloat = margin + 607
-        let cErfasst:  CGFloat = margin + 697
+        let cVon:      CGFloat = margin + 44
+        let cNach:     CGFloat = margin + 152
+        let cKunde:    CGFloat = margin + 260
+        let cZweck:    CGFloat = margin + 346
+        let cKmStart:  CGFloat = margin + 466
+        let cKmEnde:   CGFloat = margin + 518
+        let cKm:       CGFloat = margin + 570
+        let cArt:      CGFloat = margin + 612
+        let cErfasst:  CGFloat = margin + 694
 
-        let wVon:     CGFloat = 126
-        let wNach:    CGFloat = 126
-        let wZweck:   CGFloat = 148
+        let wVon:     CGFloat = 104
+        let wNach:    CGFloat = 104
+        let wKunde:   CGFloat = 82
+        let wZweck:   CGFloat = 116
 
         let accent  = UIColor(red: 0.24, green: 0.29, blue: 0.36, alpha: 1)
         let textPri = UIColor(red: 0.10, green: 0.10, blue: 0.12, alpha: 1)
@@ -565,6 +567,7 @@ struct PDFExportService {
                 "Datum".draw(at: CGPoint(x: cDatum + 2, y: y + 4), withAttributes: hA)
                 "Von".draw(at: CGPoint(x: cVon + 2, y: y + 4), withAttributes: hA)
                 "Nach".draw(at: CGPoint(x: cNach + 2, y: y + 4), withAttributes: hA)
+                "Kunde".draw(at: CGPoint(x: cKunde + 2, y: y + 4), withAttributes: hA)
                 "Anlass / Zweck".draw(at: CGPoint(x: cZweck + 2, y: y + 4), withAttributes: hA)
                 "Km-Stand Start".draw(at: CGPoint(x: cKmStart + 2, y: y + 4), withAttributes: hA)
                 "Km-Stand Ende".draw(at: CGPoint(x: cKmEnde + 2, y: y + 4), withAttributes: hA)
@@ -604,6 +607,7 @@ struct PDFExportService {
                 let opts: NSStringDrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
                 let fromH = (trip.from as NSString).boundingRect(with: CGSize(width: wVon - 4, height: .greatestFiniteMagnitude), options: opts, attributes: [.font: addrFont], context: nil).height
                 let toH   = (trip.to as NSString).boundingRect(with: CGSize(width: wNach - 4, height: .greatestFiniteMagnitude), options: opts, attributes: [.font: addrFont], context: nil).height
+                let kundeH = (trip.kunde as NSString).boundingRect(with: CGSize(width: wKunde - 4, height: .greatestFiniteMagnitude), options: opts, attributes: [.font: addrFont], context: nil).height
 
                 var zweckLines: [String] = trip.purpose.isEmpty ? [] : [trip.purpose]
                 if let reason = trip.odometerGapReason { zweckLines.append("Lücke: \(reason)") }
@@ -612,7 +616,7 @@ struct PDFExportService {
                 let zweckText = zweckLines.joined(separator: "\n")
                 let zweckH = (zweckText as NSString).boundingRect(with: CGSize(width: wZweck - 4, height: .greatestFiniteMagnitude), options: opts, attributes: [.font: UIFont.systemFont(ofSize: 6.5)], context: nil).height
 
-                let effectiveRowH = max(max(fromH, toH) + 6, zweckH + 6, 20)
+                let effectiveRowH = max(max(fromH, toH, kundeH) + 6, zweckH + 6, 20)
                 newPageIfNeeded(needed: effectiveRowH + 1)
                 if rowIdx % 2 == 0 {
                     rowEven.setFill()
@@ -625,6 +629,7 @@ struct PDFExportService {
                 dfDate.string(from: trip.date).draw(in: CGRect(x: cDatum + 2, y: y + 3, width: 44, height: effectiveRowH), withAttributes: rAs)
                 trip.from.draw(in: CGRect(x: cVon + 2, y: y + 3, width: wVon - 4, height: effectiveRowH), withAttributes: rAp)
                 trip.to.draw(in: CGRect(x: cNach + 2, y: y + 3, width: wNach - 4, height: effectiveRowH), withAttributes: rAp)
+                trip.kunde.draw(in: CGRect(x: cKunde + 2, y: y + 3, width: wKunde - 4, height: effectiveRowH), withAttributes: rAs)
                 zweckText.draw(in: CGRect(x: cZweck + 2, y: y + 3, width: wZweck - 4, height: effectiveRowH - 4), withAttributes: a(.systemFont(ofSize: 6.5), textSec, strikethrough: trip.isStorno))
 
                 let kmStartStr = trip.odometerStart.map { String(Int($0)) } ?? "–"
@@ -632,7 +637,7 @@ struct PDFExportService {
                 kmStartStr.draw(at: CGPoint(x: cKmStart + 2, y: y + 3), withAttributes: rAs)
                 kmEndeStr.draw(at: CGPoint(x: cKmEnde + 2, y: y + 3), withAttributes: rAs)
                 String(format: "%.1f", trip.km).draw(at: CGPoint(x: cKm + 2, y: y + 3), withAttributes: rAp)
-                trip.artLabel.draw(in: CGRect(x: cArt + 2, y: y + 3, width: 86, height: effectiveRowH), withAttributes: rAs)
+                trip.artLabel.draw(in: CGRect(x: cArt + 2, y: y + 3, width: 78, height: effectiveRowH), withAttributes: rAs)
 
                 let erfasstStr = store.creationTimestamp(for: trip).map { dfStamp.string(from: $0) } ?? "–"
                 erfasstStr.draw(in: CGRect(x: cErfasst + 2, y: y + 3, width: 104, height: effectiveRowH), withAttributes: rAs)
@@ -865,7 +870,7 @@ struct CSVExportService {
 
     // MARK: - Eigenständiger Fahrtenbuch-Export (nur Fahrten, ohne Euro-Beträge)
     static func generateFahrtenbuch(store: DataStore, trips: [Trip]) -> String {
-        var csv = "Datum;Von;Nach;Anlass/Zweck;Km-Stand Start;Km-Stand Ende;Km;Art;Erfasst am\n"
+        var csv = "Datum;Von;Nach;Kunde;Anlass/Zweck;Km-Stand Start;Km-Stand Ende;Km;Art;Erfasst am\n"
         let dfStamp = DateFormatter()
         dfStamp.locale = Locale(identifier: "de_DE"); dfStamp.dateFormat = "dd.MM.yyyy HH:mm"
 
@@ -878,7 +883,7 @@ struct CSVExportService {
             if store.wasCreatedLate(trip) { zweck += " [Nachtrag > 7 Tage]" }
             if trip.isStorno { zweck += " [STORNIERT]" }
             let erfasst = store.creationTimestamp(for: trip).map { dfStamp.string(from: $0) } ?? ""
-            csv += "\(date);\(trip.from);\(trip.to);\(zweck);\(kmStart);\(kmEnde);\(String(format: "%.1f", trip.km));\(trip.artLabel);\(erfasst)\n"
+            csv += "\(date);\(trip.from);\(trip.to);\(trip.kunde);\(zweck);\(kmStart);\(kmEnde);\(String(format: "%.1f", trip.km));\(trip.artLabel);\(erfasst)\n"
         }
 
         let tripLog = store.changeLog.filter { $0.entityType == .trip }.sorted { $0.timestamp < $1.timestamp }

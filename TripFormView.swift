@@ -42,6 +42,7 @@ struct TripFormView: View {
     @State private var changeReasonText    = ""
     @State private var note              = ""
     @State private var purpose           = ""
+    @State private var kunde             = ""
     @State private var tripArt: TripArt  = .geschaeftlich
     @State private var isCommute: Bool   = false
     @State private var fahrzeitText      = ""
@@ -405,6 +406,12 @@ struct TripFormView: View {
                         Label(lm.t("trips.purpose"), systemImage: "tag")
                         Spacer()
                         TextField(lm.t("trips.purpose.placeholder"), text: $purpose)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    HStack {
+                        Label(lm.t("trips.customer"), systemImage: "person.crop.circle")
+                        Spacer()
+                        TextField(lm.t("trips.customer.placeholder"), text: $kunde)
                             .multilineTextAlignment(.trailing)
                     }
                     HStack {
@@ -1007,6 +1014,7 @@ struct TripFormView: View {
             if let oe = t.odometerEnd   { odometerEndString   = String(Int(oe.rounded())) }
             note        = t.note
             purpose     = t.purpose
+            kunde       = t.kunde
             tripArt     = t.art
             isCommute   = t.isCommute
             fahrzeitText = t.fahrzeitText ?? t.durationText ?? ""
@@ -1127,6 +1135,7 @@ struct TripFormView: View {
             startTime: fahrzeitEnd > fahrzeitStart ? fahrzeitStart : nil,
             endTime:   fahrzeitEnd > fahrzeitStart ? fahrzeitEnd   : nil,
             purpose: purpose,
+            kunde: kunde,
             odometerStart: store.fahrtenbuchModusEnabled && !odometerStartString.isEmpty ? parseCurrency(odometerStartString) : nil,
             odometerEnd:   store.fahrtenbuchModusEnabled && !odometerEndString.isEmpty   ? parseCurrency(odometerEndString)   : nil,
             isCommute: tripArt == .privat ? isCommute : false,

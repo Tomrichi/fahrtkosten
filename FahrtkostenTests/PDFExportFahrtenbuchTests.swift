@@ -38,7 +38,7 @@ final class PDFExportFahrtenbuchTests: XCTestCase {
 
         let trip = Trip(
             from: "Start", to: "Ziel", date: Date(), km: 42, purpose: "Kundentermin",
-            odometerStart: 10000, odometerEnd: 10042
+            kunde: "Musterfirma GmbH", odometerStart: 10000, odometerEnd: 10042
         )
         store.addTrip(trip)
 
@@ -48,6 +48,8 @@ final class PDFExportFahrtenbuchTests: XCTestCase {
 
         let csv = CSVExportService.generateFahrtenbuch(store: store, trips: store.trips)
         XCTAssertTrue(csv.contains("Km-Stand Start"))
+        XCTAssertTrue(csv.contains("Kunde"))
+        XCTAssertTrue(csv.contains("Musterfirma GmbH"))
         XCTAssertTrue(csv.contains("10000"))
         XCTAssertTrue(csv.contains("Änderungsprotokoll"))
         XCTAssertFalse(csv.contains("Erstattung"), "Der eigenständige Fahrtenbuch-Export soll keine Euro-Beträge enthalten")

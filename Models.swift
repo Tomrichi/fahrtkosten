@@ -109,6 +109,7 @@ struct Trip: Identifiable, Codable {
     var startTime: Date?            // Abfahrtszeit (Uhrzeit)
     var endTime: Date?              // Ankunftszeit (Uhrzeit)
     var purpose: String             // Fahrtgrund (z.B. Einzeltraining, Besprechung)
+    var kunde: String = ""          // Kunde / Geschäftspartner (optional)
     var odometerStart: Double?      // Kilometerstand bei Fahrtbeginn (Fahrtenbuchmodus)
     var odometerEnd: Double?        // Kilometerstand bei Fahrtende (Fahrtenbuchmodus)
     var isCommute: Bool = false     // Wohnung–Arbeitsstätte (nur bei art == .privat relevant)
@@ -144,7 +145,7 @@ struct Trip: Identifiable, Codable {
         case id, from, to, date, km, note, art, distanceText, durationText, fahrzeitText
         case fuelPricePerLiter, fuelConsumption, fuelTypeRaw, startTime, endTime, purpose
         case odometerStart, odometerEnd, isCommute, routeCoordinatesEncoded
-        case odometerGapReason, isStorno
+        case odometerGapReason, isStorno, kunde
     }
 
     init(id: UUID = UUID(), from: String, to: String, date: Date = Date(),
@@ -153,7 +154,7 @@ struct Trip: Identifiable, Codable {
          durationText: String? = nil, fahrzeitText: String? = nil,
          fuelPricePerLiter: Double? = nil, fuelConsumption: Double? = nil,
          fuelTypeRaw: String? = nil, startTime: Date? = nil, endTime: Date? = nil,
-         purpose: String = "", odometerStart: Double? = nil, odometerEnd: Double? = nil,
+         purpose: String = "", kunde: String = "", odometerStart: Double? = nil, odometerEnd: Double? = nil,
          isCommute: Bool = false, routeCoordinatesEncoded: String? = nil,
          odometerGapReason: String? = nil, isStorno: Bool = false) {
         self.id = id; self.from = from; self.to = to; self.date = date
@@ -161,7 +162,7 @@ struct Trip: Identifiable, Codable {
         self.durationText = durationText; self.fahrzeitText = fahrzeitText
         self.fuelPricePerLiter = fuelPricePerLiter; self.fuelConsumption = fuelConsumption
         self.fuelTypeRaw = fuelTypeRaw; self.startTime = startTime; self.endTime = endTime
-        self.purpose = purpose
+        self.purpose = purpose; self.kunde = kunde
         self.odometerStart = odometerStart; self.odometerEnd = odometerEnd
         self.isCommute = isCommute; self.routeCoordinatesEncoded = routeCoordinatesEncoded
         self.odometerGapReason = odometerGapReason; self.isStorno = isStorno
@@ -185,6 +186,7 @@ struct Trip: Identifiable, Codable {
         startTime = try c.decodeIfPresent(Date.self, forKey: .startTime)
         endTime   = try c.decodeIfPresent(Date.self, forKey: .endTime)
         purpose   = try c.decodeIfPresent(String.self, forKey: .purpose) ?? ""
+        kunde     = try c.decodeIfPresent(String.self, forKey: .kunde) ?? ""
         odometerStart = try c.decodeIfPresent(Double.self, forKey: .odometerStart)
         odometerEnd   = try c.decodeIfPresent(Double.self, forKey: .odometerEnd)
         isCommute     = try c.decodeIfPresent(Bool.self, forKey: .isCommute) ?? false

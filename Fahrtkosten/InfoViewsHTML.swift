@@ -1263,21 +1263,22 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 102 – aktuell -->
+<!-- 1.17.55 Build 103 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.54
+        Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Eigenständiger Fahrtenbuch-Export (PDF &amp; CSV)</div>
+      <div class="preview-text">Eigenständiger Fahrtenbuch-Export (PDF &amp; CSV) · Kunde/Geschäftspartner</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 102</span>
+    <span class="build-info">Dezember 2026 · Build 103</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-new">NEU</span> <strong>Kunde / Geschäftspartner:</strong> Im Fahrt-Formular lässt sich jetzt optional ein Kunde bzw. Geschäftspartner erfassen – erscheint auch als eigene Spalte im Fahrtenbuch-Export.</li>
       <li><span class="badge-new">NEU</span> <strong>Eigenständiger Fahrtenbuch-Export:</strong> Im Fahrtenbuchmodus gibt es jetzt einen eigenen Export (PDF &amp; CSV), der ausschließlich das Fahrtenbuch enthält – Datum, Von/Nach mit Adresse, Anlass/Zweck, Kilometerstand Start/Ende, gefahrene km, geschäftlich/privat sowie Zeitstempel der Ersterfassung, inklusive Anhang mit dem vollständigen Änderungsprotokoll der Fahrten.</li>
     </ul>
   </div>
