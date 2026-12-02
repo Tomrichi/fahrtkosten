@@ -1263,17 +1263,17 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.52 Build 102 – aktuell -->
+<!-- 1.17.53 Build 101 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.52
+        Version 1.17.53
         <span class="current-badge">● Aktuell</span>
       </div>
       <div class="preview-text">CarPlay-Dashboard mit echten Icons · Buttons unten, farbig</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 102</span>
+    <span class="build-info">Dezember 2026 · Build 101</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">

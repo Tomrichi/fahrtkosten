@@ -2,7 +2,7 @@
 
 ---
 
-## Version 1.17.52 Build 102 (Dezember 2026)
+## Version 1.17.53 Build 101 (Dezember 2026)
 
 - **Verbesserung: CarPlay-Dashboard** – Zeigt jetzt echte Icons statt Emoji-Text (Auto, €-Zeichen, Geschwindigkeit, Standort, Uhr). GPS starten/Pause/Stoppen sitzen als kleine, farbige Zeilen unten in der Liste (grün/orange/rot) statt als Buttons oben in der Navigationsleiste.
 - **Fehlerbehebung: Änderungsgrund beim Nachtragen des Kilometerstands** – Beim erstmaligen Nachtragen des Kilometerstands einer GPS-Fahrt (Fahrtenbuchmodus) wurde fälschlich ein Änderungsgrund verlangt, bevor die daraus berechneten km übernommen werden konnten. Das ist kein nachträgliches Ändern einer bestehenden Angabe, sondern das erstmalige Ausfüllen eines Pflichtfelds – der Änderungsgrund ist jetzt nur noch bei echten späteren Änderungen Pflicht.
