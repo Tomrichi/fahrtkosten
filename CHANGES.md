@@ -2,6 +2,12 @@
 
 ---
 
+## Version 1.17.56 Build 104 (Dezember 2026)
+
+- **Neu: CarPlay – automatisches Stoppen der GPS-Aufzeichnung** – Trennt sich CarPlay während einer laufenden GPS-Fahrt, wird nach einer kurzen Gnadenfrist (15 Sekunden, gegen kurze Verbindungsabbrüche) automatisch gestoppt, geocodiert und als Fahrt gespeichert – ganz ohne dass das Telefon dafür entsperrt oder die App geöffnet werden muss. Beim nächsten Öffnen der App öffnet sich wie bisher das Bearbeiten-Sheet zur Kontrolle.
+
+---
+
 ## Version 1.17.55 Build 103 (Dezember 2026)
 
 - **Neu: Kunde / Geschäftspartner** – Im Fahrt-Formular lässt sich jetzt optional ein Kunde bzw. Geschäftspartner erfassen. Das Feld erscheint auch als eigene Spalte im Fahrtenbuch-Export (PDF & CSV).

@@ -32,6 +32,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                                   didConnect interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
 
+        // Reconnect innerhalb der Gnadenfrist (siehe didDisconnect) → geplanten Auto-Stopp verwerfen,
+        // die Fahrt läuft einfach weiter.
+        LocationTracker.shared.cancelPendingCarPlayAutoStop()
+
         // Alle 5 Sekunden Dashboard aktualisieren (GPS-Status + Siri-Fahrt + Monatsdaten)
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.renderDashboard()
@@ -55,12 +59,35 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         refreshTimer?.invalidate()
         refreshTimer = nil
 
-        // GPS läuft aktiv → automatisch stoppen und an die App übergeben.
+        // GPS läuft aktiv → nach kurzer Gnadenfrist automatisch stoppen, geocodieren und als
+        // Fahrt speichern – unabhängig davon, ob das Telefon-Display je geöffnet wird.
         // Pausierte Fahrt NICHT stoppen – der Nutzer kann nach Wiederverbinden mit "Weiter" fortfahren.
         let gps = readGPSState()
-        if gps.recording && !gps.paused {
+        guard gps.recording && !gps.paused else { return }
+
+        LocationTracker.shared.scheduleCarPlayAutoStop(after: 15) {
+            // Erneut prüfen: falls der Nutzer zwischenzeitlich pausiert oder manuell über
+            // CarPlay gestoppt hat (z. B. kurz vor dem endgültigen Trennen), hier nichts tun.
             guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
-            ud.set(true, forKey: "carPlayStopGPS")
+            let stillRecording = ud.bool(forKey: "gpsIsRecording")
+            let stillPaused = ud.bool(forKey: "gpsIsPaused")
+            guard stillRecording && !stillPaused else { return }
+
+            let startDate = LocationTracker.shared.tripStartDate
+            LocationTracker.shared.stopAndGeocode { from, to, km in
+                let start = startDate ?? Date()
+                var trip = Trip(
+                    from: from.isEmpty ? "Startort" : from,
+                    to:   to.isEmpty   ? "Zielort"  : to,
+                    date: start, km: km,
+                    note: "GPS via CarPlay (automatisch gestoppt)",
+                    startTime: start, endTime: Date()
+                )
+                applyDefaultFuelData(to: &trip)
+                trip.routeCoordinatesEncoded = encodeRoute(LocationTracker.shared.routeCoordinates)
+                CarPlayDataAccess.saveTrip(trip)
+            }
+
             ud.set(true, forKey: "carPlayAutoStopped") // Marker: App soll GPS-Sheet öffnen
             ud.synchronize()
             NotificationCenter.default.post(

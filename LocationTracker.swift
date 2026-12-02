@@ -123,6 +123,27 @@ final class LocationTracker: NSObject, ObservableObject {
         }
     }
 
+    private var carPlayAutoStopWorkItem: DispatchWorkItem?
+
+    /// Plant das automatische Stoppen nach Trennen von CarPlay, aber erst nach einer kurzen
+    /// Gnadenfrist: (Wireless-)CarPlay trennt sich manchmal für wenige Sekunden und verbindet
+    /// sich von selbst wieder – ohne Gnadenfrist würde jede solche Lücke die Fahrt vorzeitig
+    /// beenden. Lebt hier im Singleton statt im CarPlaySceneDelegate, weil Letzterer von
+    /// CarPlay nach dem Trennen jederzeit deallokiert werden kann und ein verzögerter Block,
+    /// der auf ihn als `self` angewiesen wäre, dann nie ausgeführt würde.
+    func scheduleCarPlayAutoStop(after seconds: TimeInterval, action: @escaping () -> Void) {
+        carPlayAutoStopWorkItem?.cancel()
+        let item = DispatchWorkItem(block: action)
+        carPlayAutoStopWorkItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: item)
+    }
+
+    /// Verbindet sich CarPlay innerhalb der Gnadenfrist wieder, wird der geplante Auto-Stopp verworfen.
+    func cancelPendingCarPlayAutoStop() {
+        carPlayAutoStopWorkItem?.cancel()
+        carPlayAutoStopWorkItem = nil
+    }
+
     func stopAndGeocode(completion: @escaping (String, String, Double) -> Void) {
         manager.stopUpdatingLocation()
         manager.stopUpdatingHeading()

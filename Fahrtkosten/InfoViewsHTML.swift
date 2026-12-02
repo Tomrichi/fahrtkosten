@@ -1263,14 +1263,33 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 103 – aktuell -->
+<!-- 1.17.56 Build 104 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.55
+        Version 1.17.56
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">CarPlay: automatisches Stoppen der GPS-Aufzeichnung</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 104</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-new">NEU</span> <strong>CarPlay: automatisches Stoppen:</strong> Trennt sich CarPlay während einer laufenden GPS-Fahrt, wird nach einer kurzen Gnadenfrist automatisch gestoppt, geocodiert und als Fahrt gespeichert – ganz ohne dass das Telefon dafür entsperrt oder die App geöffnet werden muss. Beim nächsten Öffnen der App öffnet sich wie bisher das Bearbeiten-Sheet zur Kontrolle.</li>
+    </ul>
+  </div>
+</details>
+
+<hr>
+
+<!-- 1.17.55 Build 103 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Eigenständiger Fahrtenbuch-Export (PDF &amp; CSV) · Kunde/Geschäftspartner</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 103</span>

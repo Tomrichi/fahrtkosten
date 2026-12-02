@@ -225,10 +225,10 @@ struct FahrtenView: View {
             else if !gpsTrialUsed { showGPSTrial = true }
             else { showProUpgrade = true }
         }
-        // Manueller Stop per CarPlay-Button: CarPlaySceneDelegate stoppt und speichert
-        // die Fahrt bereits direkt über LocationTracker.shared/CarPlayDataAccess –
-        // das funktioniert auch, wenn diese View nie existiert hat. Hier ist nichts mehr zu tun
-        // (sonst würde die Fahrt doppelt gespeichert).
+        // Sowohl der manuelle Stop per CarPlay-Button als auch der automatische Stopp beim
+        // Trennen von CarPlay speichern die Fahrt bereits direkt in CarPlaySceneDelegate über
+        // LocationTracker.shared/CarPlayDataAccess – das funktioniert auch, wenn diese View nie
+        // existiert hat. Hier ist nichts mehr zu tun (sonst würde die Fahrt doppelt gespeichert).
     }
 
     var body: some View {
