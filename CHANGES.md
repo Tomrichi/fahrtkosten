@@ -2,7 +2,7 @@
 
 ---
 
-## Version 1.17.53 Build 102 (Dezember 2026)
+## Version 1.17.53 Build 103 (Dezember 2026)
 
 - **Neu: Eigenständiger Fahrtenbuch-Export (PDF & CSV)** – Im Fahrtenbuchmodus gibt es jetzt einen eigenen Export, der ausschließlich das Fahrtenbuch enthält (Datum, Von/Nach mit Adresse, Kunde, Anlass/Zweck, Kilometerstand Start/Ende, gefahrene km, geschäftlich/privat, Zeitstempel der Ersterfassung), inklusive Anhang mit dem vollständigen Änderungsprotokoll der Fahrten – getrennt von der kombinierten Reisekostenabrechnung, ohne Euro-Beträge.
 - **Neu: Kunde / Geschäftspartner** – Im Fahrt-Formular lässt sich jetzt optional ein Kunde bzw. Geschäftspartner erfassen. Das Feld erscheint auch als eigene Spalte im Fahrtenbuch-Export.
