@@ -497,6 +497,215 @@ struct PDFExportService {
 
         return data
     }
+
+    // MARK: - Eigenständiger Fahrtenbuch-Export (nur Fahrten, ohne Euro-Beträge)
+    // Für Nutzer im Fahrtenbuchmodus: ein eigenes, als "Fahrtenbuch" erkennbares Dokument mit
+    // genau den Angaben, die ein Steuerberater/Finanzamt erwartet – ohne Verpflegung/Hotel/
+    // Erstattungsbeträge, die für diesen Anwendungsfall (Privatnutzung Betriebsfahrzeug) nicht
+    // die relevante Kennzahl sind.
+    static func generateFahrtenbuchPDF(store: DataStore, trips: [Trip], zeitraum: String) -> Data {
+        let pageWidth: CGFloat  = 841.8   // A4 quer
+        let pageHeight: CGFloat = 595.2
+        let margin: CGFloat     = 18
+        let tableW              = pageWidth - 2 * margin
+
+        let cDatum:    CGFloat = margin
+        let cVon:      CGFloat = margin + 46
+        let cNach:     CGFloat = margin + 174
+        let cZweck:    CGFloat = margin + 302
+        let cKmStart:  CGFloat = margin + 452
+        let cKmEnde:   CGFloat = margin + 507
+        let cKm:       CGFloat = margin + 562
+        let cArt:      CGFloat = margin + 607
+        let cErfasst:  CGFloat = margin + 697
+
+        let wVon:     CGFloat = 126
+        let wNach:    CGFloat = 126
+        let wZweck:   CGFloat = 148
+
+        let accent  = UIColor(red: 0.24, green: 0.29, blue: 0.36, alpha: 1)
+        let textPri = UIColor(red: 0.10, green: 0.10, blue: 0.12, alpha: 1)
+        let textSec = UIColor(red: 0.38, green: 0.38, blue: 0.42, alpha: 1)
+        let rowEven = UIColor(red: 0.96, green: 0.96, blue: 0.97, alpha: 1)
+
+        func a(_ font: UIFont, _ color: UIColor = UIColor(red: 0.1, green: 0.1, blue: 0.12, alpha: 1), strikethrough: Bool = false) -> [NSAttributedString.Key: Any] {
+            var attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
+            if strikethrough { attrs[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
+            return attrs
+        }
+
+        let sortedTrips = trips.sorted { $0.date < $1.date }
+        let businessKm = sortedTrips.filter { $0.art == .geschaeftlich && !$0.isStorno }.reduce(0.0) { $0 + $1.km }
+        let privateKm  = sortedTrips.filter { $0.art == .privat && !$0.isStorno }.reduce(0.0) { $0 + $1.km }
+
+        let dfDate = DateFormatter()
+        dfDate.locale = Locale(identifier: "de_DE"); dfDate.dateFormat = "d. MMM yyyy"
+        let dfStamp = DateFormatter()
+        dfStamp.locale = Locale(identifier: "de_DE"); dfStamp.dateFormat = "dd.MM.yyyy HH:mm"
+
+        let renderer = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: pageWidth, height: pageHeight))
+
+        let data = renderer.pdfData { ctx in
+            ctx.beginPage()
+            var y: CGFloat = margin
+            var rowIdx = 0
+            var pageNum = 1
+
+            func drawPageFooter() {
+                let text = "Seite \(pageNum)"
+                let sz = (text as NSString).size(withAttributes: a(.systemFont(ofSize: 8), textSec))
+                text.draw(at: CGPoint(x: pageWidth - margin - sz.width, y: pageHeight - margin + 6),
+                          withAttributes: a(.systemFont(ofSize: 8), textSec))
+            }
+
+            func drawTableHeader() {
+                accent.setFill()
+                UIBezierPath(roundedRect: CGRect(x: margin, y: y, width: tableW, height: 18), cornerRadius: 3).fill()
+                let hA = a(.boldSystemFont(ofSize: 7.5), .white)
+                "Datum".draw(at: CGPoint(x: cDatum + 2, y: y + 4), withAttributes: hA)
+                "Von".draw(at: CGPoint(x: cVon + 2, y: y + 4), withAttributes: hA)
+                "Nach".draw(at: CGPoint(x: cNach + 2, y: y + 4), withAttributes: hA)
+                "Anlass / Zweck".draw(at: CGPoint(x: cZweck + 2, y: y + 4), withAttributes: hA)
+                "Km-Stand Start".draw(at: CGPoint(x: cKmStart + 2, y: y + 4), withAttributes: hA)
+                "Km-Stand Ende".draw(at: CGPoint(x: cKmEnde + 2, y: y + 4), withAttributes: hA)
+                "Km".draw(at: CGPoint(x: cKm + 2, y: y + 4), withAttributes: hA)
+                "Art".draw(at: CGPoint(x: cArt + 2, y: y + 4), withAttributes: hA)
+                "Erfasst am".draw(at: CGPoint(x: cErfasst + 2, y: y + 4), withAttributes: hA)
+                y += 22
+                rowIdx = 0
+            }
+
+            func drawPageHeader() {
+                accent.withAlphaComponent(0.06).setFill()
+                UIBezierPath(rect: CGRect(x: 0, y: 0, width: pageWidth, height: 32)).fill()
+                "Elektronisches Fahrtenbuch".draw(at: CGPoint(x: margin, y: 9), withAttributes: a(.boldSystemFont(ofSize: 11), accent))
+                let dateStr = Date().formatted(date: .abbreviated, time: .omitted)
+                let right = "Erstellt: \(dateStr)"
+                let sz = (right as NSString).size(withAttributes: a(.systemFont(ofSize: 9), textSec))
+                right.draw(at: CGPoint(x: pageWidth - margin - sz.width, y: 11), withAttributes: a(.systemFont(ofSize: 9), textSec))
+            }
+
+            func newPage() {
+                drawPageFooter()
+                ctx.beginPage()
+                pageNum += 1
+                y = margin
+                drawPageHeader()
+                y += 36
+                drawTableHeader()
+            }
+
+            func newPageIfNeeded(needed: CGFloat) {
+                if y + needed > pageHeight - margin - 20 { newPage() }
+            }
+
+            func drawTripRow(_ trip: Trip) {
+                let addrFont = UIFont.systemFont(ofSize: 7.0)
+                let opts: NSStringDrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
+                let fromH = (trip.from as NSString).boundingRect(with: CGSize(width: wVon - 4, height: .greatestFiniteMagnitude), options: opts, attributes: [.font: addrFont], context: nil).height
+                let toH   = (trip.to as NSString).boundingRect(with: CGSize(width: wNach - 4, height: .greatestFiniteMagnitude), options: opts, attributes: [.font: addrFont], context: nil).height
+
+                var zweckLines: [String] = trip.purpose.isEmpty ? [] : [trip.purpose]
+                if let reason = trip.odometerGapReason { zweckLines.append("Lücke: \(reason)") }
+                if store.wasCreatedLate(trip) { zweckLines.append("[Nachtrag > 7 Tage]") }
+                if trip.isStorno { zweckLines.append("[STORNIERT]") }
+                let zweckText = zweckLines.joined(separator: "\n")
+                let zweckH = (zweckText as NSString).boundingRect(with: CGSize(width: wZweck - 4, height: .greatestFiniteMagnitude), options: opts, attributes: [.font: UIFont.systemFont(ofSize: 6.5)], context: nil).height
+
+                let effectiveRowH = max(max(fromH, toH) + 6, zweckH + 6, 20)
+                newPageIfNeeded(needed: effectiveRowH + 1)
+                if rowIdx % 2 == 0 {
+                    rowEven.setFill()
+                    UIBezierPath(rect: CGRect(x: margin, y: y, width: tableW, height: effectiveRowH)).fill()
+                }
+
+                let rAs = a(.systemFont(ofSize: 7.0), textSec, strikethrough: trip.isStorno)
+                let rAp = a(.systemFont(ofSize: 7.0), textPri, strikethrough: trip.isStorno)
+
+                dfDate.string(from: trip.date).draw(in: CGRect(x: cDatum + 2, y: y + 3, width: 44, height: effectiveRowH), withAttributes: rAs)
+                trip.from.draw(in: CGRect(x: cVon + 2, y: y + 3, width: wVon - 4, height: effectiveRowH), withAttributes: rAp)
+                trip.to.draw(in: CGRect(x: cNach + 2, y: y + 3, width: wNach - 4, height: effectiveRowH), withAttributes: rAp)
+                zweckText.draw(in: CGRect(x: cZweck + 2, y: y + 3, width: wZweck - 4, height: effectiveRowH - 4), withAttributes: a(.systemFont(ofSize: 6.5), textSec, strikethrough: trip.isStorno))
+
+                let kmStartStr = trip.odometerStart.map { String(Int($0)) } ?? "–"
+                let kmEndeStr  = trip.odometerEnd.map { String(Int($0)) } ?? "–"
+                kmStartStr.draw(at: CGPoint(x: cKmStart + 2, y: y + 3), withAttributes: rAs)
+                kmEndeStr.draw(at: CGPoint(x: cKmEnde + 2, y: y + 3), withAttributes: rAs)
+                String(format: "%.1f", trip.km).draw(at: CGPoint(x: cKm + 2, y: y + 3), withAttributes: rAp)
+                trip.artLabel.draw(in: CGRect(x: cArt + 2, y: y + 3, width: 86, height: effectiveRowH), withAttributes: rAs)
+
+                let erfasstStr = store.creationTimestamp(for: trip).map { dfStamp.string(from: $0) } ?? "–"
+                erfasstStr.draw(in: CGRect(x: cErfasst + 2, y: y + 3, width: 104, height: effectiveRowH), withAttributes: rAs)
+
+                UIColor(red: 0.85, green: 0.85, blue: 0.87, alpha: 1).setStroke()
+                let line = UIBezierPath()
+                line.move(to: CGPoint(x: margin, y: y + effectiveRowH))
+                line.addLine(to: CGPoint(x: pageWidth - margin, y: y + effectiveRowH))
+                line.lineWidth = 0.3; line.stroke()
+
+                y += effectiveRowH
+                rowIdx += 1
+            }
+
+            // ── Kopf ─────────────────────────────────────────────────────────
+            accent.setFill()
+            let headerHasProfile = !store.profilName.isEmpty || !store.profilKennzeichen.isEmpty
+            let headerH: CGFloat = headerHasProfile ? 62 : 46
+            UIBezierPath(roundedRect: CGRect(x: margin, y: y, width: tableW, height: headerH), cornerRadius: 8).fill()
+            "Elektronisches Fahrtenbuch".draw(at: CGPoint(x: margin + 16, y: y + 10), withAttributes: a(.boldSystemFont(ofSize: 18), .white))
+            "Zeitraum: \(zeitraum)  ·  \(sortedTrips.count) Fahrten  ·  \(String(format: "%.1f", businessKm)) km geschäftlich  ·  \(String(format: "%.1f", privateKm)) km privat"
+                .draw(at: CGPoint(x: margin + 16, y: y + 32), withAttributes: a(.systemFont(ofSize: 9.5), UIColor.white.withAlphaComponent(0.85)))
+            if headerHasProfile {
+                var profilParts: [String] = []
+                if !store.profilName.isEmpty        { profilParts.append(store.profilName) }
+                if !store.profilKennzeichen.isEmpty { profilParts.append("Kfz: \(store.profilKennzeichen)") }
+                profilParts.joined(separator: "  ·  ")
+                    .draw(at: CGPoint(x: margin + 16, y: y + 46), withAttributes: a(.systemFont(ofSize: 9), UIColor.white.withAlphaComponent(0.8)))
+            }
+            y += headerH + 12
+
+            drawTableHeader()
+            for trip in sortedTrips { drawTripRow(trip) }
+
+            // ── Anhang: Änderungsprotokoll (nur Fahrten-Einträge) ──────────────
+            let tripLog = store.changeLog.filter { $0.entityType == .trip }.sorted { $0.timestamp < $1.timestamp }
+            if store.fahrtenbuchModusEnabled && !tripLog.isEmpty {
+                newPageIfNeeded(needed: 60)
+                y += 20
+                "Anhang: Änderungsprotokoll (Fahrten)".draw(at: CGPoint(x: margin, y: y), withAttributes: a(.boldSystemFont(ofSize: 11), accent))
+                y += 16
+                ("Vollständiges, unveränderliches Protokoll aller Anlagen, Änderungen und Stornierungen der oben "
+                 + "aufgeführten Fahrten (\(tripLog.count) Einträge seit \(dfDate.string(from: tripLog.first!.timestamp))). "
+                 + "Jeder Eintrag ist per Hash mit dem vorherigen verkettet und geräteseitig signiert – eine nachträgliche "
+                 + "Manipulation der gespeicherten Historie wäre dadurch an einer gebrochenen Kette erkennbar.")
+                    .draw(in: CGRect(x: margin, y: y, width: tableW, height: 26), withAttributes: a(.systemFont(ofSize: 7.5), textSec))
+                y += 30
+
+                for entry in tripLog {
+                    newPageIfNeeded(needed: 12)
+                    let changeLabel: String
+                    switch entry.changeType {
+                    case .created: changeLabel = "angelegt"
+                    case .updated: changeLabel = "geändert"
+                    case .deleted: changeLabel = "storniert/gelöscht"
+                    case .rollbackDetected: changeLabel = "ROLLBACK ERKANNT"
+                    }
+                    var line = "#\(entry.seq) · \(dfStamp.string(from: entry.timestamp))  ·  Fahrt  ·  \(changeLabel)  ·  ID \(entry.entityID.uuidString.prefix(8))…"
+                    line += entry.tsaTokenBase64 != nil ? "  ·  TSA ✓" : "  ·  TSA –"
+                    if let reason = entry.changeReason, !reason.isEmpty { line += "  ·  Grund: \(reason)" }
+                    line.draw(at: CGPoint(x: margin, y: y), withAttributes: a(.systemFont(ofSize: 7), textSec))
+                    y += 11
+                }
+                y += 6
+                "Letzter Ketten-Hash: \(tripLog.last!.hash)".draw(at: CGPoint(x: margin, y: y), withAttributes: a(.systemFont(ofSize: 6.5), textSec))
+                y += 10
+            }
+
+            drawPageFooter()
+        }
+
+        return data
+    }
 }
 
 // MARK: - PDF Vorschau View
@@ -654,10 +863,58 @@ struct CSVExportService {
         return csv
     }
 
+    // MARK: - Eigenständiger Fahrtenbuch-Export (nur Fahrten, ohne Euro-Beträge)
+    static func generateFahrtenbuch(store: DataStore, trips: [Trip]) -> String {
+        var csv = "Datum;Von;Nach;Anlass/Zweck;Km-Stand Start;Km-Stand Ende;Km;Art;Erfasst am\n"
+        let dfStamp = DateFormatter()
+        dfStamp.locale = Locale(identifier: "de_DE"); dfStamp.dateFormat = "dd.MM.yyyy HH:mm"
+
+        for trip in trips.sorted(by: { $0.date < $1.date }) {
+            let date = trip.date.formatted(date: .numeric, time: .omitted)
+            let kmStart = trip.odometerStart.map { String(Int($0)) } ?? ""
+            let kmEnde  = trip.odometerEnd.map { String(Int($0)) } ?? ""
+            var zweck = trip.purpose
+            if let reason = trip.odometerGapReason { zweck += " [Lücke: \(reason)]" }
+            if store.wasCreatedLate(trip) { zweck += " [Nachtrag > 7 Tage]" }
+            if trip.isStorno { zweck += " [STORNIERT]" }
+            let erfasst = store.creationTimestamp(for: trip).map { dfStamp.string(from: $0) } ?? ""
+            csv += "\(date);\(trip.from);\(trip.to);\(zweck);\(kmStart);\(kmEnde);\(String(format: "%.1f", trip.km));\(trip.artLabel);\(erfasst)\n"
+        }
+
+        let tripLog = store.changeLog.filter { $0.entityType == .trip }.sorted { $0.timestamp < $1.timestamp }
+        if store.fahrtenbuchModusEnabled && !tripLog.isEmpty {
+            csv += "\n\nÄnderungsprotokoll (Fahrten)\n"
+            csv += "Seq;Zeitstempel;Änderungsart;Entität-ID;Hash;Geräte-Signatur;TSA-Zeitstempel;Grund\n"
+            for entry in tripLog {
+                let changeLabel: String
+                switch entry.changeType {
+                case .created: changeLabel = "angelegt"
+                case .updated: changeLabel = "geändert"
+                case .deleted: changeLabel = "storniert/gelöscht"
+                case .rollbackDetected: changeLabel = "ROLLBACK ERKANNT"
+                }
+                let tsa = entry.tsaTokenBase64 != nil ? "vorhanden" : "fehlt"
+                csv += "\(entry.seq);\(dfStamp.string(from: entry.timestamp));\(changeLabel);\(entry.entityID.uuidString.prefix(8));\(entry.hash);\(entry.deviceSignature.prefix(16));\(tsa);\(entry.changeReason ?? "")\n"
+            }
+            csv += "Letzter Ketten-Hash;;;;\(tripLog.last!.hash);;;\n"
+        }
+
+        return csv
+    }
+
     static func fileURL(content: String, zeitraum: String) -> URL {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         let name = "Fahrtkosten_\(zeitraum)_\(formatter.string(from: Date())).csv"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        try? content.write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+
+    static func fahrtenbuchFileURL(content: String, zeitraum: String) -> URL {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        let name = "Fahrtenbuch_\(zeitraum)_\(formatter.string(from: Date())).csv"
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         try? content.write(to: url, atomically: true, encoding: .utf8)
         return url

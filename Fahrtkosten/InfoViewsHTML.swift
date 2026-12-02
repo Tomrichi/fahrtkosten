@@ -1263,13 +1263,34 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.53 Build 101 – aktuell -->
+<!-- 1.17.54 Build 102 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.53
+        Version 1.17.54
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Eigenständiger Fahrtenbuch-Export (PDF &amp; CSV)</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 102</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-new">NEU</span> <strong>Eigenständiger Fahrtenbuch-Export:</strong> Im Fahrtenbuchmodus gibt es jetzt einen eigenen Export (PDF &amp; CSV), der ausschließlich das Fahrtenbuch enthält – Datum, Von/Nach mit Adresse, Anlass/Zweck, Kilometerstand Start/Ende, gefahrene km, geschäftlich/privat sowie Zeitstempel der Ersterfassung, inklusive Anhang mit dem vollständigen Änderungsprotokoll der Fahrten.</li>
+    </ul>
+  </div>
+</details>
+
+<hr>
+
+<!-- 1.17.53 Build 101 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.53
       </div>
       <div class="preview-text">CarPlay-Dashboard mit echten Icons · Buttons unten, farbig</div>
     </div>

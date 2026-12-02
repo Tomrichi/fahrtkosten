@@ -2,6 +2,12 @@
 
 ---
 
+## Version 1.17.54 Build 102 (Dezember 2026)
+
+- **Neu: Eigenständiger Fahrtenbuch-Export (PDF & CSV)** – Im Fahrtenbuchmodus gibt es jetzt einen eigenen Export, der ausschließlich das Fahrtenbuch enthält (Datum, Von/Nach mit Adresse, Anlass/Zweck, Kilometerstand Start/Ende, gefahrene km, geschäftlich/privat, Zeitstempel der Ersterfassung), inklusive Anhang mit dem vollständigen Änderungsprotokoll der Fahrten – getrennt von der kombinierten Reisekostenabrechnung, ohne Euro-Beträge.
+
+---
+
 ## Version 1.17.53 Build 101 (Dezember 2026)
 
 - **Verbesserung: CarPlay-Dashboard** – Zeigt jetzt echte Icons statt Emoji-Text (Auto, €-Zeichen, Geschwindigkeit, Standort, Uhr). GPS starten/Pause/Stoppen sitzen als kleine, farbige Zeilen unten in der Liste (grün/orange/rot) statt als Buttons oben in der Navigationsleiste.

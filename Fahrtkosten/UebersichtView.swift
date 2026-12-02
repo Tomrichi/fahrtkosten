@@ -41,6 +41,7 @@ struct UebersichtView: View {
     @State private var showProUpgrade     = false
     @State private var pdfPreviewItem    : PDFPreviewItem? = nil
     @State private var showPDFDatePicker = false
+    @State private var showFahrtenbuchPDFDatePicker = false
     @State private var pdfExportDate     = Date()
     @State private var expandTrips     = false
     @State private var expandMeals     = false
@@ -104,6 +105,23 @@ struct UebersichtView: View {
                             showPDFDatePicker = true
                         } label: {
                             Label(proMgr.isPro ? "PDF Vorschau & Export" : "PDF Vorschau & Export 🔒", systemImage: "doc.richtext.fill")
+                        }
+                        if store.fahrtenbuchModusEnabled {
+                            Button {
+                                guard proMgr.isPro else { showProUpgrade = true; return }
+                                let content = CSVExportService.generateFahrtenbuch(store: store, trips: filteredTrips)
+                                let url = CSVExportService.fahrtenbuchFileURL(content: content, zeitraum: zeitFilter.rawValue)
+                                shareFile(url)
+                            } label: {
+                                Label(proMgr.isPro ? "Fahrtenbuch exportieren (CSV)" : "Fahrtenbuch exportieren (CSV) 🔒", systemImage: "tablecells")
+                            }
+                            Button {
+                                guard proMgr.isPro else { showProUpgrade = true; return }
+                                pdfExportDate = Date()
+                                showFahrtenbuchPDFDatePicker = true
+                            } label: {
+                                Label(proMgr.isPro ? "Fahrtenbuch exportieren (PDF)" : "Fahrtenbuch exportieren (PDF) 🔒", systemImage: "book.closed.fill")
+                            }
                         }
                     } label: {
                         Image(systemName: "square.and.arrow.up")
@@ -186,6 +204,42 @@ struct UebersichtView: View {
                     let fileFormatter = DateFormatter()
                     fileFormatter.dateFormat = "yyyy-MM-dd"
                     let name = "Fahrtkosten_\(zeitraumLabel)_\(fileFormatter.string(from: Date())).pdf"
+                    pdfPreviewItem = PDFPreviewItem(data: data, filename: name)
+                }
+            }
+            .sheet(isPresented: $showFahrtenbuchPDFDatePicker) {
+                PDFExportDatePickerSheet(
+                    selectedDate: $pdfExportDate,
+                    zeitFilter: zeitFilter
+                ) { exportDate, granularitaet in
+                    let cal = Calendar.current
+                    func inExport(_ date: Date) -> Bool {
+                        switch granularitaet {
+                        case .tag:   return cal.isDate(date, equalTo: exportDate, toGranularity: .day)
+                        case .monat: return cal.isDate(date, equalTo: exportDate, toGranularity: .month)
+                        case .jahr:  return cal.isDate(date, equalTo: exportDate, toGranularity: .year)
+                        }
+                    }
+                    let exportedTrips = store.trips.filter { inExport($0.date) }
+
+                    let formatter = DateFormatter()
+                    formatter.locale = Locale(identifier: "de_DE")
+                    switch granularitaet {
+                    case .tag:   formatter.dateFormat = "dd_MMMM_yyyy"
+                    case .monat: formatter.dateFormat = "MMMM_yyyy"
+                    case .jahr:  formatter.dateFormat = "yyyy"
+                    }
+                    let zeitraumLabel = formatter.string(from: exportDate)
+
+                    let data = PDFExportService.generateFahrtenbuchPDF(
+                        store: store,
+                        trips: exportedTrips,
+                        zeitraum: zeitraumLabel.replacingOccurrences(of: "_", with: " ")
+                    )
+
+                    let fileFormatter = DateFormatter()
+                    fileFormatter.dateFormat = "yyyy-MM-dd"
+                    let name = "Fahrtenbuch_\(zeitraumLabel)_\(fileFormatter.string(from: Date())).pdf"
                     pdfPreviewItem = PDFPreviewItem(data: data, filename: name)
                 }
             }

@@ -816,6 +816,15 @@ class DataStore: ObservableObject {
         return days > thresholdDays
     }
 
+    /// Zeitstempel der ursprünglichen Eintragung einer Fahrt, für den eigenständigen
+    /// Fahrtenbuch-Export – nil bei Fahrten, die vor Einführung des Änderungsprotokolls
+    /// angelegt wurden (dafür existiert kein ".created"-Eintrag).
+    func creationTimestamp(for trip: Trip) -> Date? {
+        changeLog.first(where: {
+            $0.entityType == .trip && $0.entityID == trip.id && $0.changeType == .created
+        })?.timestamp
+    }
+
     // MARK: - CRUD
     func addTrip(_ t: Trip) {
         trips.append(t); trips.sort { $0.date < $1.date }
