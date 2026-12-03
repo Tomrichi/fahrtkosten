@@ -1299,14 +1299,14 @@ let versionHistoryHTML_de = #"""
       <div class="version-title">
         Version 1.17.53
       </div>
-      <div class="preview-text">CarPlay-Dashboard mit echten Icons</div>
+      <div class="preview-text">CarPlay-Dashboard mit echten Icons · Buttons unten, farbig</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 101</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
-      <li><span class="badge-change">ÄNDERUNG</span> <strong>CarPlay-Dashboard:</strong> Zeigt jetzt echte Icons statt Emoji-Text (Auto, €-Zeichen, Geschwindigkeit, Standort, Uhr).</li>
+      <li><span class="badge-change">ÄNDERUNG</span> <strong>CarPlay-Dashboard:</strong> Zeigt jetzt echte Icons statt Emoji-Text (Auto, €-Zeichen, Geschwindigkeit, Standort, Uhr). GPS starten/Pause/Stoppen sitzen als kleine, farbige Zeilen unten in der Liste (grün/orange/rot) statt als Buttons oben in der Navigationsleiste.</li>
       <li><span class="badge-fix">FIX</span> <strong>Änderungsgrund beim Nachtragen des Kilometerstands:</strong> Beim erstmaligen Nachtragen des Kilometerstands einer GPS-Fahrt (Fahrtenbuchmodus) wurde fälschlich ein Änderungsgrund verlangt, bevor die daraus berechneten km übernommen werden konnten. Der Änderungsgrund ist jetzt nur noch bei echten späteren Änderungen Pflicht.</li>
       <li><span class="badge-change">ÄNDERUNG</span> <strong>GPS-Schätzung erkennbar:</strong> Solange der Kilometerstand beim Nachtragen einer GPS-Fahrt noch nicht vollständig eingetragen ist, zeigt das km-Feld jetzt den Hinweis „Aus GPS geschätzt – wird nach Eingabe des Kilometerstands korrigiert" an, statt wie ein bereits feststehender Wert zu wirken.</li>
     </ul>
