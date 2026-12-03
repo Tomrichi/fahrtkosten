@@ -1263,7 +1263,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.53 Build 103 – aktuell -->
+<!-- 1.17.53 Build 104 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1273,7 +1273,7 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">Fahrtenbuch-Export, Kunde/Geschäftspartner, CarPlay-Auto-Stopp, Kettenprüfung</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 103</span>
+    <span class="build-info">Dezember 2026 · Build 104</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
