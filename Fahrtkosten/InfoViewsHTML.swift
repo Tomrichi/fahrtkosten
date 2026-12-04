@@ -1263,14 +1263,33 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.53 Build 104 – aktuell -->
+<!-- 1.17.54 Build 105 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.53
+        Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 105</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-new">NEU</span> <strong>GPS-Fahrt per Kurzbefehl starten/stoppen:</strong> Zwei neue Kurzbefehle-Aktionen „GPS-Fahrt starten" und „GPS-Fahrt stoppen" lösen die automatische GPS-Streckenaufzeichnung aus – auch in Fahrzeugen ohne CarPlay, z. B. per Automation beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos. Einrichtung unter Einstellungen → GPS / CarPlay beschrieben.</li>
+    </ul>
+  </div>
+</details>
+
+<hr>
+
+<!-- 1.17.53 Build 104 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.53</div>
       <div class="preview-text">Fahrtenbuch-Export, Kunde/Geschäftspartner, CarPlay-Auto-Stopp, Kettenprüfung</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 104</span>

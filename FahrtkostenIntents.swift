@@ -141,6 +141,70 @@ struct StopTripIntent: AppIntent {
     }
 }
 
+// MARK: - 5. GPS-Fahrt starten (für Shortcuts-Automationen, z. B. Bluetooth-Verbindung zum
+// Auto) – für Fahrzeuge ohne CarPlay. Ruft dieselbe LocationTracker-Funktion auf, die auch
+// CarPlaySceneDelegate.startGPSFromCarPlay() für den automatischen GPS-Start nutzt.
+struct GPSFahrtStartenIntent: AppIntent {
+    static var title: LocalizedStringResource = "GPS-Fahrt starten"
+    static var description = IntentDescription("Startet die automatische GPS-Streckenaufzeichnung – z. B. per Automation beim Verbinden mit dem Auto-Bluetooth, für Fahrzeuge ohne CarPlay.")
+    static var openAppWhenRun: Bool = false
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let alreadyRecording: Bool = await MainActor.run {
+            IntentDataAccess.local.bool(forKey: "gpsIsRecording")
+        }
+        guard !alreadyRecording else {
+            return .result(dialog: "Es läuft bereits eine GPS-Aufzeichnung.")
+        }
+
+        await MainActor.run {
+            LocationTracker.shared.requestAndStart()
+        }
+
+        return .result(dialog: "GPS-Aufzeichnung gestartet.")
+    }
+}
+
+// MARK: - 6. GPS-Fahrt stoppen (für Shortcuts-Automationen, z. B. Trennen der Bluetooth-
+// Verbindung zum Auto). Baut aus Start-/Zielort und Kilometern eine Fahrt zusammen und
+// speichert sie – analog zu CarPlaySceneDelegate.stopGPSFromCarPlay().
+struct GPSFahrtStoppenIntent: AppIntent {
+    static var title: LocalizedStringResource = "GPS-Fahrt stoppen"
+    static var description = IntentDescription("Beendet die laufende GPS-Streckenaufzeichnung, ermittelt Start-/Zielort und speichert die Fahrt – z. B. per Automation beim Trennen vom Auto-Bluetooth.")
+    static var openAppWhenRun: Bool = false
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let wasRecording: Bool = await MainActor.run {
+            IntentDataAccess.local.bool(forKey: "gpsIsRecording")
+        }
+        guard wasRecording else {
+            return .result(dialog: "Es läuft gerade keine GPS-Aufzeichnung.")
+        }
+
+        let km: Double = await withCheckedContinuation { continuation in
+            Task { @MainActor in
+                let startDate = LocationTracker.shared.tripStartDate
+                LocationTracker.shared.stopAndGeocode { from, to, km in
+                    let start = startDate ?? Date()
+                    var trip = IntentDataAccess.makeTrip(
+                        from: from.isEmpty ? "Startort" : from,
+                        to:   to.isEmpty   ? "Zielort"  : to,
+                        km: km, note: "GPS via Kurzbefehl",
+                        startTime: start, endTime: Date()
+                    )
+                    trip.routeCoordinatesEncoded = encodeRoute(LocationTracker.shared.routeCoordinates)
+                    IntentDataAccess.appendTrip(trip)
+                    continuation.resume(returning: km)
+                }
+            }
+        }
+
+        let rate = await MainActor.run { IntentDataAccess.kmRate() }
+        let betragText = String(format: "%.2f", km * rate)
+        return .result(dialog: "Fahrt gespeichert. \(String(format: "%.1f", km)) km, \(betragText) Euro.")
+    }
+}
+
 // MARK: - 3. Monatssumme abfragen
 struct MonthlySummaryIntent: AppIntent {
     static var title: LocalizedStringResource = "Monatssumme abfragen"
@@ -247,6 +311,22 @@ struct FahrtkostenShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Fahrt diktieren",
             systemImageName: "mic.fill"
+        )
+        AppShortcut(
+            intent: GPSFahrtStartenIntent(),
+            phrases: [
+                "GPS-Fahrt starten in \(.applicationName)"
+            ],
+            shortTitle: "GPS-Fahrt starten",
+            systemImageName: "location.fill"
+        )
+        AppShortcut(
+            intent: GPSFahrtStoppenIntent(),
+            phrases: [
+                "GPS-Fahrt stoppen in \(.applicationName)"
+            ],
+            shortTitle: "GPS-Fahrt stoppen",
+            systemImageName: "location.slash.fill"
         )
     }
 }

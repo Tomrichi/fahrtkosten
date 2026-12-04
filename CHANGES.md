@@ -2,6 +2,12 @@
 
 ---
 
+## Version 1.17.54 Build 105 (Dezember 2026)
+
+- **Neu: GPS-Fahrt per Kurzbefehl starten/stoppen** – Zwei neue Kurzbefehle-Aktionen „GPS-Fahrt starten" und „GPS-Fahrt stoppen" lösen die automatische GPS-Streckenaufzeichnung aus – auch in Fahrzeugen ohne CarPlay, z. B. per Automation beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos.
+
+---
+
 ## Version 1.17.53 Build 104 (Dezember 2026)
 
 - **Neu: Eigenständiger Fahrtenbuch-Export (PDF & CSV)** – Im Fahrtenbuchmodus gibt es jetzt einen eigenen Export, der ausschließlich das Fahrtenbuch enthält (Datum, Von/Nach mit Adresse, Kunde, Anlass/Zweck, Kilometerstand Start/Ende, gefahrene km, geschäftlich/privat, Zeitstempel der Ersterfassung), inklusive Anhang mit dem vollständigen Änderungsprotokoll der Fahrten – getrennt von der kombinierten Reisekostenabrechnung, ohne Euro-Beträge.
