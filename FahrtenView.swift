@@ -226,6 +226,10 @@ struct FahrtenView: View {
         // Konsistent zum manuellen GPS-Stopp (s. o.): Kontroll-Sheet nur im Fahrtenbuchmodus,
         // sonst bleibt die automatisch gestoppte Fahrt ohne Rückfrage direkt gespeichert.
         guard store.fahrtenbuchModusEnabled else { return }
+        // store.trips neu aus dem App-Group-Speicher laden: CarPlay/Kurzbefehl haben die Fahrt
+        // in einem anderen Prozess direkt dorthin geschrieben, der In-Memory-Stand von store
+        // kennt sie sonst nicht, solange die App nicht neu gestartet wurde.
+        store.reloadFromWatch()
         if let trip = store.trips.first(where: { $0.id == id }) {
             editTrip = trip
         }

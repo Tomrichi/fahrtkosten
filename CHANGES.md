@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 107 (Dezember 2026)
+
+- **Fix: Kontroll-Sheet erschien nicht bei laufender App** – Lief die App bereits (im Vorder- oder Hintergrund), als CarPlay oder ein Kurzbefehl eine GPS-Fahrt automatisch gestoppt hat, wurde die Fahrt zwar korrekt gespeichert, aber beim Suchen für das Kontroll-Sheet noch der veraltete Fahrten-Stand im Speicher verwendet – das Sheet blieb aus, die Fahrt erschien erst nach einem kompletten Neustart der App. Der Fahrten-Stand wird jetzt vor der Suche neu geladen.
+
 ## Version 1.17.54 Build 106 (Dezember 2026)
 
 - **Neu: GPS-Fahrt per Kurzbefehl starten/stoppen** – Zwei neue Kurzbefehle-Aktionen „GPS-Fahrt starten" und „GPS-Fahrt stoppen" lösen die automatische GPS-Streckenaufzeichnung aus – auch in Fahrzeugen ohne CarPlay, z. B. per Automation beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos.
