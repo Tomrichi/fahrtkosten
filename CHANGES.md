@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 108 (Dezember 2026)
+
+- **Fix: Kurzbefehle-Aktionen öffneten die App** – „GPS-Fahrt starten" und „GPS-Fahrt stoppen" gaben einen Sprach-/Bestätigungshinweis zurück, den iOS beim automatischen Ausführen mit einer bestätigungspflichtigen Anzeige samt App-Öffnen quittierte. Beide Aktionen laufen jetzt vollständig stumm im Hintergrund, ohne App-Öffnen oder Bestätigung.
+
 ## Version 1.17.54 Build 107 (Dezember 2026)
 
 - **Fix: Kontroll-Sheet erschien nicht bei laufender App** – Lief die App bereits (im Vorder- oder Hintergrund), als CarPlay oder ein Kurzbefehl eine GPS-Fahrt automatisch gestoppt hat, wurde die Fahrt zwar korrekt gespeichert, aber beim Suchen für das Kontroll-Sheet noch der veraltete Fahrten-Stand im Speicher verwendet – das Sheet blieb aus, die Fahrt erschien erst nach einem kompletten Neustart der App. Der Fahrten-Stand wird jetzt vor der Suche neu geladen.

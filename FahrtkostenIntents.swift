@@ -149,19 +149,19 @@ struct GPSFahrtStartenIntent: AppIntent {
     static var description = IntentDescription("Startet die automatische GPS-Streckenaufzeichnung – z. B. per Automation beim Verbinden mit dem Auto-Bluetooth, für Fahrzeuge ohne CarPlay.")
     static var openAppWhenRun: Bool = false
 
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult {
         let alreadyRecording: Bool = await MainActor.run {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
         guard !alreadyRecording else {
-            return .result(dialog: "Es läuft bereits eine GPS-Aufzeichnung.")
+            return .result()
         }
 
         await MainActor.run {
             LocationTracker.shared.requestAndStart()
         }
 
-        return .result(dialog: "GPS-Aufzeichnung gestartet.")
+        return .result()
     }
 }
 
@@ -173,15 +173,15 @@ struct GPSFahrtStoppenIntent: AppIntent {
     static var description = IntentDescription("Beendet die laufende GPS-Streckenaufzeichnung, ermittelt Start-/Zielort und speichert die Fahrt – z. B. per Automation beim Trennen vom Auto-Bluetooth.")
     static var openAppWhenRun: Bool = false
 
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult {
         let wasRecording: Bool = await MainActor.run {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
         guard wasRecording else {
-            return .result(dialog: "Es läuft gerade keine GPS-Aufzeichnung.")
+            return .result()
         }
 
-        let km: Double = await withCheckedContinuation { continuation in
+        _ = await withCheckedContinuation { (continuation: CheckedContinuation<Double, Never>) in
             Task { @MainActor in
                 let startDate = LocationTracker.shared.tripStartDate
                 LocationTracker.shared.stopAndGeocode { from, to, km in
@@ -203,9 +203,7 @@ struct GPSFahrtStoppenIntent: AppIntent {
             }
         }
 
-        let rate = await MainActor.run { IntentDataAccess.kmRate() }
-        let betragText = String(format: "%.2f", km * rate)
-        return .result(dialog: "Fahrt gespeichert. \(String(format: "%.1f", km)) km, \(betragText) Euro.")
+        return .result()
     }
 }
 

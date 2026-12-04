@@ -1263,7 +1263,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 107 – aktuell -->
+<!-- 1.17.54 Build 108 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1273,13 +1273,14 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 107</span>
+    <span class="build-info">Dezember 2026 · Build 108</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
       <li><span class="badge-new">NEU</span> <strong>GPS-Fahrt per Kurzbefehl starten/stoppen:</strong> Zwei neue Kurzbefehle-Aktionen „GPS-Fahrt starten" und „GPS-Fahrt stoppen" lösen die automatische GPS-Streckenaufzeichnung aus – auch in Fahrzeugen ohne CarPlay, z. B. per Automation beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos. Einrichtung unter Einstellungen → GPS / CarPlay beschrieben.</li>
       <li><span class="badge-fix">FIX</span> <strong>Kontrolle automatisch gestoppter GPS-Fahrten im Fahrtenbuchmodus:</strong> Im Fahrtenbuchmodus öffnet sich jetzt auch nach einem automatischen GPS-Stopp (CarPlay-Trennen oder Kurzbefehl) zuverlässig das Bearbeiten-Sheet zur Kontrolle – auch wenn die App beim Stopp komplett geschlossen war oder noch lief. Ohne Fahrtenbuchmodus wird weiterhin direkt ohne Rückfrage gespeichert.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Kurzbefehle-Aktionen öffneten die App:</strong> „GPS-Fahrt starten" und „GPS-Fahrt stoppen" laufen jetzt vollständig stumm im Hintergrund, ohne App-Öffnen oder bestätigungspflichtigen Hinweis.</li>
     </ul>
   </div>
 </details>
