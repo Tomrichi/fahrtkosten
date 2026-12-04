@@ -214,21 +214,21 @@ struct FahrtenView: View {
     // weiter (z. B. über CarPlay gestartet), auch wenn diese View neu erzeugt wird.
     @ObservedObject private var locationTracker = LocationTracker.shared
 
-    private func handleCarPlayStopGPS() {
-        let ud = UserDefaults(suiteName: "group.de.tommwagner.fahrtkosten")
-        let autoStopped = ud?.bool(forKey: "carPlayAutoStopped") ?? false
-        ud?.removeObject(forKey: "carPlayAutoStopped")
-        if autoStopped {
-            // CarPlay getrennt → Sheet öffnen, User prüft Daten selbst
-            if isRunningOnMac { showGPSMacAlert = true }
-            else if proMgr.isPro { showGPSSheet = true }
-            else if !gpsTrialUsed { showGPSTrial = true }
-            else { showProUpgrade = true }
+    // Sowohl CarPlays automatischer Stopp beim Trennen als auch die Kurzbefehle-Aktion
+    // "GPS-Fahrt stoppen" speichern die Fahrt bereits direkt (über CarPlayDataAccess bzw.
+    // IntentDataAccess) – unabhängig davon, ob diese View je existiert hat. Hier wird die
+    // gespeicherte Fahrt nur zur Kontrolle im Bearbeiten-Sheet geöffnet, nicht erneut gespeichert.
+    private func checkForGPSReviewTrip() {
+        guard let ud = UserDefaults(suiteName: "group.de.tommwagner.fahrtkosten"),
+              let idString = ud.string(forKey: "gpsReviewTripID"),
+              let id = UUID(uuidString: idString) else { return }
+        ud.removeObject(forKey: "gpsReviewTripID")
+        // Konsistent zum manuellen GPS-Stopp (s. o.): Kontroll-Sheet nur im Fahrtenbuchmodus,
+        // sonst bleibt die automatisch gestoppte Fahrt ohne Rückfrage direkt gespeichert.
+        guard store.fahrtenbuchModusEnabled else { return }
+        if let trip = store.trips.first(where: { $0.id == id }) {
+            editTrip = trip
         }
-        // Sowohl der manuelle Stop per CarPlay-Button als auch der automatische Stopp beim
-        // Trennen von CarPlay speichern die Fahrt bereits direkt in CarPlaySceneDelegate über
-        // LocationTracker.shared/CarPlayDataAccess – das funktioniert auch, wenn diese View nie
-        // existiert hat. Hier ist nichts mehr zu tun (sonst würde die Fahrt doppelt gespeichert).
     }
 
     var body: some View {
@@ -575,7 +575,17 @@ struct FahrtenView: View {
                 locationTracker.requestAndStart()
             }
             .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("carPlayStopGPS"))) { _ in
-                handleCarPlayStopGPS()
+                // Kurze Verzögerung: store.trips muss die extern (CarPlay/Kurzbefehl) gespeicherte
+                // Fahrt erst aus dem App-Group-Speicher nachladen, bevor sie hier gefunden wird.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    checkForGPSReviewTrip()
+                }
+            }
+            .task {
+                // Deckt den Fall ab, dass die App komplett geschlossen war, als CarPlay oder ein
+                // Kurzbefehl die GPS-Fahrt automatisch gestoppt und gespeichert hat – dann kommt
+                // oben keine Notification an, da diese View noch nicht existiert hat.
+                checkForGPSReviewTrip()
             }
             .onReceive(NotificationCenter.default.publisher(for: .gpsTrackingAutoStopped)) { note in
                 guard let info = note.userInfo else { return }

@@ -86,13 +86,15 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 applyDefaultFuelData(to: &trip)
                 trip.routeCoordinatesEncoded = encodeRoute(LocationTracker.shared.routeCoordinates)
                 CarPlayDataAccess.saveTrip(trip)
-            }
 
-            ud.set(true, forKey: "carPlayAutoStopped") // Marker: App soll GPS-Sheet öffnen
-            ud.synchronize()
-            NotificationCenter.default.post(
-                name: NSNotification.Name("carPlayStopGPS"), object: nil
-            )
+                // Marker erst setzen, wenn die Fahrt wirklich gespeichert ist – damit die
+                // App sie beim nächsten Öffnen zur Kontrolle im Bearbeiten-Sheet anzeigen kann.
+                ud.set(trip.id.uuidString, forKey: "gpsReviewTripID")
+                ud.synchronize()
+                NotificationCenter.default.post(
+                    name: NSNotification.Name("carPlayStopGPS"), object: nil
+                )
+            }
         }
     }
 

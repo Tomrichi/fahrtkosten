@@ -988,7 +988,7 @@ let hilfeHTML = #"""
 
 <h1>Fahrtkosten</h1>
 <p class="subtitle">Dienstreisen professionell, korrekt &amp; steuerkonform abrechnen.</p>
-<p><span class="version">Version 1.16.11</span></p>
+<p><span class="version">Version 1.17.54</span></p>
 
 <p>Fahrtkosten ist dein digitaler Reisekostenassistent für iPhone, iPad und Mac. Die App erfasst alle erstattungsfähigen Kosten einer Dienstreise – Fahrten, Verpflegung, Übernachtungen und Fahrzeugkosten – an einem Ort, berechnet alles automatisch nach den aktuellen gesetzlichen Pauschalsätzen und erstellt auf Knopfdruck eine fertige Abrechnung.</p>
 
@@ -1177,7 +1177,7 @@ let hilfeHTML = #"""
   </div>
 </details>
 
-<p class="meta" style="margin-top:32px;">Fahrtkosten · Version 1.17.43 · Thomas Wagner · 7. Oktober 2026<br>
+<p class="meta" style="margin-top:32px;">Fahrtkosten · Version 1.17.54 · Thomas Wagner · Dezember 2026<br>
 Kontakt: <a href="mailto:info@wagner-fahrtkosten.de">info@wagner-fahrtkosten.de</a></p>
 
 </body>
@@ -1263,7 +1263,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 105 – aktuell -->
+<!-- 1.17.54 Build 106 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1273,12 +1273,13 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 105</span>
+    <span class="build-info">Dezember 2026 · Build 106</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
       <li><span class="badge-new">NEU</span> <strong>GPS-Fahrt per Kurzbefehl starten/stoppen:</strong> Zwei neue Kurzbefehle-Aktionen „GPS-Fahrt starten" und „GPS-Fahrt stoppen" lösen die automatische GPS-Streckenaufzeichnung aus – auch in Fahrzeugen ohne CarPlay, z. B. per Automation beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos. Einrichtung unter Einstellungen → GPS / CarPlay beschrieben.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Kontrolle automatisch gestoppter GPS-Fahrten im Fahrtenbuchmodus:</strong> Im Fahrtenbuchmodus öffnet sich jetzt auch nach einem automatischen GPS-Stopp (CarPlay-Trennen oder Kurzbefehl) zuverlässig das Bearbeiten-Sheet zur Kontrolle – auch wenn die App beim Stopp komplett geschlossen war. Ohne Fahrtenbuchmodus wird weiterhin direkt ohne Rückfrage gespeichert.</li>
     </ul>
   </div>
 </details>

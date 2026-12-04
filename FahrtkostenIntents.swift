@@ -194,6 +194,10 @@ struct GPSFahrtStoppenIntent: AppIntent {
                     )
                     trip.routeCoordinatesEncoded = encodeRoute(LocationTracker.shared.routeCoordinates)
                     IntentDataAccess.appendTrip(trip)
+                    // Marker, damit die App die Fahrt beim nächsten Öffnen zur Kontrolle im
+                    // Bearbeiten-Sheet zeigt (gleicher Mechanismus wie beim CarPlay-Auto-Stopp).
+                    IntentDataAccess.local.set(trip.id.uuidString, forKey: "gpsReviewTripID")
+                    NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
                     continuation.resume(returning: km)
                 }
             }

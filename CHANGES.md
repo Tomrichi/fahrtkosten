@@ -2,9 +2,10 @@
 
 ---
 
-## Version 1.17.54 Build 105 (Dezember 2026)
+## Version 1.17.54 Build 106 (Dezember 2026)
 
 - **Neu: GPS-Fahrt per Kurzbefehl starten/stoppen** – Zwei neue Kurzbefehle-Aktionen „GPS-Fahrt starten" und „GPS-Fahrt stoppen" lösen die automatische GPS-Streckenaufzeichnung aus – auch in Fahrzeugen ohne CarPlay, z. B. per Automation beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos.
+- **Fix: Kontrolle automatisch gestoppter GPS-Fahrten im Fahrtenbuchmodus** – Im Fahrtenbuchmodus öffnet sich jetzt auch nach einem automatischen GPS-Stopp (CarPlay-Trennen oder Kurzbefehl) zuverlässig das Bearbeiten-Sheet zur Kontrolle – auch dann, wenn die App beim automatischen Stopp komplett geschlossen war. Ohne Fahrtenbuchmodus wird die Fahrt weiterhin ohne Rückfrage direkt gespeichert.
 
 ---
 
