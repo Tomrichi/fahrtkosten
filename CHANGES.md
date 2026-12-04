@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.54 Build 109 (Dezember 2026)
+
+- **Fix/Diagnose: Keine Fahrt bei Kurzbefehl-Start ohne App-Öffnen** – Läuft „GPS-Fahrt starten" komplett im Hintergrund (App nicht geöffnet), verlängert ein kurzes Hintergrund-Zeitfenster jetzt die Zeit für den ersten GPS-Fix, bevor der Prozess beendet werden könnte. Zusätzlich protokollieren beide Kurzbefehle-Aktionen jetzt Start/Stopp/Kilometer im Protokoll (Einstellungen → Protokoll anzeigen) zur weiteren Fehlersuche, falls das Problem weiterhin auftritt.
+- **Fix: Per CarPlay/Kurzbefehl gespeicherte Fahrt erschien erst nach Neustart** – War die App bereits geöffnet (im Vorder- oder Hintergrund), tauchte eine automatisch gestoppte und gespeicherte GPS-Fahrt in der Liste erst nach komplettem Neustart der App auf. Die Fahrtenliste wird jetzt bei jedem Wechsel in den Vordergrund automatisch neu geladen.
+
 ## Version 1.17.54 Build 108 (Dezember 2026)
 
 - **Fix: Kurzbefehle-Aktionen öffneten die App** – „GPS-Fahrt starten" und „GPS-Fahrt stoppen" gaben einen Sprach-/Bestätigungshinweis zurück, den iOS beim automatischen Ausführen mit einer bestätigungspflichtigen Anzeige samt App-Öffnen quittierte. Beide Aktionen laufen jetzt vollständig stumm im Hintergrund, ohne App-Öffnen oder Bestätigung.

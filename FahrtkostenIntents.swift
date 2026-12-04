@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import UIKit
 
 // MARK: - Shared DataStore Zugriff für Intents
 @MainActor
@@ -150,15 +151,40 @@ struct GPSFahrtStartenIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
+        AppLogger.shared.log("Kurzbefehl: GPS-Fahrt starten aufgerufen", level: .gps)
         let alreadyRecording: Bool = await MainActor.run {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
         guard !alreadyRecording else {
+            AppLogger.shared.log("Kurzbefehl: Start übersprungen, läuft schon", level: .gps)
             return .result()
+        }
+
+        // Verlängert das Hintergrund-Ausführungsfenster dieses Intents kurz, damit
+        // CoreLocation Zeit hat, den ersten Standort-Fix zu bekommen und sich damit beim
+        // System als aktiver Hintergrund-Standort-Verbraucher zu registrieren, bevor der
+        // Prozess (der hier ggf. komplett neu für diesen Kurzbefehl gestartet wurde) wieder
+        // beendet werden könnte.
+        var bgTaskID: UIBackgroundTaskIdentifier = .invalid
+        bgTaskID = await MainActor.run {
+            UIApplication.shared.beginBackgroundTask(withName: "GPSFahrtStarten") {
+                UIApplication.shared.endBackgroundTask(bgTaskID)
+            }
         }
 
         await MainActor.run {
             LocationTracker.shared.requestAndStart()
+        }
+        AppLogger.shared.log("Kurzbefehl: requestAndStart() aufgerufen", level: .gps)
+
+        // Kurze Verzögerung, damit die oben genannte Registrierung tatsächlich greift,
+        // bevor das Hintergrund-Zeitfenster wieder freigegeben wird.
+        try? await Task.sleep(nanoseconds: 3_000_000_000)
+
+        await MainActor.run {
+            if bgTaskID != .invalid {
+                UIApplication.shared.endBackgroundTask(bgTaskID)
+            }
         }
 
         return .result()
@@ -174,14 +200,16 @@ struct GPSFahrtStoppenIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
+        AppLogger.shared.log("Kurzbefehl: GPS-Fahrt stoppen aufgerufen", level: .gps)
         let wasRecording: Bool = await MainActor.run {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
         guard wasRecording else {
+            AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, lief nichts (gpsIsRecording=false)", level: .gps)
             return .result()
         }
 
-        _ = await withCheckedContinuation { (continuation: CheckedContinuation<Double, Never>) in
+        let km: Double = await withCheckedContinuation { (continuation: CheckedContinuation<Double, Never>) in
             Task { @MainActor in
                 let startDate = LocationTracker.shared.tripStartDate
                 LocationTracker.shared.stopAndGeocode { from, to, km in
@@ -202,6 +230,7 @@ struct GPSFahrtStoppenIntent: AppIntent {
                 }
             }
         }
+        AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
 
         return .result()
     }

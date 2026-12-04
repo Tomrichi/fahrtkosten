@@ -213,23 +213,28 @@ struct FahrtenView: View {
     // Geteilter Singleton statt eigener Instanz: die Aufzeichnung läuft prozessweit
     // weiter (z. B. über CarPlay gestartet), auch wenn diese View neu erzeugt wird.
     @ObservedObject private var locationTracker = LocationTracker.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     // Sowohl CarPlays automatischer Stopp beim Trennen als auch die Kurzbefehle-Aktion
     // "GPS-Fahrt stoppen" speichern die Fahrt bereits direkt (über CarPlayDataAccess bzw.
     // IntentDataAccess) – unabhängig davon, ob diese View je existiert hat. Hier wird die
     // gespeicherte Fahrt nur zur Kontrolle im Bearbeiten-Sheet geöffnet, nicht erneut gespeichert.
     private func checkForGPSReviewTrip() {
+        // store.trips neu aus dem App-Group-Speicher laden: CarPlay/Kurzbefehl haben die Fahrt
+        // in einem anderen Prozess direkt dorthin geschrieben, der In-Memory-Stand von store
+        // kennt sie sonst nicht, solange die App nicht neu gestartet wurde. Das muss unabhängig
+        // vom Fahrtenbuchmodus passieren, sonst taucht die Fahrt in der Liste erst nach einem
+        // Neustart der App auf.
+        store.reloadFromWatch()
+
         guard let ud = UserDefaults(suiteName: "group.de.tommwagner.fahrtkosten"),
               let idString = ud.string(forKey: "gpsReviewTripID"),
               let id = UUID(uuidString: idString) else { return }
         ud.removeObject(forKey: "gpsReviewTripID")
         // Konsistent zum manuellen GPS-Stopp (s. o.): Kontroll-Sheet nur im Fahrtenbuchmodus,
-        // sonst bleibt die automatisch gestoppte Fahrt ohne Rückfrage direkt gespeichert.
+        // sonst bleibt die automatisch gestoppte Fahrt ohne Rückfrage direkt gespeichert
+        // (ist jetzt dank des Reloads oben trotzdem sofort in der Liste sichtbar).
         guard store.fahrtenbuchModusEnabled else { return }
-        // store.trips neu aus dem App-Group-Speicher laden: CarPlay/Kurzbefehl haben die Fahrt
-        // in einem anderen Prozess direkt dorthin geschrieben, der In-Memory-Stand von store
-        // kennt sie sonst nicht, solange die App nicht neu gestartet wurde.
-        store.reloadFromWatch()
         if let trip = store.trips.first(where: { $0.id == id }) {
             editTrip = trip
         }
@@ -590,6 +595,14 @@ struct FahrtenView: View {
                 // Kurzbefehl die GPS-Fahrt automatisch gestoppt und gespeichert hat – dann kommt
                 // oben keine Notification an, da diese View noch nicht existiert hat.
                 checkForGPSReviewTrip()
+            }
+            .onChange(of: scenePhase) { newPhase in
+                // Deckt den Fall ab, dass die App schon lief (Vorder- oder Hintergrund), während
+                // CarPlay/Kurzbefehl eine Fahrt in einem anderen Prozess gespeichert haben – sonst
+                // taucht sie erst nach einem kompletten Neustart in der Liste auf.
+                if newPhase == .active {
+                    checkForGPSReviewTrip()
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: .gpsTrackingAutoStopped)) { note in
                 guard let info = note.userInfo else { return }
