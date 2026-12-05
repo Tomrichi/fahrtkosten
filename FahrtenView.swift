@@ -831,7 +831,7 @@ struct GPSTripSheet: View {
         .background(Color(.systemGroupedBackground))
     }
 
-    // ── Pausiert (Stillstand > 5 Min) ──
+    // ── Pausiert (manuell über die Pause-Taste) ──
     private var pausedView: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -866,7 +866,7 @@ struct GPSTripSheet: View {
                 }
                 .padding(.vertical, 8)
 
-                Text("Automatisch pausiert – kein Fahrzeugbewegung erkannt.\nDie Aufzeichnung wird automatisch fortgesetzt, sobald du wieder fährst.")
+                Text("Aufzeichnung pausiert.\nTippe auf \"Fortsetzen\", um die Fahrt weiter aufzuzeichnen.")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

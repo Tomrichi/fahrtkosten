@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 113 (Dezember 2026)
+
+- **Geändert: Automatische Pause entfernt, Kilometer jetzt immer bewegungsbasiert** – Die GPS-Aufzeichnung pausierte bisher automatisch nach 5 Minuten Stillstand und setzte automatisch fort, sobald wieder Bewegung erkannt wurde. Das hat ohne Bildschirm (reine Bluetooth-/Kurzbefehl-Nutzung) wiederholt zu Problemen geführt – mal blieb die Fahrt dauerhaft pausiert, mal unbeendet. Pause/Fortsetzen ist jetzt ausschließlich eine manuelle Aktion über die Pause-Taste in App und CarPlay. Gleichzeitig zählen Kilometer jetzt grundsätzlich nur noch bei tatsächlich erkannter Bewegung – GPS-Rauschen im Stand (z. B. an der Ampel oder beim Tanken) wird dadurch nicht mehr versehentlich als Strecke erfasst, unabhängig von der Standdauer.
+
 ## Version 1.17.54 Build 112 (Dezember 2026)
 
 - **Fix: CarPlay-Trennen beendete pausierte Fahrten nie automatisch** – War die Fahrt beim Trennen von CarPlay gerade automatisch pausiert (Stillstand), wurde der automatische Stopp absichtlich übersprungen, damit nach kurzem Wiederverbinden mit „Weiter" fortgesetzt werden kann. Verbindet sich CarPlay aber gar nicht wieder, blieb die Fahrt dadurch dauerhaft unbeendet. Die Fahrt wird jetzt auch im pausierten Zustand nach der Gnadenfrist automatisch gestoppt und gespeichert, außer CarPlay verbindet sich rechtzeitig wieder.

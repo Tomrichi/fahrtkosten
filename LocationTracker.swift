@@ -80,9 +80,6 @@ final class LocationTracker: NSObject, ObservableObject {
     private var carPlayTimer   : Timer?          // eigene Referenz, damit der Timer nicht freigegeben wird
     private var geocodeTask    : Task<Void, Never>?
     private var bgTaskID       : UIBackgroundTaskIdentifier = .invalid
-    private var stationaryTimer   : Timer?
-    private let pauseAfterSeconds = 300              // 5 Min Stillstand → Pause
-    private var lastMovedAt       : Date?
     private var pausedSeconds     : Int = 0          // aufgelaufene Pausenzeit (wird nicht gezählt)
     private var pausedAt          : Date?            // Zeitpunkt des Pausierens
 
@@ -149,8 +146,6 @@ final class LocationTracker: NSObject, ObservableObject {
         manager.stopUpdatingHeading()
         stopTimer()
         stopCarPlayUpdates()
-        stationaryTimer?.invalidate()
-        stationaryTimer = nil
         pausedAt = nil
         UIApplication.shared.isIdleTimerDisabled = false
         geocodeTask?.cancel()
@@ -188,7 +183,6 @@ final class LocationTracker: NSObject, ObservableObject {
         pausedAt         = nil
         startedAt        = Date()
         errorMessage     = nil
-        lastMovedAt      = Date()
         phase            = .tracking
 
         UIApplication.shared.isIdleTimerDisabled = true
@@ -320,51 +314,28 @@ final class LocationTracker: NSObject, ObservableObject {
 extension LocationTracker: CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations newLocations: [CLLocation]) {
-        // Auch im pausierten Zustand weiter auf Updates reagieren (s. u.) – sonst kann eine
-        // automatisch pausierte Fahrt ohne CarPlay/Bedienmöglichkeit (z. B. reine Bluetooth-
-        // Automation ohne CarPlay) nie mehr automatisch fortgesetzt werden, da genau dieser
-        // Bewegungs-Check vorher durch ein zu frühes "guard isTracking" nie erreicht wurde.
-        guard isTracking || isPaused else { return }
+        // Pausiert wird nur noch manuell (Taste in App/CarPlay) – während der Pause gibt es
+        // hier nichts zu tun, Fortsetzen ist eine bewusste Nutzer-Aktion statt Auto-Erkennung.
+        guard isTracking else { return }
         let valid = newLocations.filter { $0.horizontalAccuracy > 0 && $0.horizontalAccuracy < 65 }
         guard !valid.isEmpty else { return }
-
-        if isPaused {
-            // Während der Pause keine Strecke aufsummieren, nur auf Bewegung prüfen, um
-            // automatisch fortzusetzen.
-            if let lastLocation = valid.last, max(0, lastLocation.speed) * 3.6 > 2.0 {
-                lastMovedAt = Date()
-                DispatchQueue.main.async { self.resumeTracking() }
-            }
-            return
-        }
 
         locations.append(contentsOf: valid)
         currentLocation  = valid.last
         routeCoordinates = locations.map { $0.coordinate }
         var dist = 0.0
-        for i in 1 ..< locations.count { dist += locations[i].distance(from: locations[i-1]) }
+        for i in 1 ..< locations.count {
+            // Nur Strecke zwischen zwei Punkten zählen, wenn an diesem Punkt echte Bewegung
+            // gemessen wurde – sonst würde GPS-Rauschen im Stand (z. B. an der Ampel oder
+            // beim Tanken, ohne dass pausiert wurde) als Phantom-Kilometer aufsummiert.
+            guard max(0, locations[i].speed) * 3.6 > 2.0 else { continue }
+            dist += locations[i].distance(from: locations[i-1])
+        }
         DispatchQueue.main.async { self.totalKm = dist / 1000.0 }
 
-        // Pause-Logik: Stillstand > 5 Min → pausieren, Bewegung → weiterfahren
         if let lastLocation = valid.last {
             let speedKmh = max(0, lastLocation.speed) * 3.6
             DispatchQueue.main.async { self.currentSpeedKmh = speedKmh }
-
-            if speedKmh > 2.0 {
-                // Bewegung erkannt
-                lastMovedAt = Date()
-                stationaryTimer?.invalidate()
-                stationaryTimer = nil
-            } else if stationaryTimer == nil {
-                // Stillstand – Pause-Timer starten
-                stationaryTimer = Timer.scheduledTimer(
-                    withTimeInterval: TimeInterval(pauseAfterSeconds),
-                    repeats: false
-                ) { [weak self] _ in
-                    guard let self, self.isTracking else { return }
-                    DispatchQueue.main.async { self.pauseTracking() }
-                }
-            }
         }
     }
 
@@ -389,15 +360,18 @@ extension LocationTracker: CLLocationManagerDelegate {
     }
 
     // MARK: - Pause / Resume
+    // Nur noch manuell (Taste in App/CarPlay) – keine automatische Erkennung von Stillstand
+    // oder Bewegung mehr, da das bei reiner Bluetooth-/Kurzbefehl-Nutzung ohne Bildschirm
+    // mehrfach zu nie beendeten bzw. nie fortgesetzten Fahrten geführt hat.
 
     func pauseTracking() {
         guard isTracking else { return }
         phase    = .paused
         pausedAt = Date()
-        // Auto-Stop nach 15 Minuten Pause (Fahrt vermutlich beendet). Speichert direkt – wie
+        // Sicherheitsnetz, falls nach manueller Pause vergessen wird, fortzusetzen oder zu
+        // stoppen (z. B. Nutzer geht einfach weg): speichert nach 15 Minuten direkt – wie
         // CarPlay- und Kurzbefehl-Stopp –, unabhängig davon, ob gerade eine FahrtenView lebt,
-        // die eine Notification empfangen könnte (bei reiner Bluetooth-/Kurzbefehl-Nutzung
-        // ohne je geöffnete App läuft hier sonst niemand mit).
+        // die eine Notification empfangen könnte.
         DispatchQueue.main.asyncAfter(deadline: .now() + 900) { [weak self] in
             guard let self, self.isPaused else { return }
             let autoStartDate = self.startedAt
@@ -412,11 +386,9 @@ extension LocationTracker: CLLocationManagerDelegate {
                 AppLogger.shared.log("GPS-Fahrt auto-gestoppt und gespeichert: \(from) → \(to), \(String(format: "%.1f", km)) km", level: .gps)
             }
         }
-        stationaryTimer?.invalidate()
-        stationaryTimer = nil
         writeGPSStateToAppGroup(recording: true)
         NotificationCenter.default.post(name: .gpsTrackingPaused, object: nil)
-        AppLogger.shared.log("GPS-Aufzeichnung pausiert (Stillstand > \(pauseAfterSeconds / 60) Min)")
+        AppLogger.shared.log("GPS-Aufzeichnung pausiert")
     }
 
     func resumeTracking() {
@@ -427,7 +399,6 @@ extension LocationTracker: CLLocationManagerDelegate {
         }
         pausedAt = nil
         phase = .tracking
-        lastMovedAt = Date()
         writeGPSStateToAppGroup(recording: true)
         NotificationCenter.default.post(name: .gpsTrackingResumed, object: nil)
         AppLogger.shared.log("GPS-Aufzeichnung fortgesetzt")
