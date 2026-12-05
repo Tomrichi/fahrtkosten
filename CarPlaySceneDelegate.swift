@@ -61,17 +61,19 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
         // GPS läuft aktiv → nach kurzer Gnadenfrist automatisch stoppen, geocodieren und als
         // Fahrt speichern – unabhängig davon, ob das Telefon-Display je geöffnet wird.
-        // Pausierte Fahrt NICHT stoppen – der Nutzer kann nach Wiederverbinden mit "Weiter" fortfahren.
+        // Auch wenn gerade pausiert: Verbindet sich CarPlay innerhalb der Gnadenfrist nicht
+        // wieder (didConnect bricht den Auto-Stopp dann ab), war die Fahrt offenbar wirklich
+        // zu Ende – sonst bliebe eine beim Trennen pausierte Fahrt für immer unbeendet, da es
+        // ohne CarPlay-Bildschirm keine "Weiter"-Taste mehr gibt, um sie fortzusetzen.
         let gps = readGPSState()
-        guard gps.recording && !gps.paused else { return }
+        guard gps.recording else { return }
 
         LocationTracker.shared.scheduleCarPlayAutoStop(after: 15) {
-            // Erneut prüfen: falls der Nutzer zwischenzeitlich pausiert oder manuell über
-            // CarPlay gestoppt hat (z. B. kurz vor dem endgültigen Trennen), hier nichts tun.
+            // Erneut prüfen: falls der Nutzer zwischenzeitlich manuell über CarPlay gestoppt
+            // hat (z. B. kurz vor dem endgültigen Trennen), hier nichts tun.
             guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
             let stillRecording = ud.bool(forKey: "gpsIsRecording")
-            let stillPaused = ud.bool(forKey: "gpsIsPaused")
-            guard stillRecording && !stillPaused else { return }
+            guard stillRecording else { return }
 
             let startDate = LocationTracker.shared.tripStartDate
             LocationTracker.shared.stopAndGeocode { from, to, km in

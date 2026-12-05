@@ -209,6 +209,17 @@ struct GPSFahrtStoppenIntent: AppIntent {
             return .result()
         }
 
+        // gpsIsRecording kann veraltet sein, wenn der Prozess seit dem Start neu gestartet
+        // wurde (z. B. von iOS beendet) – dann läuft in diesem Prozess tatsächlich nichts,
+        // obwohl die Markierung das noch behauptet. Ohne diese Prüfung würde eine leere
+        // 0-km-Fahrt gespeichert.
+        let hasRealSession: Bool = await MainActor.run { LocationTracker.shared.tripStartDate != nil }
+        guard hasRealSession else {
+            AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, keine aktive Aufzeichnung in diesem Prozess (vermutlich Prozess-Neustart seit dem Start) – veraltete Markierung zurückgesetzt", level: .gps)
+            await MainActor.run { IntentDataAccess.local.set(false, forKey: "gpsIsRecording") }
+            return .result()
+        }
+
         let km: Double = await withCheckedContinuation { (continuation: CheckedContinuation<Double, Never>) in
             Task { @MainActor in
                 let startDate = LocationTracker.shared.tripStartDate

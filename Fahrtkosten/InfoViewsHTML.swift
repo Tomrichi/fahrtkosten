@@ -1263,7 +1263,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 111 – aktuell -->
+<!-- 1.17.54 Build 112 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1273,7 +1273,7 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 111</span>
+    <span class="build-info">Dezember 2026 · Build 112</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
@@ -1285,6 +1285,8 @@ let versionHistoryHTML_de = #"""
       <li><span class="badge-fix">FIX</span> <strong>Per CarPlay/Kurzbefehl gespeicherte Fahrt erschien erst nach Neustart:</strong> War die App bereits geöffnet, tauchte eine automatisch gestoppte GPS-Fahrt in der Liste erst nach komplettem Neustart auf. Die Fahrtenliste wird jetzt bei jedem Wechsel in den Vordergrund automatisch neu geladen.</li>
       <li><span class="badge-fix">FIX</span> <strong>Automatische Pause blockierte automatisches Fortsetzen:</strong> Pausierte die GPS-Aufzeichnung automatisch nach 5 Minuten Stillstand, wurde anschließende Bewegung nie erkannt. Ohne CarPlay (z. B. reine Bluetooth-Automation) gibt es während der Fahrt keine Möglichkeit, manuell fortzusetzen – die Aufzeichnung blieb dauerhaft pausiert. Bewegung wird jetzt auch im pausierten Zustand erkannt und setzt automatisch fort.</li>
       <li><span class="badge-fix">FIX</span> <strong>Nach 15 Minuten Pause ging die Fahrt verloren statt gespeichert zu werden:</strong> Blieb die Aufzeichnung 15 Minuten durchgehend pausiert, wurde die Fahrt bisher nur gespeichert, wenn die App-Oberfläche gerade aktiv lief. Sie wird jetzt direkt gespeichert, genau wie beim CarPlay- oder Kurzbefehl-Stopp.</li>
+      <li><span class="badge-fix">FIX</span> <strong>CarPlay-Trennen beendete pausierte Fahrten nie automatisch:</strong> War die Fahrt beim Trennen von CarPlay gerade pausiert, blieb sie dauerhaft unbeendet, falls sich CarPlay nicht wieder verbindet. Wird jetzt auch im pausierten Zustand nach kurzer Gnadenfrist automatisch gestoppt und gespeichert.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Kurzbefehl-Stopp erzeugte leere 0-km-Fahrten:</strong> War die „Aufzeichnung läuft"-Markierung veraltet (z. B. nach Beenden des Prozesses durch das System), wurde fälschlich eine leere 0-km-Fahrt gespeichert statt den Stopp zu überspringen.</li>
     </ul>
   </div>
 </details>

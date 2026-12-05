@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.54 Build 112 (Dezember 2026)
+
+- **Fix: CarPlay-Trennen beendete pausierte Fahrten nie automatisch** – War die Fahrt beim Trennen von CarPlay gerade automatisch pausiert (Stillstand), wurde der automatische Stopp absichtlich übersprungen, damit nach kurzem Wiederverbinden mit „Weiter" fortgesetzt werden kann. Verbindet sich CarPlay aber gar nicht wieder, blieb die Fahrt dadurch dauerhaft unbeendet. Die Fahrt wird jetzt auch im pausierten Zustand nach der Gnadenfrist automatisch gestoppt und gespeichert, außer CarPlay verbindet sich rechtzeitig wieder.
+- **Fix: Kurzbefehl-Stopp erzeugte leere 0-km-Fahrten** – Lief der App-Prozess seit dem Start nicht mehr (z. B. vom System im Hintergrund beendet), konnte die „Aufzeichnung läuft"-Markierung veraltet sein, obwohl in diesem Prozess nie wirklich aufgezeichnet wurde. Der Kurzbefehl „GPS-Fahrt stoppen" hat das bisher nicht erkannt und eine leere 0-km-Fahrt gespeichert. Das wird jetzt erkannt und die veraltete Markierung ohne Fahrt-Erzeugung zurückgesetzt.
+
 ## Version 1.17.54 Build 111 (Dezember 2026)
 
 - **Fix: Nach 15 Minuten Pause ging die Fahrt verloren statt gespeichert zu werden** – Blieb die GPS-Aufzeichnung 15 Minuten durchgehend pausiert, hat die App bisher versucht, die Fahrt über eine Benachrichtigung zu speichern, die nur ankommt, wenn die App-Oberfläche gerade aktiv lief. Bei reiner Bluetooth-/Kurzbefehl-Nutzung ohne je geöffnete App ging die Fahrt dadurch verloren. Sie wird jetzt direkt gespeichert, genau wie beim CarPlay- oder Kurzbefehl-Stopp.
