@@ -1264,7 +1264,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 114 – aktuell -->
+<!-- 1.17.54 Build 115 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1274,7 +1274,7 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 114</span>
+    <span class="build-info">Dezember 2026 · Build 115</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
@@ -1291,6 +1291,7 @@ let versionHistoryHTML_de = #"""
       <li><span class="badge-change">GEÄNDERT</span> <strong>Automatische Pause entfernt, Kilometer jetzt immer bewegungsbasiert:</strong> Pause/Fortsetzen ist jetzt ausschließlich eine manuelle Aktion über die Pause-Taste in App und CarPlay, statt automatisch nach Stillstand/Bewegung zu reagieren. Kilometer zählen jetzt grundsätzlich nur noch bei tatsächlich erkannter Bewegung – GPS-Rauschen im Stand (Ampel, Tanken) wird dadurch nicht mehr als Strecke erfasst.</li>
       <li><span class="badge-fix">FIX</span> <strong>Kurzbefehl-Stopp per Automation blieb ohne Wirkung, Fahrt ging verloren:</strong> Per stiller Bluetooth-Automation ausgelöst, brach der Stopp häufig ab, bevor die Fahrt gespeichert war (Adressermittlung brauchte vermutlich länger als das knappe Hintergrund-Zeitfenster erlaubt). Der Kurzbefehl-Stopp speichert jetzt ohne Geocoding sofort – Start-/Zielort bleiben als Platzhalter, Kilometer bleiben zuverlässig erhalten.</li>
       <li><span class="badge-fix">FIX</span> <strong>CarPlay startete GPS nicht mehr automatisch:</strong> Eine durch den obigen Bug fälschlich gesetzte „Aufzeichnung läuft"-Markierung blockierte anschließend auch den automatischen GPS-Start beim Verbinden von CarPlay. Wird jetzt erkannt und zurückgesetzt.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Längere GPS-Fahrten per Kurzbefehl gingen komplett verloren:</strong> Beendet iOS den Hintergrundprozess während einer längeren Fahrt und startet ihn beim Stopp-Kurzbefehl neu, kannte die neue Prozessinstanz die gefahrene Strecke nicht mehr und verwarf die Fahrt. Die laufend mitgeschriebenen Kilometer werden jetzt zur Wiederherstellung genutzt (ohne Route/Adresse, aber mit korrekten Kilometern) – gleiche Absicherung jetzt auch für CarPlays automatischen Stopp.</li>
     </ul>
   </div>
 </details>

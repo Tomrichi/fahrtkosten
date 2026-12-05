@@ -1,6 +1,7 @@
 import AppIntents
 import Foundation
 import UIKit
+import CoreLocation
 
 // MARK: - Shared DataStore Zugriff für Intents
 @MainActor
@@ -60,6 +61,17 @@ private struct IntentDataAccess {
                          startTime: startTime, endTime: endTime)
         applyDefaultFuelData(to: &trip)
         return trip
+    }
+
+    /// Speichert eine per GPS-Kurzbefehl beendete Fahrt und setzt den Marker fürs
+    /// Kontroll-Sheet (gleicher Mechanismus wie beim CarPlay-Auto-Stopp).
+    static func saveGPSTrip(km: Double, note: String, startDate: Date?, routeCoordinates: [CLLocationCoordinate2D]) {
+        let start = startDate ?? Date()
+        var trip = makeTrip(from: "Startort", to: "Zielort", km: km, note: note, startTime: start, endTime: Date())
+        trip.routeCoordinatesEncoded = encodeRoute(routeCoordinates)
+        appendTrip(trip)
+        local.set(trip.id.uuidString, forKey: "gpsReviewTripID")
+        NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
     }
 }
 
@@ -210,39 +222,51 @@ struct GPSFahrtStoppenIntent: AppIntent {
         }
 
         // gpsIsRecording kann veraltet sein, wenn der Prozess seit dem Start neu gestartet
-        // wurde (z. B. von iOS beendet) – dann läuft in diesem Prozess tatsächlich nichts,
-        // obwohl die Markierung das noch behauptet. Ohne diese Prüfung würde eine leere
-        // 0-km-Fahrt gespeichert.
+        // wurde (z. B. von iOS beendet, weil die Fahrt länger dauerte als der Prozess im
+        // Hintergrund am Leben blieb) – dann kennt die frische LocationTracker-Instanz in
+        // diesem Prozess kein tripStartDate mehr, obwohl die App Group noch "läuft" sagt.
         let hasRealSession: Bool = await MainActor.run { LocationTracker.shared.tripStartDate != nil }
-        guard hasRealSession else {
-            AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, keine aktive Aufzeichnung in diesem Prozess (vermutlich Prozess-Neustart seit dem Start) – veraltete Markierung zurückgesetzt", level: .gps)
-            await MainActor.run { IntentDataAccess.local.set(false, forKey: "gpsIsRecording") }
+
+        if hasRealSession {
+            // Normalfall: dieser Prozess hat die Fahrt selbst getrackt.
+            // Bewusst ohne Geocoding (kein Netzwerk-Umweg): Bei einer still im Hintergrund
+            // laufenden Automation ohne Bildschirm riskiert jede Wartezeit, dass der Prozess
+            // vom System beendet wird, bevor die Fahrt gespeichert ist. Start-/Zielort bleiben
+            // Platzhalter, der Nutzer kann sie später im Bearbeiten-Sheet ergänzen.
+            let km: Double = await MainActor.run {
+                let startDate   = LocationTracker.shared.tripStartDate
+                let routeCoords = LocationTracker.shared.routeCoordinates
+                let km          = LocationTracker.shared.stopImmediately()
+                IntentDataAccess.saveGPSTrip(km: km, note: "GPS via Kurzbefehl", startDate: startDate, routeCoordinates: routeCoords)
+                return km
+            }
+            AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
             return .result()
         }
 
-        // Bewusst ohne Geocoding (kein Netzwerk-Umweg): Bei einer still im Hintergrund
-        // laufenden Automation ohne Bildschirm riskiert jede Wartezeit, dass der Prozess vom
-        // System beendet wird, bevor die Fahrt gespeichert ist – dann ginge sie komplett
-        // verloren statt nur ohne Adresstext zu bleiben. Start-/Zielort bleiben Platzhalter,
-        // der Nutzer kann sie später im Bearbeiten-Sheet ergänzen.
-        let km: Double = await MainActor.run {
-            let startDate   = LocationTracker.shared.tripStartDate
-            let routeCoords = LocationTracker.shared.routeCoordinates
-            let km          = LocationTracker.shared.stopImmediately()
-            let start       = startDate ?? Date()
-            var trip = IntentDataAccess.makeTrip(
-                from: "Startort", to: "Zielort", km: km, note: "GPS via Kurzbefehl",
-                startTime: start, endTime: Date()
-            )
-            trip.routeCoordinatesEncoded = encodeRoute(routeCoords)
-            IntentDataAccess.appendTrip(trip)
-            // Marker, damit die App die Fahrt beim nächsten Öffnen zur Kontrolle im
-            // Bearbeiten-Sheet zeigt (gleicher Mechanismus wie beim CarPlay-Auto-Stopp).
-            IntentDataAccess.local.set(trip.id.uuidString, forKey: "gpsReviewTripID")
-            NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
-            return km
+        // Kein tripStartDate in diesem Prozess – aber solange die Aufzeichnung lief, wurden
+        // km/Startzeit laufend (für CarPlay) in die App Group geschrieben. Daraus lässt sich
+        // die Fahrt trotzdem retten (ohne Route/Adresse, aber mit korrekten Kilometern),
+        // statt sie beim Prozess-Neustart stillschweigend zu verwerfen.
+        let recovered: (km: Double, startedAt: Double?) = await MainActor.run {
+            (IntentDataAccess.local.double(forKey: "gpsKm"),
+             IntentDataAccess.local.object(forKey: "gpsStartedAt") as? Double)
         }
-        AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
+        guard let startedAt = recovered.startedAt, recovered.km > 0 else {
+            AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, keine aktive Aufzeichnung und keine wiederherstellbaren Daten (vermutlich Prozess-Neustart seit dem Start) – veraltete Markierung zurückgesetzt", level: .gps)
+            await MainActor.run { IntentDataAccess.local.set(false, forKey: "gpsIsRecording") }
+            return .result()
+        }
+        let km = recovered.km
+        await MainActor.run {
+            IntentDataAccess.saveGPSTrip(
+                km: km, note: "GPS via Kurzbefehl (nach Prozess-Neustart wiederhergestellt)",
+                startDate: Date(timeIntervalSince1970: startedAt), routeCoordinates: []
+            )
+            IntentDataAccess.local.set(false, forKey: "gpsIsRecording")
+            IntentDataAccess.local.removeObject(forKey: "gpsStartedAt")
+        }
+        AppLogger.shared.log("Kurzbefehl: Fahrt aus gespeichertem Zwischenstand wiederhergestellt (Prozess-Neustart), \(String(format: "%.2f", km)) km", level: .gps)
 
         return .result()
     }

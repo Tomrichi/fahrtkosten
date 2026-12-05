@@ -83,6 +83,29 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             let stillRecording = ud.bool(forKey: "gpsIsRecording")
             guard stillRecording else { return }
 
+            // Kein tripStartDate in diesem Prozess → wurde zwischen Verbinden und Trennen von
+            // iOS neu gestartet (z. B. bei einer sehr langen Fahrt). Aus den laufend für
+            // CarPlay mitgeschriebenen gpsKm/gpsStartedAt-Werten lässt sich die Fahrt trotzdem
+            // retten, statt sie als leere 0-km-Fahrt zu speichern oder ganz zu verwerfen.
+            if LocationTracker.shared.tripStartDate == nil {
+                let recoveredKm = ud.double(forKey: "gpsKm")
+                guard let startedAt = ud.object(forKey: "gpsStartedAt") as? Double, recoveredKm > 0 else { return }
+                var trip = Trip(
+                    from: "Startort", to: "Zielort",
+                    date: Date(timeIntervalSince1970: startedAt), km: recoveredKm,
+                    note: "GPS via CarPlay (nach Prozess-Neustart wiederhergestellt)",
+                    startTime: Date(timeIntervalSince1970: startedAt), endTime: Date()
+                )
+                applyDefaultFuelData(to: &trip)
+                CarPlayDataAccess.saveTrip(trip)
+                ud.set(false, forKey: "gpsIsRecording")
+                ud.removeObject(forKey: "gpsStartedAt")
+                ud.set(trip.id.uuidString, forKey: "gpsReviewTripID")
+                ud.synchronize()
+                NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+                return
+            }
+
             let startDate = LocationTracker.shared.tripStartDate
             LocationTracker.shared.stopAndGeocode { from, to, km in
                 let start = startDate ?? Date()

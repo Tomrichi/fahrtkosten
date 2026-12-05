@@ -211,6 +211,14 @@ final class LocationTracker: NSObject, ObservableObject {
         manager.startUpdatingHeading()
         startTimer()
         startCarPlayUpdates()
+        // Startzeitpunkt dauerhaft in der App Group ablegen (nicht nur im Arbeitsspeicher):
+        // Wird der Prozess zwischen Start und Stopp von iOS beendet und für den Stopp neu
+        // gestartet, hat die frische LocationTracker-Instanz kein tripStartDate mehr – ohne
+        // diesen Wert ließe sich die Fahrt dann nicht mehr aus den laufend gespeicherten
+        // gpsKm/gpsElapsed-Werten rekonstruieren.
+        if let ud = UserDefaults(suiteName: Self.appGroup) {
+            ud.set(startedAt!.timeIntervalSince1970, forKey: "gpsStartedAt")
+        }
         Task { @MainActor in LiveActivityManager.shared.start() }
         AppLogger.shared.log("GPS-Aufzeichnung gestartet")
     }
@@ -322,6 +330,7 @@ final class LocationTracker: NSObject, ObservableObject {
         ud.set(totalKm,        forKey: "gpsKm")
         ud.set(elapsedSeconds, forKey: "gpsElapsed")
         ud.set(currentSpeedKmh, forKey: "gpsSpeedKmh")
+        if !recording { ud.removeObject(forKey: "gpsStartedAt") }
         // Live Activity aktualisieren
         if recording {
             Task { @MainActor in LiveActivityManager.shared.update(

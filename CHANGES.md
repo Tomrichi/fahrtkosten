@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 115 (Dezember 2026)
+
+- **Fix: Längere GPS-Fahrten per Kurzbefehl gingen komplett verloren** – Start und Stopp wurden laut Kurzbefehle-Protokoll beide ausgeführt, trotzdem wurde keine Fahrt gespeichert. Ursache: Bei einer längeren Fahrt beendet iOS den Hintergrundprozess irgendwann und startet ihn beim Stopp-Kurzbefehl neu – die neue Prozessinstanz kennt die zwischenzeitlich gefahrene Strecke nicht mehr und hatte das bisher als „keine aktive Aufzeichnung" gewertet und verworfen. Die laufend mitgeschriebenen Kilometer- und Startzeit-Werte werden jetzt in diesem Fall zur Wiederherstellung genutzt, statt die Fahrt stillschweigend zu verlieren (ohne Route/Adresse, aber mit korrekten Kilometern). Gleiche Absicherung jetzt auch für CarPlays automatischen Stopp beim Trennen.
+
 ## Version 1.17.54 Build 114 (Dezember 2026)
 
 - **Fix: Kurzbefehl-Stopp per Automation blieb ohne Wirkung, Fahrt ging verloren** – Per Bluetooth-Automation (ohne Bildschirm, keine Bestätigung) ausgelöst, brach der Stopp häufig ab, ohne die Fahrt zu speichern – manuell ausgeführt funktionierte er dagegen zuverlässig. Ursache: Die Adressermittlung (Reverse-Geocoding, eine Netzwerk-Abfrage) brauchte vermutlich länger, als das sehr knappe Hintergrund-Zeitfenster einer stillen Automation erlaubt, wodurch der Prozess vorher beendet wurde. Der Kurzbefehl-Stopp speichert die Fahrt jetzt ohne Geocoding sofort (Start-/Zielort als Platzhalter, später im Bearbeiten-Sheet ergänzbar) – dadurch bleiben Kilometer jetzt zuverlässig erhalten.
