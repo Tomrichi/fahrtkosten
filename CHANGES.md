@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 111 (Dezember 2026)
+
+- **Fix: Nach 15 Minuten Pause ging die Fahrt verloren statt gespeichert zu werden** – Blieb die GPS-Aufzeichnung 15 Minuten durchgehend pausiert, hat die App bisher versucht, die Fahrt über eine Benachrichtigung zu speichern, die nur ankommt, wenn die App-Oberfläche gerade aktiv lief. Bei reiner Bluetooth-/Kurzbefehl-Nutzung ohne je geöffnete App ging die Fahrt dadurch verloren. Sie wird jetzt direkt gespeichert, genau wie beim CarPlay- oder Kurzbefehl-Stopp.
+
 ## Version 1.17.54 Build 110 (Dezember 2026)
 
 - **Fix: Automatische Pause blockierte automatisches Fortsetzen** – Pausierte die GPS-Aufzeichnung automatisch nach 5 Minuten Stillstand, wurde die anschließende Bewegung nie erkannt, weil der dafür nötige Code durch eine zu früh greifende Prüfung nie erreicht wurde. Ohne CarPlay (z. B. bei reiner Bluetooth-Automation ohne CarPlay) gibt es während der Fahrt keine Möglichkeit, manuell fortzusetzen – die Aufzeichnung blieb dadurch dauerhaft pausiert. Bewegung wird jetzt auch im pausierten Zustand erkannt und setzt automatisch fort.

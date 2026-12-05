@@ -265,6 +265,43 @@ final class LocationTracker: NSObject, ObservableObject {
         writeGPSStateToAppGroup(recording: false)
     }
 
+    // Direktes Speichern unabhängig von einer laufenden FahrtenView-Instanz – gleiches Prinzip
+    // wie CarPlayDataAccess.saveTrip/IntentDataAccess.appendTrip, hier dupliziert, weil beide
+    // dort `private` und nicht von hier aus erreichbar sind.
+    private static func saveAutoStoppedTrip(
+        from: String, to: String, km: Double,
+        startDate: Date?, endDate: Date, routeCoordinates: [CLLocationCoordinate2D]
+    ) {
+        let start = startDate ?? endDate
+        var trip = Trip(
+            from: from.isEmpty ? "Startort" : from,
+            to:   to.isEmpty   ? "Zielort"  : to,
+            date: start, km: km,
+            note: "GPS-Fahrt (automatisch nach Pause gestoppt)",
+            startTime: start, endTime: endDate
+        )
+        applyDefaultFuelData(to: &trip)
+        trip.routeCoordinatesEncoded = encodeRoute(routeCoordinates)
+
+        guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
+        var trips: [Trip] = []
+        if let data = ud.data(forKey: "trips"),
+           let decoded = try? JSONDecoder().decode([Trip].self, from: data) {
+            trips = decoded
+        }
+        trips.append(trip)
+        if let data = try? JSONEncoder().encode(trips) {
+            ud.set(data, forKey: "trips")
+            NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")
+            NSUbiquitousKeyValueStore.default.synchronize()
+        }
+
+        // Marker, damit die App die Fahrt beim nächsten Öffnen/Vordergrund zur Kontrolle im
+        // Bearbeiten-Sheet zeigt (gleicher Mechanismus wie beim CarPlay-/Kurzbefehl-Stopp).
+        ud.set(trip.id.uuidString, forKey: "gpsReviewTripID")
+        NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+    }
+
     private func writeGPSStateToAppGroup(recording: Bool) {
         guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
         ud.set(recording,      forKey: "gpsIsRecording")
@@ -357,22 +394,21 @@ extension LocationTracker: CLLocationManagerDelegate {
         guard isTracking else { return }
         phase    = .paused
         pausedAt = Date()
-        // Auto-Stop nach 15 Minuten Pause (Fahrt vermutlich beendet)
+        // Auto-Stop nach 15 Minuten Pause (Fahrt vermutlich beendet). Speichert direkt – wie
+        // CarPlay- und Kurzbefehl-Stopp –, unabhängig davon, ob gerade eine FahrtenView lebt,
+        // die eine Notification empfangen könnte (bei reiner Bluetooth-/Kurzbefehl-Nutzung
+        // ohne je geöffnete App läuft hier sonst niemand mit).
         DispatchQueue.main.asyncAfter(deadline: .now() + 900) { [weak self] in
             guard let self, self.isPaused else { return }
             let autoStartDate = self.startedAt
-            let autoElapsed   = self.elapsedSeconds
             let autoEndDate   = Date()
+            let routeCoords   = self.routeCoordinates
             self.stopAndGeocode { from, to, km in
-                var info: [AnyHashable: Any] = [
-                    "km": km,
-                    "elapsed": autoElapsed,
-                    "endDate": autoEndDate,
-                ]
-                if !from.isEmpty { info["from"] = from }
-                if !to.isEmpty   { info["to"]   = to   }
-                if let sd = autoStartDate { info["startDate"] = sd }
-                NotificationCenter.default.post(name: .gpsTrackingAutoStopped, object: nil, userInfo: info)
+                Self.saveAutoStoppedTrip(
+                    from: from, to: to, km: km,
+                    startDate: autoStartDate, endDate: autoEndDate,
+                    routeCoordinates: routeCoords
+                )
                 AppLogger.shared.log("GPS-Fahrt auto-gestoppt und gespeichert: \(from) → \(to), \(String(format: "%.1f", km)) km", level: .gps)
             }
         }
@@ -402,5 +438,4 @@ extension Notification.Name {
     static let gpsTrackingStatusChanged = Notification.Name("gpsTrackingStatusChanged")
     static let gpsTrackingPaused        = Notification.Name("gpsTrackingPaused")
     static let gpsTrackingResumed       = Notification.Name("gpsTrackingResumed")
-    static let gpsTrackingAutoStopped   = Notification.Name("gpsTrackingAutoStopped")
 }

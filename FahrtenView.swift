@@ -604,36 +604,6 @@ struct FahrtenView: View {
                     checkForGPSReviewTrip()
                 }
             }
-            .onReceive(NotificationCenter.default.publisher(for: .gpsTrackingAutoStopped)) { note in
-                guard let info = note.userInfo else { return }
-                let from      = info["from"]      as? String ?? ""
-                let to        = info["to"]        as? String ?? from
-                let km        = info["km"]        as? Double ?? 0
-                let elapsed   = info["elapsed"]   as? Int    ?? 0
-                let startDate = info["startDate"] as? Date
-                let endDate   = info["endDate"]   as? Date   ?? Date()
-                let h = elapsed / 3600
-                let m = (elapsed % 3600) / 60
-                let fahrzeitText: String
-                if h > 0      { fahrzeitText = String(format: "%dh %02dmin", h, m) }
-                else if m > 0 { fahrzeitText = String(format: "%dmin", m) }
-                else          { fahrzeitText = "" }
-                let start = startDate ?? endDate
-                var trip = Trip(
-                    from: from.isEmpty ? "Unbekannt" : from,
-                    to: to.isEmpty ? (from.isEmpty ? "Unbekannt" : from) : to,
-                    date: start,
-                    km: km,
-                    note: "GPS-Fahrt (auto)",
-                    startTime: start,
-                    endTime: endDate
-                )
-                trip.fahrzeitText = fahrzeitText.isEmpty ? nil : fahrzeitText
-                applyDefaultFuelData(to: &trip)
-                trip.routeCoordinatesEncoded = encodeRoute(locationTracker.routeCoordinates)
-                store.addTrip(trip)
-                AppLogger.shared.log("GPS-Fahrt (auto-gestoppt) gespeichert: \(from) → \(to), \(String(format: "%.1f", km)) km", level: .gps)
-            }
         }
     }
 
