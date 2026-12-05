@@ -1263,7 +1263,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 109 – aktuell -->
+<!-- 1.17.54 Build 110 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1273,7 +1273,7 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 109</span>
+    <span class="build-info">Dezember 2026 · Build 110</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
@@ -1283,6 +1283,7 @@ let versionHistoryHTML_de = #"""
       <li><span class="badge-fix">FIX</span> <strong>Kurzbefehle-Aktionen öffneten die App:</strong> „GPS-Fahrt starten" und „GPS-Fahrt stoppen" laufen jetzt vollständig stumm im Hintergrund, ohne App-Öffnen oder bestätigungspflichtigen Hinweis.</li>
       <li><span class="badge-fix">FIX</span> <strong>Keine Fahrt bei Kurzbefehl-Start ohne App-Öffnen:</strong> Ein kurzes Hintergrund-Zeitfenster gibt CoreLocation jetzt mehr Zeit für den ersten Standort-Fix, bevor der Prozess beendet werden könnte. Beide Aktionen protokollieren zusätzlich Start/Stopp/Kilometer im Protokoll (Einstellungen → Protokoll anzeigen) zur weiteren Fehlersuche.</li>
       <li><span class="badge-fix">FIX</span> <strong>Per CarPlay/Kurzbefehl gespeicherte Fahrt erschien erst nach Neustart:</strong> War die App bereits geöffnet, tauchte eine automatisch gestoppte GPS-Fahrt in der Liste erst nach komplettem Neustart auf. Die Fahrtenliste wird jetzt bei jedem Wechsel in den Vordergrund automatisch neu geladen.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Automatische Pause blockierte automatisches Fortsetzen:</strong> Pausierte die GPS-Aufzeichnung automatisch nach 5 Minuten Stillstand, wurde anschließende Bewegung nie erkannt. Ohne CarPlay (z. B. reine Bluetooth-Automation) gibt es während der Fahrt keine Möglichkeit, manuell fortzusetzen – die Aufzeichnung blieb dauerhaft pausiert. Bewegung wird jetzt auch im pausierten Zustand erkannt und setzt automatisch fort.</li>
     </ul>
   </div>
 </details>

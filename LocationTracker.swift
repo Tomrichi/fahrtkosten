@@ -283,9 +283,24 @@ final class LocationTracker: NSObject, ObservableObject {
 extension LocationTracker: CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations newLocations: [CLLocation]) {
-        guard isTracking else { return }
+        // Auch im pausierten Zustand weiter auf Updates reagieren (s. u.) – sonst kann eine
+        // automatisch pausierte Fahrt ohne CarPlay/Bedienmöglichkeit (z. B. reine Bluetooth-
+        // Automation ohne CarPlay) nie mehr automatisch fortgesetzt werden, da genau dieser
+        // Bewegungs-Check vorher durch ein zu frühes "guard isTracking" nie erreicht wurde.
+        guard isTracking || isPaused else { return }
         let valid = newLocations.filter { $0.horizontalAccuracy > 0 && $0.horizontalAccuracy < 65 }
         guard !valid.isEmpty else { return }
+
+        if isPaused {
+            // Während der Pause keine Strecke aufsummieren, nur auf Bewegung prüfen, um
+            // automatisch fortzusetzen.
+            if let lastLocation = valid.last, max(0, lastLocation.speed) * 3.6 > 2.0 {
+                lastMovedAt = Date()
+                DispatchQueue.main.async { self.resumeTracking() }
+            }
+            return
+        }
+
         locations.append(contentsOf: valid)
         currentLocation  = valid.last
         routeCoordinates = locations.map { $0.coordinate }
@@ -303,12 +318,7 @@ extension LocationTracker: CLLocationManagerDelegate {
                 lastMovedAt = Date()
                 stationaryTimer?.invalidate()
                 stationaryTimer = nil
-
-                if isPaused {
-                    // Automatisch fortsetzen
-                    DispatchQueue.main.async { self.resumeTracking() }
-                }
-            } else if isTracking, stationaryTimer == nil {
+            } else if stationaryTimer == nil {
                 // Stillstand – Pause-Timer starten
                 stationaryTimer = Timer.scheduledTimer(
                     withTimeInterval: TimeInterval(pauseAfterSeconds),

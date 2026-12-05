@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 110 (Dezember 2026)
+
+- **Fix: Automatische Pause blockierte automatisches Fortsetzen** – Pausierte die GPS-Aufzeichnung automatisch nach 5 Minuten Stillstand, wurde die anschließende Bewegung nie erkannt, weil der dafür nötige Code durch eine zu früh greifende Prüfung nie erreicht wurde. Ohne CarPlay (z. B. bei reiner Bluetooth-Automation ohne CarPlay) gibt es während der Fahrt keine Möglichkeit, manuell fortzusetzen – die Aufzeichnung blieb dadurch dauerhaft pausiert. Bewegung wird jetzt auch im pausierten Zustand erkannt und setzt automatisch fort.
+
 ## Version 1.17.54 Build 109 (Dezember 2026)
 
 - **Fix/Diagnose: Keine Fahrt bei Kurzbefehl-Start ohne App-Öffnen** – Läuft „GPS-Fahrt starten" komplett im Hintergrund (App nicht geöffnet), verlängert ein kurzes Hintergrund-Zeitfenster jetzt die Zeit für den ersten GPS-Fix, bevor der Prozess beendet werden könnte. Zusätzlich protokollieren beide Kurzbefehle-Aktionen jetzt Start/Stopp/Kilometer im Protokoll (Einstellungen → Protokoll anzeigen) zur weiteren Fehlersuche, falls das Problem weiterhin auftritt.
