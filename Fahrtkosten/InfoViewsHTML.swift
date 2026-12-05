@@ -1129,6 +1129,7 @@ let hilfeHTML = #"""
   <div class="faq-body">
     Starte die Aufzeichnung über die GPS-Kachel im Fahrten-Tab. Der Standortzugriff muss auf „Immer erlauben" gesetzt sein (Einstellungen → Datenschutz → Ortungsdienste → Fahrtkosten). Die Aufzeichnung endet automatisch beim Trennen von CarPlay oder der Kurzbefehle-Automation; ohne beides stoppst du manuell über die Stopp-Taste.<br><br>
     <strong>Manuelle Pause:</strong> Während der Aufzeichnung kannst du die Fahrt jederzeit manuell pausieren – z.B. für einen Zwischenstopp. Tippe auf <strong>Pause</strong>, um die Aufzeichnung anzuhalten, und auf <strong>Fortsetzen</strong>, um sie wieder zu starten. Wird eine pausierte Aufzeichnung 15 Minuten lang nicht fortgesetzt, speichert die App die Fahrt automatisch.<br><br>
+    <strong>Start-/Zielort per Kurzbefehl:</strong> Anders als bei CarPlay ermittelt der Kurzbefehl-Stopp Start- und Zielort bewusst nicht automatisch, um die Fahrt nicht zu verzögern oder zu verlieren – sie stehen zunächst als „Startort"/„Zielort" und lassen sich im Bearbeiten-Sheet nachtragen.<br><br>
     <strong>GPS kostenlos testen:</strong> Nicht-Pro-Nutzer koennen GPS einmalig kostenlos ausprobieren, bevor Pro freigeschaltet werden muss.
   </div>
 </details>
