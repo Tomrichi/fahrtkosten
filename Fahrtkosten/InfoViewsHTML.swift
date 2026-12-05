@@ -212,7 +212,7 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li>GPS-Koordinaten werden <strong>ausschließlich im Arbeitsspeicher (RAM)</strong> verarbeitet und nach Abschluss der Fahrt sofort verworfen.</li>
   <li>Dauerhaft gespeichert werden nur: die berechneten <strong>Kilometer</strong>, die tatsächliche <strong>Fahrzeit</strong> sowie die per Geocoding ermittelten <strong>Adressen</strong> (Text).</li>
   <li>Ein Bewegungsprofil wird <strong>nicht</strong> angelegt.</li>
-  <li>Intelligente Pause-Logik: Stillstand über 5 Minuten → Aufzeichnung pausiert automatisch; nach 30 Minuten Stillstand → automatischer Stopp.</li>
+  <li>Pause ist eine manuelle Option während der Aufzeichnung (z.&nbsp;B. für einen Zwischenstopp); bleibt eine pausierte Aufzeichnung länger als 15 Minuten ohne Fortsetzung, stoppt sie automatisch.</li>
 </ul>
 <p><strong>Berechtigungen:</strong> Für die Hintergrundaufzeichnung ist „Standort immer erlauben" erforderlich. Du kannst den Standortzugriff jederzeit unter <em>iPhone-Einstellungen → Datenschutz &amp; Sicherheit → Ortungsdienste → Fahrtkosten</em> widerrufen.</p>
 <p class="basis">Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (ausdrückliche Einwilligung durch Aktivierung der GPS-Funktion)</p>
@@ -419,7 +419,7 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li>GPS coordinates are processed <strong>exclusively in RAM</strong> and discarded immediately after the trip ends.</li>
   <li>Only the following are stored permanently: the calculated <strong>kilometres</strong>, the actual <strong>travel time</strong>, and the <strong>addresses</strong> determined via geocoding (as text).</li>
   <li>No movement profile is created.</li>
-  <li>Smart pause logic: standstill over 5 minutes → recording pauses automatically; after 30 minutes → automatic stop.</li>
+  <li>Pause is a manual option during recording (e.g. for a stopover); if a paused recording is not resumed within 15 minutes, it stops automatically.</li>
 </ul>
 <p><strong>Permissions:</strong> Background recording requires "Always allow" location. You can revoke access at any time under <em>iPhone Settings → Privacy &amp; Security → Location Services → Fahrtkosten</em>.</p>
 <p class="basis">Legal basis: Art. 6(1)(a) GDPR (explicit consent through activation of the GPS feature)</p>
@@ -1002,7 +1002,7 @@ let hilfeHTML = #"""
 <h2>Alle Features auf einen Blick</h2>
 <div class="feature">🚗 <strong>Fahrten &amp; Kilometerpauschale</strong> – automatisch berechnet nach § 9 EStG (0,38 €/km, anpassbar)</div>
 <div class="feature">🕐 <strong>Abfahrts- &amp; Ankunftszeit</strong> – pro Fahrt erfassbar, fließt in Verpflegungspauschale ein</div>
-<div class="feature">📍 <strong>GPS-Streckenaufzeichnung</strong> – Hintergrundtracking mit intelligenter Pause- und Stopp-Automatik</div>
+<div class="feature">📍 <strong>GPS-Streckenaufzeichnung</strong> – Hintergrundtracking mit manueller Pause und automatischem Stopp (CarPlay/Kurzbefehl)</div>
 <div class="feature">🗺️ <strong>Apple Maps Integration</strong> – Kilometerzahl per Adresseingabe automatisch berechnen</div>
 <div class="feature">🚘 <strong>CarPlay-Integration</strong> – GPS starten/stoppen, laufende Fahrt und Monatsübersicht direkt am Fahrzeugdisplay</div>
 <div class="feature">⛽ <strong>5 Antriebsarten</strong> – Super E5, E10, Diesel, Elektro, Hybrid; Preis &amp; Verbrauch je Antriebsart getrennt gespeichert</div>
@@ -1040,7 +1040,7 @@ let hilfeHTML = #"""
 <p>Starte die Live-Aufzeichnung über die GPS-Kachel in der Fahrten-Ansicht. Die App zeichnet die Strecke präzise im Hintergrund auf – auch wenn du das iPhone weglegest oder der Bildschirm gesperrt ist. Nach dem Stopp werden Kilometer und Fahrzeit automatisch ins Fahrtformular übernommen.</p>
 <div class="note">ℹ️ Für die Hintergrundaufzeichnung ist der Standortzugriff „Immer erlauben" erforderlich: Einstellungen → Datenschutz → Ortungsdienste → Fahrtkosten.</div>
 <div class="note">ℹ️ GPS-Aufzeichnung, Live Activity und CarPlay sind iPhone-spezifische Funktionen und auf dem Mac nicht verfügbar.</div>
-<div class="tip">💡 Intelligente Automatik: Stillstand über 5 Minuten → Aufzeichnung pausiert. Nach 30 Minuten Stillstand → Aufzeichnung stoppt automatisch.</div>
+<div class="tip">💡 Pause ist eine manuelle Option während der Aufzeichnung (z.&nbsp;B. für einen Zwischenstopp). Automatisch beendet wird die Fahrt beim Trennen von CarPlay/Kurzbefehl – oder nach 15 Minuten, falls eine Pause mal nicht fortgesetzt wird.</div>
 <div class="tip">🚘 CarPlay-Nutzer sehen den Aufzeichnungsstatus direkt im Fahrzeugdisplay.</div>
 
 <h2>Spritpreisabfrage</h2>
@@ -1127,8 +1127,8 @@ let hilfeHTML = #"""
 <details class="faq">
   <summary>Wie funktioniert die GPS-Aufzeichnung?<span class="faq-chevron">›</span></summary>
   <div class="faq-body">
-    Starte die Aufzeichnung über die GPS-Kachel im Fahrten-Tab. Der Standortzugriff muss auf „Immer erlauben" gesetzt sein (Einstellungen → Datenschutz → Ortungsdienste → Fahrtkosten). Die Aufzeichnung pausiert automatisch nach 5 Minuten Stillstand und stoppt nach 30 Minuten.<br><br>
-    <strong>Manuelle Pause:</strong> Während der Aufzeichnung kannst du die Fahrt jederzeit manuell pausieren – z.B. für einen Zwischenstopp. Tippe auf <strong>Pause</strong>, um die Aufzeichnung anzuhalten, und auf <strong>Fortsetzen</strong>, um sie wieder zu starten. Die automatische Pause bei Stillstand bleibt zusaetzlich aktiv.<br><br>
+    Starte die Aufzeichnung über die GPS-Kachel im Fahrten-Tab. Der Standortzugriff muss auf „Immer erlauben" gesetzt sein (Einstellungen → Datenschutz → Ortungsdienste → Fahrtkosten). Die Aufzeichnung endet automatisch beim Trennen von CarPlay oder der Kurzbefehle-Automation; ohne beides stoppst du manuell über die Stopp-Taste.<br><br>
+    <strong>Manuelle Pause:</strong> Während der Aufzeichnung kannst du die Fahrt jederzeit manuell pausieren – z.B. für einen Zwischenstopp. Tippe auf <strong>Pause</strong>, um die Aufzeichnung anzuhalten, und auf <strong>Fortsetzen</strong>, um sie wieder zu starten. Wird eine pausierte Aufzeichnung 15 Minuten lang nicht fortgesetzt, speichert die App die Fahrt automatisch.<br><br>
     <strong>GPS kostenlos testen:</strong> Nicht-Pro-Nutzer koennen GPS einmalig kostenlos ausprobieren, bevor Pro freigeschaltet werden muss.
   </div>
 </details>
