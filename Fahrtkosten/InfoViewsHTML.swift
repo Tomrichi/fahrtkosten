@@ -1263,7 +1263,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 113 – aktuell -->
+<!-- 1.17.54 Build 114 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1273,7 +1273,7 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 113</span>
+    <span class="build-info">Dezember 2026 · Build 114</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
@@ -1288,6 +1288,8 @@ let versionHistoryHTML_de = #"""
       <li><span class="badge-fix">FIX</span> <strong>CarPlay-Trennen beendete pausierte Fahrten nie automatisch:</strong> War die Fahrt beim Trennen von CarPlay gerade pausiert, blieb sie dauerhaft unbeendet, falls sich CarPlay nicht wieder verbindet. Wird jetzt auch im pausierten Zustand nach kurzer Gnadenfrist automatisch gestoppt und gespeichert.</li>
       <li><span class="badge-fix">FIX</span> <strong>Kurzbefehl-Stopp erzeugte leere 0-km-Fahrten:</strong> War die „Aufzeichnung läuft"-Markierung veraltet (z. B. nach Beenden des Prozesses durch das System), wurde fälschlich eine leere 0-km-Fahrt gespeichert statt den Stopp zu überspringen.</li>
       <li><span class="badge-change">GEÄNDERT</span> <strong>Automatische Pause entfernt, Kilometer jetzt immer bewegungsbasiert:</strong> Pause/Fortsetzen ist jetzt ausschließlich eine manuelle Aktion über die Pause-Taste in App und CarPlay, statt automatisch nach Stillstand/Bewegung zu reagieren. Kilometer zählen jetzt grundsätzlich nur noch bei tatsächlich erkannter Bewegung – GPS-Rauschen im Stand (Ampel, Tanken) wird dadurch nicht mehr als Strecke erfasst.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Kurzbefehl-Stopp per Automation blieb ohne Wirkung, Fahrt ging verloren:</strong> Per stiller Bluetooth-Automation ausgelöst, brach der Stopp häufig ab, bevor die Fahrt gespeichert war (Adressermittlung brauchte vermutlich länger als das knappe Hintergrund-Zeitfenster erlaubt). Der Kurzbefehl-Stopp speichert jetzt ohne Geocoding sofort – Start-/Zielort bleiben als Platzhalter, Kilometer bleiben zuverlässig erhalten.</li>
+      <li><span class="badge-fix">FIX</span> <strong>CarPlay startete GPS nicht mehr automatisch:</strong> Eine durch den obigen Bug fälschlich gesetzte „Aufzeichnung läuft"-Markierung blockierte anschließend auch den automatischen GPS-Start beim Verbinden von CarPlay. Wird jetzt erkannt und zurückgesetzt.</li>
     </ul>
   </div>
 </details>

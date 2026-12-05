@@ -141,6 +141,25 @@ final class LocationTracker: NSObject, ObservableObject {
         carPlayAutoStopWorkItem = nil
     }
 
+    /// Stoppt sofort ohne Geocoding (keine Netzwerk-Abfrage) – für Kontexte mit sehr knappem
+    /// Hintergrund-Zeitfenster (Kurzbefehl-Automation ohne CarPlay/Bildschirm), wo schon die
+    /// kurze Wartezeit der Reverse-Geocodierung riskiert, dass der Prozess vorher beendet wird
+    /// und die ganze Fahrt verloren geht. Start-/Zielort bleiben leer, km bleiben aber immer
+    /// erhalten – der Aufrufer setzt Platzhaltertext, der Nutzer kann ihn später bearbeiten.
+    func stopImmediately() -> Double {
+        manager.stopUpdatingLocation()
+        manager.stopUpdatingHeading()
+        stopTimer()
+        stopCarPlayUpdates()
+        pausedAt = nil
+        UIApplication.shared.isIdleTimerDisabled = false
+        geocodeTask?.cancel()
+        let km = totalKm
+        phase  = .idle
+        LiveActivityManager.shared.stop()
+        return km
+    }
+
     func stopAndGeocode(completion: @escaping (String, String, Double) -> Void) {
         manager.stopUpdatingLocation()
         manager.stopUpdatingHeading()

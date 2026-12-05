@@ -47,7 +47,15 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // GPS automatisch starten wenn Einstellung aktiv und noch keine Aufzeichnung läuft
         let autoStart = UserDefaults.standard.bool(forKey: "carPlayAutoStartGPS")
         let gps = readGPSState()
-        if autoStart && !gps.recording {
+        var isRecording = gps.recording
+        // Veraltete "läuft"-Markierung (z. B. von einem abgebrochenen Kurzbefehl-Stopp in
+        // einem anderen/toten Prozess) würde den Auto-Start sonst dauerhaft blockieren, obwohl
+        // in diesem Prozess gar keine Aufzeichnung existiert.
+        if isRecording && LocationTracker.shared.tripStartDate == nil {
+            if let ud = UserDefaults(suiteName: Self.appGroup) { ud.set(false, forKey: "gpsIsRecording") }
+            isRecording = false
+        }
+        if autoStart && !isRecording {
             startGPSFromCarPlay()
         }
     }

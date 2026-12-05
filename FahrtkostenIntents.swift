@@ -220,26 +220,27 @@ struct GPSFahrtStoppenIntent: AppIntent {
             return .result()
         }
 
-        let km: Double = await withCheckedContinuation { (continuation: CheckedContinuation<Double, Never>) in
-            Task { @MainActor in
-                let startDate = LocationTracker.shared.tripStartDate
-                LocationTracker.shared.stopAndGeocode { from, to, km in
-                    let start = startDate ?? Date()
-                    var trip = IntentDataAccess.makeTrip(
-                        from: from.isEmpty ? "Startort" : from,
-                        to:   to.isEmpty   ? "Zielort"  : to,
-                        km: km, note: "GPS via Kurzbefehl",
-                        startTime: start, endTime: Date()
-                    )
-                    trip.routeCoordinatesEncoded = encodeRoute(LocationTracker.shared.routeCoordinates)
-                    IntentDataAccess.appendTrip(trip)
-                    // Marker, damit die App die Fahrt beim nächsten Öffnen zur Kontrolle im
-                    // Bearbeiten-Sheet zeigt (gleicher Mechanismus wie beim CarPlay-Auto-Stopp).
-                    IntentDataAccess.local.set(trip.id.uuidString, forKey: "gpsReviewTripID")
-                    NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
-                    continuation.resume(returning: km)
-                }
-            }
+        // Bewusst ohne Geocoding (kein Netzwerk-Umweg): Bei einer still im Hintergrund
+        // laufenden Automation ohne Bildschirm riskiert jede Wartezeit, dass der Prozess vom
+        // System beendet wird, bevor die Fahrt gespeichert ist – dann ginge sie komplett
+        // verloren statt nur ohne Adresstext zu bleiben. Start-/Zielort bleiben Platzhalter,
+        // der Nutzer kann sie später im Bearbeiten-Sheet ergänzen.
+        let km: Double = await MainActor.run {
+            let startDate   = LocationTracker.shared.tripStartDate
+            let routeCoords = LocationTracker.shared.routeCoordinates
+            let km          = LocationTracker.shared.stopImmediately()
+            let start       = startDate ?? Date()
+            var trip = IntentDataAccess.makeTrip(
+                from: "Startort", to: "Zielort", km: km, note: "GPS via Kurzbefehl",
+                startTime: start, endTime: Date()
+            )
+            trip.routeCoordinatesEncoded = encodeRoute(routeCoords)
+            IntentDataAccess.appendTrip(trip)
+            // Marker, damit die App die Fahrt beim nächsten Öffnen zur Kontrolle im
+            // Bearbeiten-Sheet zeigt (gleicher Mechanismus wie beim CarPlay-Auto-Stopp).
+            IntentDataAccess.local.set(trip.id.uuidString, forKey: "gpsReviewTripID")
+            NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+            return km
         }
         AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
 

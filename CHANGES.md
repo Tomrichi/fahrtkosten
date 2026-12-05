@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.54 Build 114 (Dezember 2026)
+
+- **Fix: Kurzbefehl-Stopp per Automation blieb ohne Wirkung, Fahrt ging verloren** – Per Bluetooth-Automation (ohne Bildschirm, keine Bestätigung) ausgelöst, brach der Stopp häufig ab, ohne die Fahrt zu speichern – manuell ausgeführt funktionierte er dagegen zuverlässig. Ursache: Die Adressermittlung (Reverse-Geocoding, eine Netzwerk-Abfrage) brauchte vermutlich länger, als das sehr knappe Hintergrund-Zeitfenster einer stillen Automation erlaubt, wodurch der Prozess vorher beendet wurde. Der Kurzbefehl-Stopp speichert die Fahrt jetzt ohne Geocoding sofort (Start-/Zielort als Platzhalter, später im Bearbeiten-Sheet ergänzbar) – dadurch bleiben Kilometer jetzt zuverlässig erhalten.
+- **Fix: CarPlay startete GPS nicht mehr automatisch** – Blieb durch den obigen Bug die interne „Aufzeichnung läuft"-Markierung fälschlich gesetzt, blockierte das anschließend auch den automatischen GPS-Start beim Verbinden von CarPlay (manueller Start über den CarPlay-Button funktionierte weiterhin). Eine veraltete Markierung ohne zugehörige echte Aufzeichnung wird jetzt beim Verbinden erkannt und zurückgesetzt.
+
 ## Version 1.17.54 Build 113 (Dezember 2026)
 
 - **Geändert: Automatische Pause entfernt, Kilometer jetzt immer bewegungsbasiert** – Die GPS-Aufzeichnung pausierte bisher automatisch nach 5 Minuten Stillstand und setzte automatisch fort, sobald wieder Bewegung erkannt wurde. Das hat ohne Bildschirm (reine Bluetooth-/Kurzbefehl-Nutzung) wiederholt zu Problemen geführt – mal blieb die Fahrt dauerhaft pausiert, mal unbeendet. Pause/Fortsetzen ist jetzt ausschließlich eine manuelle Aktion über die Pause-Taste in App und CarPlay. Gleichzeitig zählen Kilometer jetzt grundsätzlich nur noch bei tatsächlich erkannter Bewegung – GPS-Rauschen im Stand (z. B. an der Ampel oder beim Tanken) wird dadurch nicht mehr versehentlich als Strecke erfasst, unabhängig von der Standdauer.
