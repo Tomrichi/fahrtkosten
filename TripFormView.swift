@@ -40,6 +40,8 @@ struct TripFormView: View {
     @State private var odometerGapReason   = ""
     @State private var suggestedOdometerStart: Double? = nil
     @State private var changeReasonText    = ""
+    @State private var privateKmPortionString = ""
+    @State private var mixedTripReasonText     = ""
     @State private var note              = ""
     @State private var purpose           = ""
     @State private var kunde             = ""
@@ -145,6 +147,20 @@ struct TripFormView: View {
         return end >= start
     }
 
+    /// Gemischte Fahrt: eingegebener privater Kilometeranteil (der geschäftliche Anteil
+    /// ergibt sich automatisch als Rest, siehe businessKmPortion).
+    private var privateKmPortionValue: Double? {
+        privateKmPortionString.isEmpty ? nil : parseCurrency(privateKmPortionString)
+    }
+    private var businessKmPortion: Double? {
+        guard let portion = privateKmPortionValue, portion >= 0, portion <= kmValue else { return nil }
+        return kmValue - portion
+    }
+    private var mixedTripValid: Bool {
+        guard tripArt == .gemischt else { return true }
+        return businessKmPortion != nil && !mixedTripReasonText.isEmpty
+    }
+
     /// Trifft beim Neuanlegen zu, aber auch beim Bearbeiten einer GPS-Fahrt, die ohne
     /// Formular gespeichert wurde und noch keinen Kilometerstand hat ("Nachtragen"-Flow) –
     /// dort gilt die Tachostand-Kontinuität zum ersten Mal genauso wie beim Neuanlegen.
@@ -161,9 +177,10 @@ struct TripFormView: View {
 
     private var isValid: Bool {
         guard !from.isEmpty, !to.isEmpty, kmValue > 0 else { return false }
+        guard mixedTripValid else { return false }
         guard store.fahrtenbuchModusEnabled else { return true }
         guard !odometerStartString.isEmpty, !odometerEndString.isEmpty else { return false }
-        if tripArt == .geschaeftlich && purpose.isEmpty { return false }
+        if (tripArt == .geschaeftlich || tripArt == .gemischt) && purpose.isEmpty { return false }
         if odometerHasGap && odometerGapReason.isEmpty { return false }
         // Änderungsgrund nur bei einer echten Änderung einer bereits vollständigen Fahrt
         // verlangen – beim erstmaligen Nachtragen des Kilometerstands einer GPS-Fahrt
@@ -451,6 +468,22 @@ struct TripFormView: View {
                             .foregroundColor(tripArt == .privat ? .white : Color(.label))
                         }
                         .buttonStyle(.plain)
+
+                        Button {
+                            tripArt = .gemischt
+                            isCommute = false
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "arrow.triangle.branch")
+                                Text("Gemischt")
+                                    .fontWeight(.semibold)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(tripArt == .gemischt ? Color.teal : Color(.systemGray5))
+                            .foregroundColor(tripArt == .gemischt ? .white : Color(.label))
+                        }
+                        .buttonStyle(.plain)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .listRowInsets(EdgeInsets())
@@ -458,6 +491,38 @@ struct TripFormView: View {
                     // Wohnung–Arbeitsstätte, getrennt von normalen Privatfahrten.
                     if tripArt == .privat {
                         Toggle("Arbeitsweg (Wohnung–Arbeitsstätte)", isOn: $isCommute)
+                    }
+                    // Gemischte Fahrt: privater Anteil wird eingegeben, der geschäftliche
+                    // Anteil ergibt sich automatisch als Rest – die Summe stimmt dadurch immer
+                    // zwangsläufig mit der Gesamtstrecke überein.
+                    if tripArt == .gemischt {
+                        HStack {
+                            Label("Privater Anteil", systemImage: "arrow.triangle.branch")
+                            Spacer()
+                            TextField("0,0", text: $privateKmPortionString)
+                                .keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing)
+                                .frame(width: 80)
+                            Text("km").foregroundStyle(.secondary).font(.subheadline)
+                        }
+                        if let businessPortion = businessKmPortion {
+                            HStack {
+                                Label("Geschäftlicher Anteil", systemImage: "briefcase.fill")
+                                Spacer()
+                                Text(businessPortion.kmFormatted)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } else if !privateKmPortionString.isEmpty {
+                            Text("Privater Anteil darf die Gesamtstrecke nicht überschreiten")
+                                .font(.caption2)
+                                .foregroundStyle(.red)
+                        }
+                        HStack {
+                            Label("Begründung der Aufteilung", systemImage: "text.badge.checkmark")
+                            Spacer()
+                            TextField("z.B. Umweg über Hamburg, privater Besuch", text: $mixedTripReasonText)
+                                .multilineTextAlignment(.trailing)
+                        }
                     }
                     // Abfahrtszeit
                     DatePicker("Abfahrt", selection: $fahrzeitStart, displayedComponents: .hourAndMinute)
@@ -1017,6 +1082,8 @@ struct TripFormView: View {
             kunde       = t.kunde
             tripArt     = t.art
             isCommute   = t.isCommute
+            privateKmPortionString = t.privateKmPortion?.kmInputString ?? ""
+            mixedTripReasonText    = t.mixedTripReason ?? ""
             fahrzeitText = t.fahrzeitText ?? t.durationText ?? ""
             // Picker-Modus aktivieren wenn Fahrzeit vorhanden
             // Start/Endzeit wiederherstellen
@@ -1139,7 +1206,9 @@ struct TripFormView: View {
             odometerStart: store.fahrtenbuchModusEnabled && !odometerStartString.isEmpty ? parseCurrency(odometerStartString) : nil,
             odometerEnd:   store.fahrtenbuchModusEnabled && !odometerEndString.isEmpty   ? parseCurrency(odometerEndString)   : nil,
             isCommute: tripArt == .privat ? isCommute : false,
-            odometerGapReason: odometerHasGap ? odometerGapReason : nil
+            odometerGapReason: odometerHasGap ? odometerGapReason : nil,
+            privateKmPortion: tripArt == .gemischt ? privateKmPortionValue : nil,
+            mixedTripReason: tripArt == .gemischt ? mixedTripReasonText : nil
         )
         trip.fahrzeitText = fahrzeitText.isEmpty ? nil : fahrzeitText
         if let existing = editingTrip {

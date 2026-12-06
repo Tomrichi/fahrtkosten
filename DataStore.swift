@@ -700,8 +700,8 @@ class DataStore: ObservableObject {
     }
 
     // MARK: - Totals
-    var totalKmAmount:    Double { trips.filter { $0.art == .geschaeftlich && !$0.isStorno }.reduce(0) { $0 + $1.km * kmRate } }
-    var totalKm:          Double { trips.filter { $0.art == .geschaeftlich && !$0.isStorno }.reduce(0) { $0 + $1.km } }
+    var totalKmAmount:    Double { trips.filter { !$0.isStorno }.reduce(0) { $0 + $1.businessKm * kmRate } }
+    var totalKm:          Double { trips.filter { !$0.isStorno }.reduce(0) { $0 + $1.businessKm } }
     /// Verpflegungspauschale für einen Eintrag unter Berücksichtigung des Hotel-Frühstücks (20 % Abzug)
     var totalMeal: Double { meals.reduce(0) { $0 + effectiveAllowance(for: $1) } }
     var totalHotel:       Double { hotels.reduce(0)          { $0 + $1.amount(flat: hotelFlat) } }
@@ -1267,7 +1267,7 @@ extension DataStore {
         guard allowanceForTripsOnly else { return 0 }
         guard let refDate = dayTrips.first?.date else { return 0 }
         let cal = Calendar.current
-        let allDayTrips = trips.filter { cal.isDate($0.date, inSameDayAs: refDate) && $0.art == .geschaeftlich }
+        let allDayTrips = trips.filter { cal.isDate($0.date, inSameDayAs: refDate) && $0.isBusinessRelated }
         let totalH = totalWorkHoursForTripsOnly(allDayTrips)
         guard totalH > 0 else { return 0 }
 
@@ -1318,7 +1318,7 @@ extension DataStore {
             ?? UserDefaults.standard.string(forKey: "homeAddress")
             ?? ""
         let cal = Calendar.current
-        let dayTrips = trips.filter { cal.isDate($0.date, inSameDayAs: meal.date) && $0.art == .geschaeftlich }
+        let dayTrips = trips.filter { cal.isDate($0.date, inSameDayAs: meal.date) && $0.isBusinessRelated }
 
         let returnsHome: Bool = !homeAddress.isEmpty &&
             dayTrips.contains { $0.to.localizedCaseInsensitiveContains(homeAddress) }
@@ -1353,7 +1353,7 @@ extension DataStore {
         if meal.excludeTrips { return meal.hours }
 
         let cal = Calendar.current
-        let dayTrips = trips.filter { cal.isDate($0.date, inSameDayAs: meal.date) && $0.art == .geschaeftlich }
+        let dayTrips = trips.filter { cal.isDate($0.date, inSameDayAs: meal.date) && $0.isBusinessRelated }
         // Alle MealEntries des gleichen Tages einbeziehen – nicht nur den aktuellen
         let dayMeals = meals.filter { cal.isDate($0.date, inSameDayAs: meal.date) && !$0.excludeTrips }
 

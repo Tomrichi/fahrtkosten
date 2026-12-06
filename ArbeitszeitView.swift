@@ -84,7 +84,7 @@ struct ArbeitszeitView: View {
         // Im Fahrtenbuchmodus zählen für diese Nutzer nur die km, keine Fahrzeiten/Spesen –
         // daher dort grundsätzlich keine Trip-only-Karte, unabhängig vom obigen Schalter.
         let tripOnlyTrips = (store.allowanceForTripsOnly && !store.fahrtenbuchModusEnabled)
-            ? allFilteredTrips.filter { !mealDates.contains(cal.startOfDay(for: $0.date)) && $0.art == .geschaeftlich && !$0.isStorno }
+            ? allFilteredTrips.filter { !mealDates.contains(cal.startOfDay(for: $0.date)) && $0.isBusinessRelated && !$0.isStorno }
             : []
         let tripGroups = Dictionary(grouping: tripOnlyTrips) { cal.startOfDay(for: $0.date) }
 

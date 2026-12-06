@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 122 (Dezember 2026)
+
+- **Neu: Gemischte Fahrten (geschäftlich und privat in einer Fahrt)** – Bei der Fahrtart steht jetzt neben „Geschäftlich" und „Privat" auch „Gemischt" zur Verfügung, etwa für einen Umweg mit privatem Zwischenstopp. Dabei wird der private Kilometeranteil eingegeben, der geschäftliche Anteil ergibt sich automatisch als Rest, zusammen mit einer Begründung der Aufteilung. Die Kilometerpauschale, die Verpflegungspauschale-Berechtigung, die Statistik sowie der PDF- und CSV-Export berücksichtigen den geschäftlichen Anteil korrekt und weisen die Aufteilung nachvollziehbar aus.
+
 ## Version 1.17.54 Build 121 (Dezember 2026)
 
 - **Neu: Prüfexport des Änderungsprotokolls erweitert** – Der CSV-Export des Änderungsprotokolls (normal und Fahrtenbuch) enthält jetzt zusätzlich den vorangegangenen Hash jedes Eintrags sowie die vollständigen RFC-3161-Zeitstempel-Tokens beider Zeitstempeldienste (freetsa.org und DFN), statt nur „vorhanden/fehlt". Damit lässt sich die Hashkette und ihre Zeitstempel auch ohne die App selbst nachprüfen. Zusätzlich wird im normalen CSV-Export jetzt die vollständige Geräte-Signatur statt nur der ersten 16 Zeichen exportiert.

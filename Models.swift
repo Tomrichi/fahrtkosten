@@ -90,6 +90,7 @@ struct MealRates {
 enum TripArt: String, Codable, CaseIterable {
     case geschaeftlich = "Geschäftlich"
     case privat        = "Privat"
+    case gemischt      = "Gemischt"
 }
 
 struct Trip: Identifiable, Codable {
@@ -116,10 +117,40 @@ struct Trip: Identifiable, Codable {
     var routeCoordinatesEncoded: String?  // GPS-Route "lat,lon;lat,lon;..." (Fahrtenbuchmodus)
     var odometerGapReason: String?  // Begründung, wenn Start-Kilometerstand vom Vorschlag abweicht
     var isStorno: Bool = false      // Fahrtenbuchmodus: Löschen storniert nur, statt zu entfernen
+    // Gemischte Fahrt (art == .gemischt): privater Kilometeranteil; der geschäftliche Anteil
+    // ergibt sich automatisch als Rest (km - privateKmPortion), siehe businessKm/privateKm.
+    var privateKmPortion: Double?
+    var mixedTripReason: String?    // Begründung der Aufteilung (Pflichtfeld bei .gemischt)
 
     /// Anzeigetext für Art/Kategorie – Arbeitsweg wird gesondert ausgewiesen (GoBD-Vorgabe),
     /// bleibt aber intern eine Privatfahrt (nicht erstattungsfähig, siehe tripReimbursement).
     var artLabel: String { art == .privat && isCommute ? "Wohnung – Arbeitsstätte" : art.rawValue }
+
+    /// Für die Kilometerpauschale zählender Anteil: volle Strecke bei geschäftlichen Fahrten,
+    /// 0 bei privaten Fahrten, bei gemischten Fahrten nur der geschäftliche Rest nach Abzug
+    /// des privaten Anteils. Einzige Stelle, die diese Unterscheidung trifft – Erstattung,
+    /// Statistik und Export rechnen alle darüber, damit sie nie auseinanderlaufen.
+    var businessKm: Double {
+        switch art {
+        case .geschaeftlich: return km
+        case .privat:         return 0
+        case .gemischt:       return max(0, km - (privateKmPortion ?? 0))
+        }
+    }
+
+    /// Gegenstück zu `businessKm`: der private Kilometeranteil derselben Fahrt.
+    var privateKm: Double {
+        switch art {
+        case .geschaeftlich: return 0
+        case .privat:         return km
+        case .gemischt:       return min(km, max(0, privateKmPortion ?? 0))
+        }
+    }
+
+    /// true für geschäftliche und gemischte Fahrten – für Zwecke, bei denen nur zählt, ob an
+    /// diesem Tag überhaupt geschäftlich gefahren wurde (z. B. Verpflegungspauschale-
+    /// Berechtigung), nicht der genaue Kilometeranteil.
+    var isBusinessRelated: Bool { art != .privat }
 
     var fuelCost: Double? {
         guard km > 0 else { return nil }
@@ -145,7 +176,7 @@ struct Trip: Identifiable, Codable {
         case id, from, to, date, km, note, art, distanceText, durationText, fahrzeitText
         case fuelPricePerLiter, fuelConsumption, fuelTypeRaw, startTime, endTime, purpose
         case odometerStart, odometerEnd, isCommute, routeCoordinatesEncoded
-        case odometerGapReason, isStorno, kunde
+        case odometerGapReason, isStorno, kunde, privateKmPortion, mixedTripReason
     }
 
     init(id: UUID = UUID(), from: String, to: String, date: Date = Date(),
@@ -156,7 +187,8 @@ struct Trip: Identifiable, Codable {
          fuelTypeRaw: String? = nil, startTime: Date? = nil, endTime: Date? = nil,
          purpose: String = "", kunde: String = "", odometerStart: Double? = nil, odometerEnd: Double? = nil,
          isCommute: Bool = false, routeCoordinatesEncoded: String? = nil,
-         odometerGapReason: String? = nil, isStorno: Bool = false) {
+         odometerGapReason: String? = nil, isStorno: Bool = false,
+         privateKmPortion: Double? = nil, mixedTripReason: String? = nil) {
         self.id = id; self.from = from; self.to = to; self.date = date
         self.km = km; self.note = note; self.art = art; self.distanceText = distanceText
         self.durationText = durationText; self.fahrzeitText = fahrzeitText
@@ -166,6 +198,7 @@ struct Trip: Identifiable, Codable {
         self.odometerStart = odometerStart; self.odometerEnd = odometerEnd
         self.isCommute = isCommute; self.routeCoordinatesEncoded = routeCoordinatesEncoded
         self.odometerGapReason = odometerGapReason; self.isStorno = isStorno
+        self.privateKmPortion = privateKmPortion; self.mixedTripReason = mixedTripReason
     }
 
     init(from decoder: Decoder) throws {
@@ -193,6 +226,8 @@ struct Trip: Identifiable, Codable {
         routeCoordinatesEncoded = try c.decodeIfPresent(String.self, forKey: .routeCoordinatesEncoded)
         odometerGapReason = try c.decodeIfPresent(String.self, forKey: .odometerGapReason)
         isStorno = try c.decodeIfPresent(Bool.self, forKey: .isStorno) ?? false
+        privateKmPortion = try c.decodeIfPresent(Double.self, forKey: .privateKmPortion)
+        mixedTripReason  = try c.decodeIfPresent(String.self, forKey: .mixedTripReason)
     }
 }
 

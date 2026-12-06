@@ -1006,7 +1006,7 @@ struct TripRow: View {
     /// Geschäftliche Fahrten brauchen einen Zweck (GoBD) – betrifft v.a. CarPlay/Watch/Siri-
     /// Fahrten, die ohne Formular angelegt werden und daher nie zur Eingabe aufgefordert wurden.
     private var missingPurpose: Bool {
-        fahrtenbuchModusEnabled && trip.art == .geschaeftlich && trip.purpose.isEmpty
+        fahrtenbuchModusEnabled && trip.isBusinessRelated && trip.purpose.isEmpty
     }
 
     @ViewBuilder private func warningLine(_ text: String) -> some View {
@@ -1062,9 +1062,9 @@ struct TripRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 // Zeile 1: Von → Nach  (+  Art-Badge)
                 HStack(spacing: 5) {
-                    Image(systemName: trip.art == .privat ? "person.fill" : "briefcase.fill")
+                    Image(systemName: trip.art == .privat ? "person.fill" : (trip.art == .gemischt ? "arrow.triangle.branch" : "briefcase.fill"))
                         .font(.system(size: 10))
-                        .foregroundStyle(trip.art == .privat ? Color.orange : Color.blue)
+                        .foregroundStyle(trip.art == .privat ? Color.orange : (trip.art == .gemischt ? Color.teal : Color.blue))
                         .accessibilityHidden(true)
                     if !homeAddress.isEmpty && trip.from.localizedCaseInsensitiveContains(homeAddress) {
                         Image(systemName: "house.fill")

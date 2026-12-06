@@ -104,11 +104,13 @@ func parseCurrency(_ s: String) -> Double {
 }
 
 // MARK: - Kilometerpauschale
-/// Erstattung nach § 9 EStG: NUR geschäftliche Fahrten sind erstattungsfähig, private
-/// Fahrten zählen nicht mit. Zentrale Stelle, damit Übersicht, Statistik, PDF- und
-/// CSV-Export nicht unabhängig voneinander (und potenziell abweichend) rechnen.
+/// Erstattung nach § 9 EStG: NUR der geschäftliche Kilometeranteil ist erstattungsfähig
+/// (volle Strecke bei geschäftlichen Fahrten, nichts bei privaten, bei gemischten Fahrten
+/// nur der Anteil nach Abzug des privaten Teils, siehe Trip.businessKm). Zentrale Stelle,
+/// damit Übersicht, Statistik, PDF- und CSV-Export nicht unabhängig voneinander (und
+/// potenziell abweichend) rechnen.
 func tripReimbursement(_ trips: [Trip], rate: Double) -> Double {
-    trips.filter { $0.art == .geschaeftlich && !$0.isStorno }.reduce(0) { $0 + $1.km * rate }
+    trips.filter { !$0.isStorno }.reduce(0) { $0 + $1.businessKm * rate }
 }
 
 // MARK: - Tagessprung (Verpflegung)

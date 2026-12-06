@@ -185,6 +185,10 @@ struct PDFExportService {
                 let gapReasonLine: String? = trip.odometerGapReason.map { "Lücke: \($0)" }
                 let lateLine: String? = store.wasCreatedLate(trip) ? "[Nachtrag > 7 Tage]" : nil
                 let stornoLine: String? = trip.isStorno ? "[STORNIERT]" : nil
+                let splitLine: String? = trip.art == .gemischt
+                    ? "Aufgeteilt: \(km(trip.businessKm)) geschäftlich / \(km(trip.privateKm)) privat"
+                        + (trip.mixedTripReason.map { " – \($0)" } ?? "")
+                    : nil
 
                 // Zeilenhöhe: max(Adresstexte, Grund-Texte)
                 var grundParts = [trip.artLabel]
@@ -196,6 +200,7 @@ struct PDFExportService {
                 if let gapReasonLine { grundParts.append(gapReasonLine) }
                 if let lateLine { grundParts.append(lateLine) }
                 if let stornoLine { grundParts.append(stornoLine) }
+                if let splitLine { grundParts.append(splitLine) }
                 let grundStr = grundParts.joined(separator: "\n")
                 let grundH = (grundStr as NSString).boundingRect(
                     with: CGSize(width: wZweck - 4, height: .greatestFiniteMagnitude),
@@ -233,14 +238,15 @@ struct PDFExportService {
                 if let gapReasonLine { grundLines.append(gapReasonLine) }
                 if let lateLine { grundLines.append(lateLine) }
                 if let stornoLine { grundLines.append(stornoLine) }
+                if let splitLine { grundLines.append(splitLine) }
                 let grundText = grundLines.joined(separator: "\n")
                 grundText.draw(in: grundRect, withAttributes: a(.systemFont(ofSize: 6.5), textSec, strikethrough: trip.isStorno))
 
                 km(trip.km).draw(at: CGPoint(x: cStrecke + 2, y: y + 3), withAttributes: a(.systemFont(ofSize: 7.0), textSec, strikethrough: trip.isStorno))
                 String(format: "€%.2f", store.kmRate).draw(at: CGPoint(x: cKmSatz + 2, y: y + 3), withAttributes: rAs)
                 // Private und stornierte Fahrten bleiben zur Dokumentation sichtbar, sind aber
-                // nicht erstattungsfähig.
-                let rowBetrag = (trip.art == .geschaeftlich && !trip.isStorno) ? euro(trip.km * store.kmRate) : "–"
+                // nicht erstattungsfähig; bei gemischten Fahrten zählt nur der geschäftliche Anteil.
+                let rowBetrag = (!trip.isStorno && trip.businessKm > 0) ? euro(trip.businessKm * store.kmRate) : "–"
                 rowBetrag.draw(at: CGPoint(x: cBetrag + 2, y: y + 3), withAttributes: a(.systemFont(ofSize: 7.0, weight: .semibold), textPri, strikethrough: trip.isStorno))
 
                 // Trennlinie
@@ -537,8 +543,8 @@ struct PDFExportService {
         }
 
         let sortedTrips = trips.sorted { $0.date < $1.date }
-        let businessKm = sortedTrips.filter { $0.art == .geschaeftlich && !$0.isStorno }.reduce(0.0) { $0 + $1.km }
-        let privateKm  = sortedTrips.filter { $0.art == .privat && !$0.isStorno }.reduce(0.0) { $0 + $1.km }
+        let businessKm = sortedTrips.filter { !$0.isStorno }.reduce(0.0) { $0 + $1.businessKm }
+        let privateKm  = sortedTrips.filter { !$0.isStorno }.reduce(0.0) { $0 + $1.privateKm }
 
         let dfDate = DateFormatter()
         dfDate.locale = Locale(identifier: "de_DE"); dfDate.dateFormat = "d. MMM yyyy"
@@ -613,6 +619,10 @@ struct PDFExportService {
                 if let reason = trip.odometerGapReason { zweckLines.append("Lücke: \(reason)") }
                 if store.wasCreatedLate(trip) { zweckLines.append("[Nachtrag > 7 Tage]") }
                 if trip.isStorno { zweckLines.append("[STORNIERT]") }
+                if trip.art == .gemischt {
+                    let reasonSuffix = trip.mixedTripReason.map { ": \($0)" } ?? ""
+                    zweckLines.append(String(format: "Aufgeteilt: %.1f km geschäftlich / %.1f km privat%@", trip.businessKm, trip.privateKm, reasonSuffix))
+                }
                 let zweckText = zweckLines.joined(separator: "\n")
                 let zweckH = (zweckText as NSString).boundingRect(with: CGSize(width: wZweck - 4, height: .greatestFiniteMagnitude), options: opts, attributes: [.font: UIFont.systemFont(ofSize: 6.5)], context: nil).height
 
@@ -841,8 +851,9 @@ struct CSVExportService {
         for trip in trips.sorted(by: { $0.date > $1.date }) {
             let from = PDFExportService.cityOnly(from: trip.from)
             let to   = PDFExportService.cityOnly(from: trip.to)
-            // Nur geschäftliche, nicht stornierte Fahrten sind erstattungsfähig (§ 9 EStG).
-            let erstattung = (trip.art == .geschaeftlich && !trip.isStorno) ? trip.km * store.kmRate : 0
+            // Nur der geschäftliche Kilometeranteil ist erstattungsfähig (§ 9 EStG) – bei
+            // gemischten Fahrten also nicht die volle Strecke, siehe Trip.businessKm.
+            let erstattung = trip.isStorno ? 0 : trip.businessKm * store.kmRate
             let spritpreis = trip.fuelPricePerLiter.map { String(format: "%.3f", $0) } ?? ""
             let verbrauch  = trip.fuelConsumption.map { String(format: "%.1f", $0) } ?? ""
             let liter: String
@@ -850,8 +861,12 @@ struct CSVExportService {
                 liter = String(format: "%.2f", (trip.km / 100.0) * cons)
             } else { liter = "" }
             let date = trip.date.formatted(date: .numeric, time: .omitted)
-            var notiz = trip.art == .privat ? "\(trip.artLabel)" : trip.note
-            if trip.art == .privat && !trip.note.isEmpty { notiz += " – \(trip.note)" }
+            var notiz = trip.art == .geschaeftlich ? trip.note : "\(trip.artLabel)"
+            if trip.art != .geschaeftlich && !trip.note.isEmpty { notiz += " – \(trip.note)" }
+            if trip.art == .gemischt {
+                let reasonSuffix = trip.mixedTripReason.map { ": \($0)" } ?? ""
+                notiz += String(format: " [%.1f km geschäftlich / %.1f km privat%@]", trip.businessKm, trip.privateKm, reasonSuffix)
+            }
             if let route = trip.routeCoordinatesEncoded {
                 notiz += " [Route: \(route.split(separator: ";").count) GPS-Punkte]"
             }
@@ -950,6 +965,10 @@ struct CSVExportService {
             if let reason = trip.odometerGapReason { zweck += " [Lücke: \(reason)]" }
             if store.wasCreatedLate(trip) { zweck += " [Nachtrag > 7 Tage]" }
             if trip.isStorno { zweck += " [STORNIERT]" }
+            if trip.art == .gemischt {
+                let reasonSuffix = trip.mixedTripReason.map { ": \($0)" } ?? ""
+                zweck += String(format: " [%.1f km geschäftlich / %.1f km privat%@]", trip.businessKm, trip.privateKm, reasonSuffix)
+            }
             let erfasst = store.creationTimestamp(for: trip).map { dfStamp.string(from: $0) } ?? ""
             csv += "\(date);\(trip.from);\(trip.to);\(trip.kunde);\(zweck);\(kmStart);\(kmEnde);\(String(format: "%.1f", trip.km));\(trip.artLabel);\(erfasst)\n"
         }
