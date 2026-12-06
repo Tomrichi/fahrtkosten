@@ -785,6 +785,45 @@ struct PDFKitView: UIViewRepresentable {
     }
 }
 
+// MARK: - CSV Vorschau View
+struct CSVPreviewView: View {
+    let content: String
+    let filename: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView([.horizontal, .vertical]) {
+                Text(content)
+                    .font(.system(.footnote, design: .monospaced))
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationTitle(filename)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Schließen") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    ShareLink(
+                        item: csvFileURL(content: content, name: filename),
+                        preview: SharePreview(filename, image: Image(systemName: "tablecells"))
+                    ) {
+                        Label("Teilen / Exportieren", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
+    }
+
+    private func csvFileURL(content: String, name: String) -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        try? content.write(to: url, atomically: true, encoding: .utf8)
+        return url
+    }
+}
+
 // MARK: - CSV Export
 struct CSVExportService {
     static func generate(

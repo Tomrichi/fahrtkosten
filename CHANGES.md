@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 120 (Dezember 2026)
+
+- **Geändert: CSV-Export zeigt jetzt zuerst eine Vorschau** – Genau wie beim PDF-Export öffnet sich nach der Zeitraumwahl zuerst eine Vorschau des CSV-Inhalts, aus der dann über „Teilen/Exportieren" geteilt oder gespeichert werden kann, statt direkt das Teilen-Menü zu öffnen.
+
 ## Version 1.17.54 Build 119 (Dezember 2026)
 
 - **Fix: CSV-Export ohne Zeitraum-Auswahl, exportierte nur aktuellen Tag** – Anders als beim PDF-Export gab es beim CSV-Export (sowohl normal als auch Fahrtenbuch) keine Möglichkeit, einen Zeitraum auszuwählen – exportiert wurde immer nur, was der aktuell im Dashboard eingestellte Zeitfilter zeigt, der stets an „heute" verankert ist. Ein vergangener Monat ließ sich dadurch nicht exportieren, das Änderungsprotokoll war dabei trotzdem immer vollständig enthalten. CSV-Export öffnet jetzt genau wie PDF zuerst ein Sheet zur Auswahl von Tag/Monat/Jahr.

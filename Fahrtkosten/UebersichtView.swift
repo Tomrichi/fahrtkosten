@@ -7,6 +7,13 @@ struct PDFPreviewItem: Identifiable {
     let filename: String
 }
 
+// MARK: - CSV Preview Item (für sheet(item:))
+struct CSVPreviewItem: Identifiable {
+    let id = UUID()
+    let content: String
+    let filename: String
+}
+
 // MARK: - Übersicht Tab Enum
 enum UebersichtTab: String, CaseIterable, Identifiable {
     case dashboard = "Übersicht"
@@ -40,6 +47,7 @@ struct UebersichtView: View {
     @State private var showExport         = false
     @State private var showProUpgrade     = false
     @State private var pdfPreviewItem    : PDFPreviewItem? = nil
+    @State private var csvPreviewItem    : CSVPreviewItem? = nil
     @State private var showPDFDatePicker = false
     @State private var showFahrtenbuchPDFDatePicker = false
     @State private var showCSVDatePicker = false
@@ -152,6 +160,9 @@ struct UebersichtView: View {
             }
             .sheet(item: $pdfPreviewItem) { item in
                 PDFPreviewView(pdfData: item.data, filename: item.filename)
+            }
+            .sheet(item: $csvPreviewItem) { item in
+                CSVPreviewView(content: item.content, filename: item.filename)
             }
             .sheet(isPresented: $showPDFDatePicker) {
                 PDFExportDatePickerSheet(
@@ -279,7 +290,7 @@ struct UebersichtView: View {
                         privateExpenses: exportedPrivate
                     )
                     let url = CSVExportService.fileURL(content: content, zeitraum: zeitraumLabel)
-                    shareFile(url)
+                    csvPreviewItem = CSVPreviewItem(content: content, filename: url.lastPathComponent)
                 }
             }
             .sheet(isPresented: $showFahrtenbuchCSVDatePicker) {
@@ -313,7 +324,7 @@ struct UebersichtView: View {
 
                     let content = CSVExportService.generateFahrtenbuch(store: store, trips: exportedTrips)
                     let url = CSVExportService.fahrtenbuchFileURL(content: content, zeitraum: zeitraumLabel)
-                    shareFile(url)
+                    csvPreviewItem = CSVPreviewItem(content: content, filename: url.lastPathComponent)
                 }
             }
         }
