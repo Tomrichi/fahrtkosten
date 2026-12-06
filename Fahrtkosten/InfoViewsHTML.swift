@@ -1266,7 +1266,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 120 – aktuell -->
+<!-- 1.17.54 Build 121 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,11 +1276,13 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 120</span>
+    <span class="build-info">Dezember 2026 · Build 121</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-new">NEU</span> <strong>Prüfexport des Änderungsprotokolls erweitert:</strong> Der CSV-Export (normal und Fahrtenbuch) enthält jetzt zusätzlich den vorangegangenen Hash jedes Eintrags sowie die vollständigen RFC-3161-Zeitstempel-Tokens beider Zeitstempeldienste, statt nur „vorhanden/fehlt" – damit lässt sich die Hashkette auch ohne die App selbst nachprüfen.</li>
+      <li><span class="badge-new">NEU</span> <strong>Verfahrensdokumentation für den Fahrtenbuchmodus:</strong> Neues technisches Dokument für Steuerberater und Betriebsprüfer zu Hashkette, Signatur, externen Zeitstempeln und Prüfbarkeit des Änderungsprotokolls.</li>
       <li><span class="badge-change">GEÄNDERT</span> <strong>CSV-Export zeigt jetzt zuerst eine Vorschau:</strong> Genau wie beim PDF-Export öffnet sich nach der Zeitraumwahl zuerst eine Vorschau des CSV-Inhalts, aus der dann über „Teilen/Exportieren" geteilt oder gespeichert werden kann.</li>
       <li><span class="badge-fix">FIX</span> <strong>CSV-Export ohne Zeitraum-Auswahl:</strong> Der CSV-Export (normal und Fahrtenbuch) exportierte bisher immer nur den aktuell im Dashboard eingestellten Zeitraum, der stets an „heute" verankert ist – ein vergangener Monat ließ sich damit nicht exportieren. Jetzt öffnet sich vor dem CSV-Export genau wie beim PDF-Export ein Auswahl-Sheet für Tag/Monat/Jahr.</li>
       <li><span class="badge-new">NEU</span> <strong>Startlücke bei automatischem GPS-Start geschlossen:</strong> Zwischen dem Auslösen von „GPS-Fahrt starten" (Kurzbefehl/CarPlay) und dem ersten frischen Standort-Fix können einige Sekunden vergehen, in denen das Auto schon fährt – diese Strecke wurde bisher nicht mitgezählt. Die von CoreLocation zwischengespeicherte letzte Position wird jetzt als Startpunkt übernommen, sofern sie nicht älter als 2 Minuten und ausreichend genau ist; andernfalls wird sie verworfen und wie bisher erst beim ersten Live-Fix gestartet.</li>

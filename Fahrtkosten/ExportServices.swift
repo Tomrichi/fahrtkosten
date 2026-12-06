@@ -894,11 +894,20 @@ struct CSVExportService {
         }
 
         // Änderungsprotokoll (Fahrtenbuchmodus) – analog zum Anhang im PDF-Export, damit das
-        // CSV-Format ebenfalls als geschlossene, vollständige Datei gültig ist.
+        // CSV-Format ebenfalls als geschlossene, vollständige Datei gültig ist. Enthält alle
+        // Felder, die für eine von der App unabhängige Prüfung der Hashkette nötig sind:
+        // vorheriger Hash (nicht nur aus der Zeilenreihenfolge ableitbar), volle Signatur,
+        // öffentlicher Schlüssel und die vollständigen TSA-Zeitstempel-Tokens statt nur eines
+        // „vorhanden/fehlt"-Vermerks.
         if store.fahrtenbuchModusEnabled && !store.changeLog.isEmpty {
             let sortedLog = store.changeLog.sorted { $0.timestamp < $1.timestamp }
+            let columns = [
+                "Seq", "Zeitstempel", "Typ", "Entität-ID", "Änderungsart", "Vorheriger Hash",
+                "Hash", "Geräte-Signatur", "Öffentlicher Schlüssel",
+                "TSA-Zeitstempel (freetsa.org)", "TSA-Zeitstempel (DFN)", "Grund"
+            ]
             csv += "\n\nÄnderungsprotokoll (Fahrtenbuchmodus)\n"
-            csv += "Seq;Zeitstempel;Typ;Entität-ID;Änderungsart;Hash;Geräte-Signatur;TSA-Zeitstempel;Grund\n"
+            csv += columns.joined(separator: ";") + "\n"
             let df = DateFormatter()
             df.locale = Locale(identifier: "de_DE"); df.dateFormat = "dd.MM.yyyy HH:mm"
             for entry in sortedLog {
@@ -909,10 +918,19 @@ struct CSVExportService {
                 case .deleted: changeLabel = "gelöscht"
                 case .rollbackDetected: changeLabel = "ROLLBACK ERKANNT"
                 }
-                let tsa = entry.tsaTokenBase64 != nil ? "vorhanden" : "fehlt"
-                csv += "\(entry.seq);\(df.string(from: entry.timestamp));\(entry.entityType.rawValue);\(entry.entityID.uuidString.prefix(8));\(changeLabel);\(entry.hash);\(entry.deviceSignature.prefix(16));\(tsa);\(entry.changeReason ?? "")\n"
+                let row = [
+                    "\(entry.seq)", df.string(from: entry.timestamp), entry.entityType.rawValue,
+                    String(entry.entityID.uuidString.prefix(8)), changeLabel, entry.previousHash,
+                    entry.hash, entry.deviceSignature, entry.devicePublicKey,
+                    entry.tsaTokenBase64 ?? "", entry.tsaTokenBase64DFN ?? "",
+                    entry.changeReason ?? ""
+                ]
+                csv += row.joined(separator: ";") + "\n"
             }
-            csv += "Letzter Ketten-Hash;;;;;\(sortedLog.last!.hash);;;\n"
+            var footer = Array(repeating: "", count: columns.count)
+            footer[0] = "Letzter Ketten-Hash"
+            footer[6] = sortedLog.last!.hash
+            csv += footer.joined(separator: ";") + "\n"
         }
 
         return csv
@@ -943,7 +961,14 @@ struct CSVExportService {
             csv += integrity.isValid
                 ? "Automatische Prüfung bei Erstellung dieses Dokuments: Kette und Signaturen unverändert (\(integrity.totalEntries) Einträge gesamt)\n"
                 : "ACHTUNG – Automatische Prüfung bei Erstellung dieses Dokuments: Kette unterbrochen ab Eintrag #\(integrity.brokenAtSeq ?? 0)\n"
-            csv += "Seq;Zeitstempel;Änderungsart;Entität-ID;Hash;Geräte-Signatur;Öffentlicher Schlüssel;RFC-3161-Zeitstempel (freetsa.org/DFN);Grund\n"
+            // Vorheriger Hash und die vollständigen TSA-Tokens (statt nur „vorhanden/fehlt")
+            // sind enthalten, damit sich die Kette auch ohne die App selbst prüfen lässt.
+            let columns = [
+                "Seq", "Zeitstempel", "Änderungsart", "Entität-ID", "Vorheriger Hash", "Hash",
+                "Geräte-Signatur", "Öffentlicher Schlüssel", "TSA-Zeitstempel (freetsa.org)",
+                "TSA-Zeitstempel (DFN)", "Grund"
+            ]
+            csv += columns.joined(separator: ";") + "\n"
             for entry in tripLog {
                 let changeLabel: String
                 switch entry.changeType {
@@ -952,10 +977,19 @@ struct CSVExportService {
                 case .deleted: changeLabel = "storniert/gelöscht"
                 case .rollbackDetected: changeLabel = "ROLLBACK ERKANNT"
                 }
-                let tsa = "\(entry.tsaTokenBase64 != nil ? "vorhanden" : "fehlt")/\(entry.tsaTokenBase64DFN != nil ? "vorhanden" : "fehlt")"
-                csv += "\(entry.seq);\(dfStamp.string(from: entry.timestamp));\(changeLabel);\(entry.entityID.uuidString.prefix(8));\(entry.hash);\(entry.deviceSignature);\(entry.devicePublicKey);\(tsa);\(entry.changeReason ?? "")\n"
+                let row = [
+                    "\(entry.seq)", dfStamp.string(from: entry.timestamp), changeLabel,
+                    String(entry.entityID.uuidString.prefix(8)), entry.previousHash, entry.hash,
+                    entry.deviceSignature, entry.devicePublicKey,
+                    entry.tsaTokenBase64 ?? "", entry.tsaTokenBase64DFN ?? "",
+                    entry.changeReason ?? ""
+                ]
+                csv += row.joined(separator: ";") + "\n"
             }
-            csv += "Letzter Ketten-Hash;;;;\(tripLog.last!.hash);;;;\n"
+            var footer = Array(repeating: "", count: columns.count)
+            footer[0] = "Letzter Ketten-Hash"
+            footer[5] = tripLog.last!.hash
+            csv += footer.joined(separator: ";") + "\n"
         }
 
         return csv

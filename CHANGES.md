@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.54 Build 121 (Dezember 2026)
+
+- **Neu: Prüfexport des Änderungsprotokolls erweitert** – Der CSV-Export des Änderungsprotokolls (normal und Fahrtenbuch) enthält jetzt zusätzlich den vorangegangenen Hash jedes Eintrags sowie die vollständigen RFC-3161-Zeitstempel-Tokens beider Zeitstempeldienste (freetsa.org und DFN), statt nur „vorhanden/fehlt". Damit lässt sich die Hashkette und ihre Zeitstempel auch ohne die App selbst nachprüfen. Zusätzlich wird im normalen CSV-Export jetzt die vollständige Geräte-Signatur statt nur der ersten 16 Zeichen exportiert.
+- **Neu: Verfahrensdokumentation für den Fahrtenbuchmodus** – Neues technisches Dokument für Steuerberater und Betriebsprüfer, das die Hashkette, die gerätegebundene Signatur, die externen Zeitstempel und die Prüfbarkeit des Änderungsprotokolls beschreibt (siehe Homepage/Hilfe).
+
 ## Version 1.17.54 Build 120 (Dezember 2026)
 
 - **Geändert: CSV-Export zeigt jetzt zuerst eine Vorschau** – Genau wie beim PDF-Export öffnet sich nach der Zeitraumwahl zuerst eine Vorschau des CSV-Inhalts, aus der dann über „Teilen/Exportieren" geteilt oder gespeichert werden kann, statt direkt das Teilen-Menü zu öffnen.
