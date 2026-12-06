@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.54 Build 116 (Dezember 2026)
+
+- **Neu: Automatischen GPS-Start per Kurzbefehl umschalten** – Neue Kurzbefehle-Aktion „Automatischen GPS-Start umschalten" schaltet die Einstellung „GPS bei CarPlay-Verbindung automatisch starten" direkt per Kurzbefehl an/aus, z. B. für eine eigene Automation, die das nur werktags aktiviert.
+- **Hinweis ergänzt: Auch andere Auslöser als Bluetooth möglich** – „GPS-Fahrt starten"/„stoppen" sind normale Kurzbefehle-Aktionen und funktionieren mit jedem Automations-Auslöser (WLAN, Ankunft/Verlassen eines Orts, NFC-Tag), nicht nur mit Bluetooth.
+
 ## Version 1.17.54 Build 115 (Dezember 2026)
 
 - **Fix: Längere GPS-Fahrten per Kurzbefehl gingen komplett verloren** – Start und Stopp wurden laut Kurzbefehle-Protokoll beide ausgeführt, trotzdem wurde keine Fahrt gespeichert. Ursache: Bei einer längeren Fahrt beendet iOS den Hintergrundprozess irgendwann und startet ihn beim Stopp-Kurzbefehl neu – die neue Prozessinstanz kennt die zwischenzeitlich gefahrene Strecke nicht mehr und hatte das bisher als „keine aktive Aufzeichnung" gewertet und verworfen. Die laufend mitgeschriebenen Kilometer- und Startzeit-Werte werden jetzt in diesem Fall zur Wiederherstellung genutzt, statt die Fahrt stillschweigend zu verlieren (ohne Route/Adresse, aber mit korrekten Kilometern). Gleiche Absicherung jetzt auch für CarPlays automatischen Stopp beim Trennen.

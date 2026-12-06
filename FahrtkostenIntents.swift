@@ -272,6 +272,20 @@ struct GPSFahrtStoppenIntent: AppIntent {
     }
 }
 
+// MARK: - Automatischen CarPlay-GPS-Start umschalten
+struct GPSAutoStartUmschaltenIntent: AppIntent {
+    static var title: LocalizedStringResource = "Automatischen GPS-Start umschalten"
+    static var description = IntentDescription("Schaltet die Einstellung „GPS bei CarPlay-Verbindung automatisch starten\" an oder aus – z. B. per Automation, um das Verhalten temporär zu ändern.")
+    static var openAppWhenRun: Bool = false
+
+    func perform() async throws -> some IntentResult {
+        let newValue = !UserDefaults.standard.bool(forKey: "carPlayAutoStartGPS")
+        UserDefaults.standard.set(newValue, forKey: "carPlayAutoStartGPS")
+        AppLogger.shared.log("Kurzbefehl: Automatischer CarPlay-GPS-Start umgeschaltet auf \(newValue ? "an" : "aus")", level: .gps)
+        return .result()
+    }
+}
+
 // MARK: - 3. Monatssumme abfragen
 struct MonthlySummaryIntent: AppIntent {
     static var title: LocalizedStringResource = "Monatssumme abfragen"
@@ -394,6 +408,14 @@ struct FahrtkostenShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "GPS-Fahrt stoppen",
             systemImageName: "location.slash.fill"
+        )
+        AppShortcut(
+            intent: GPSAutoStartUmschaltenIntent(),
+            phrases: [
+                "Automatischen GPS-Start umschalten in \(.applicationName)"
+            ],
+            shortTitle: "Auto-Start umschalten",
+            systemImageName: "switch.2"
         )
     }
 }

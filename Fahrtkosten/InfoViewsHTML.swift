@@ -1130,6 +1130,7 @@ let hilfeHTML = #"""
     Starte die Aufzeichnung über die GPS-Kachel im Fahrten-Tab. Der Standortzugriff muss auf „Immer erlauben" gesetzt sein (Einstellungen → Datenschutz → Ortungsdienste → Fahrtkosten). Die Aufzeichnung endet automatisch beim Trennen von CarPlay oder der Kurzbefehle-Automation; ohne beides stoppst du manuell über die Stopp-Taste.<br><br>
     <strong>Manuelle Pause:</strong> Während der Aufzeichnung kannst du die Fahrt jederzeit manuell pausieren – z.B. für einen Zwischenstopp. Tippe auf <strong>Pause</strong>, um die Aufzeichnung anzuhalten, und auf <strong>Fortsetzen</strong>, um sie wieder zu starten. Wird eine pausierte Aufzeichnung 15 Minuten lang nicht fortgesetzt, speichert die App die Fahrt automatisch.<br><br>
     <strong>Start-/Zielort per Kurzbefehl:</strong> Anders als bei CarPlay ermittelt der Kurzbefehl-Stopp Start- und Zielort bewusst nicht automatisch, um die Fahrt nicht zu verzögern oder zu verlieren – sie stehen zunächst als „Startort"/„Zielort" und lassen sich im Bearbeiten-Sheet nachtragen.<br><br>
+    <strong>Nicht nur Bluetooth:</strong> „GPS-Fahrt starten"/„stoppen" sind normale Kurzbefehle-Aktionen und funktionieren mit jedem Automations-Auslöser – auch WLAN-Verbindung, Ankunft/Verlassen eines Orts oder ein NFC-Tag im Auto.<br><br>
     <strong>GPS kostenlos testen:</strong> Nicht-Pro-Nutzer koennen GPS einmalig kostenlos ausprobieren, bevor Pro freigeschaltet werden muss.
   </div>
 </details>
@@ -1264,7 +1265,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 115 – aktuell -->
+<!-- 1.17.54 Build 116 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1274,7 +1275,7 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 115</span>
+    <span class="build-info">Dezember 2026 · Build 116</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
@@ -1292,6 +1293,7 @@ let versionHistoryHTML_de = #"""
       <li><span class="badge-fix">FIX</span> <strong>Kurzbefehl-Stopp per Automation blieb ohne Wirkung, Fahrt ging verloren:</strong> Per stiller Bluetooth-Automation ausgelöst, brach der Stopp häufig ab, bevor die Fahrt gespeichert war (Adressermittlung brauchte vermutlich länger als das knappe Hintergrund-Zeitfenster erlaubt). Der Kurzbefehl-Stopp speichert jetzt ohne Geocoding sofort – Start-/Zielort bleiben als Platzhalter, Kilometer bleiben zuverlässig erhalten.</li>
       <li><span class="badge-fix">FIX</span> <strong>CarPlay startete GPS nicht mehr automatisch:</strong> Eine durch den obigen Bug fälschlich gesetzte „Aufzeichnung läuft"-Markierung blockierte anschließend auch den automatischen GPS-Start beim Verbinden von CarPlay. Wird jetzt erkannt und zurückgesetzt.</li>
       <li><span class="badge-fix">FIX</span> <strong>Längere GPS-Fahrten per Kurzbefehl gingen komplett verloren:</strong> Beendet iOS den Hintergrundprozess während einer längeren Fahrt und startet ihn beim Stopp-Kurzbefehl neu, kannte die neue Prozessinstanz die gefahrene Strecke nicht mehr und verwarf die Fahrt. Die laufend mitgeschriebenen Kilometer werden jetzt zur Wiederherstellung genutzt (ohne Route/Adresse, aber mit korrekten Kilometern) – gleiche Absicherung jetzt auch für CarPlays automatischen Stopp.</li>
+      <li><span class="badge-new">NEU</span> <strong>Automatischen GPS-Start per Kurzbefehl umschalten:</strong> Neue Kurzbefehle-Aktion „Automatischen GPS-Start umschalten" schaltet die CarPlay-Einstellung direkt per Kurzbefehl an/aus, z. B. für eine eigene Automation, die das nur werktags aktiviert.</li>
     </ul>
   </div>
 </details>

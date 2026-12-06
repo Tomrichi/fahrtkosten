@@ -41,6 +41,29 @@ bewusst nicht automatisch (kein Adress-Nachschlagen im Hintergrund, um die Fahrt
 verzögern oder zu verlieren) – sie stehen zunächst als „Startort"/„Zielort" und lassen sich
 jederzeit im Bearbeiten-Sheet nachtragen.</div>
 
+### Auch andere Auslöser als Bluetooth möglich
+
+„GPS-Fahrt starten" und „GPS-Fahrt stoppen" sind ganz normale Kurzbefehle-Aktionen – sie lassen
+sich mit **jedem** Auslöser kombinieren, den die Kurzbefehle-App als persönliche Automation
+anbietet, nicht nur mit Bluetooth. Zum Beispiel:
+
+- **WLAN:** Start, sobald sich das iPhone mit dem WLAN der Firma/Garage verbindet; Stopp beim
+  Trennen.
+- **Ankunft/Verlassen eines Orts:** Start beim Verlassen eines hinterlegten Orts (z. B. zu
+  Hause), Stopp bei Ankunft am Ziel.
+- **NFC-Tag:** Ein NFC-Tag oder AirTag im Auto löst beim Antippen mit dem iPhone „GPS-Fahrt
+  starten" aus.
+
+Die Einrichtung läuft dabei immer gleich ab wie oben beschrieben – nur der Auslöser in Schritt
+3 ändert sich.
+
+### Automatischen CarPlay-GPS-Start per Kurzbefehl umschalten
+
+Die Einstellung „GPS bei CarPlay-Verbindung automatisch starten" (Einstellungen → GPS/CarPlay)
+lässt sich auch per Kurzbefehl umschalten – mit der Aktion **„Automatischen GPS-Start
+umschalten"**. Praktisch z. B. für eine eigene Automation, die das automatische Starten nur
+während der Arbeitswoche aktiviert.
+
 ---
 
 ## Ergänzung für die FAQ
