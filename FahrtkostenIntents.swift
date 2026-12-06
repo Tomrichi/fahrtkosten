@@ -180,6 +180,28 @@ struct GPSFahrtStartenIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         AppLogger.shared.log("Kurzbefehl: GPS-Fahrt starten aufgerufen", level: .gps)
+
+        if UserDefaults.standard.bool(forKey: "gpsLightModeEnabled") {
+            let alreadyLight: Bool = await MainActor.run { LocationTracker.shared.isLightSessionActive }
+            guard !alreadyLight else {
+                AppLogger.shared.log("Kurzbefehl: GPS-light-Start übersprungen, Session läuft schon", level: .gps)
+                return .result()
+            }
+            var lightBgTaskID: UIBackgroundTaskIdentifier = .invalid
+            lightBgTaskID = await MainActor.run {
+                UIApplication.shared.beginBackgroundTask(withName: "GPSLightFahrtStarten") {
+                    UIApplication.shared.endBackgroundTask(lightBgTaskID)
+                }
+            }
+            await MainActor.run { LocationTracker.shared.startLightSession() }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            await MainActor.run {
+                if lightBgTaskID != .invalid { UIApplication.shared.endBackgroundTask(lightBgTaskID) }
+            }
+            AppLogger.shared.log("Kurzbefehl: GPS-light-Session gestartet", level: .gps)
+            return .result()
+        }
+
         let alreadyRecording: Bool = await MainActor.run {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
@@ -229,6 +251,22 @@ struct GPSFahrtStoppenIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         AppLogger.shared.log("Kurzbefehl: GPS-Fahrt stoppen aufgerufen", level: .gps)
+
+        let isLight: Bool = await MainActor.run { LocationTracker.shared.isLightSessionActive }
+        if isLight {
+            var lightBgTaskID: UIBackgroundTaskIdentifier = .invalid
+            lightBgTaskID = await MainActor.run {
+                UIApplication.shared.beginBackgroundTask(withName: "GPSLightFahrtStoppen") {
+                    UIApplication.shared.endBackgroundTask(lightBgTaskID)
+                }
+            }
+            await LocationTracker.stopLightSessionAndSave(note: "GPS-Fahrt (GPS-light via Kurzbefehl)")
+            await MainActor.run {
+                if lightBgTaskID != .invalid { UIApplication.shared.endBackgroundTask(lightBgTaskID) }
+            }
+            return .result()
+        }
+
         let wasRecording: Bool = await MainActor.run {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }

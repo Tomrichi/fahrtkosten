@@ -49,6 +49,19 @@ genau, wird sie als Startpunkt übernommen – der erste echte Live-Fix zählt d
 ab dort weiter, statt eine Lücke zu lassen. Ist der zwischengespeicherte Wert zu alt oder zu
 ungenau, wird er verworfen.</div>
 
+### GPS-light: zuverlässiger bei reiner Bluetooth-Automation
+
+Ohne CarPlay läuft die GPS-Aufzeichnung komplett im Hintergrund, ohne dass das Telefon dabei
+in der Hand liegt oder der Bildschirm an ist – das ist für iOS die unzuverlässigste
+Umgebung für eine lange, durchgehende Standortaufzeichnung. Unter **Einstellungen → GPS /
+CarPlay** lässt sich dafür **„GPS-light für automatische Fahrten"** aktivieren: Statt die
+Fahrt durchgehend aufzuzeichnen, erfasst die App dann nur einen Standort beim Start und
+einen beim Ziel und bildet daraus die Luftlinie als Kilometerangabe. Das ist deutlich
+robuster (kein Risiko, dass eine lange Fahrt durch einen zwischenzeitlich beendeten
+Hintergrundprozess verloren geht) und schont den Akku, dafür fehlt die aufgezeichnete Route
+im Export. Gilt nur für automatisch gestartete Fahrten (Bluetooth-Automation/CarPlay);
+manuelles Starten über die Fahrten-Liste zeichnet weiterhin die volle Route auf.
+
 ### Auch andere Auslöser als Bluetooth möglich
 
 „GPS-Fahrt starten" und „GPS-Fahrt stoppen" sind ganz normale Kurzbefehle-Aktionen – sie lassen

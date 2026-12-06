@@ -55,8 +55,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             if let ud = UserDefaults(suiteName: Self.appGroup) { ud.set(false, forKey: "gpsIsRecording") }
             isRecording = false
         }
-        if autoStart && !isRecording {
-            startGPSFromCarPlay()
+        if autoStart && !isRecording && !LocationTracker.shared.isLightSessionActive {
+            if UserDefaults.standard.bool(forKey: "gpsLightModeEnabled") {
+                startLightGPSFromCarPlay()
+            } else {
+                startGPSFromCarPlay()
+            }
         }
     }
 
@@ -66,6 +70,16 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         currentTemplate = nil
         refreshTimer?.invalidate()
         refreshTimer = nil
+
+        // GPS-light-Session aktiv → nach derselben Gnadenfrist wie unten den Zielfix nehmen
+        // und die Fahrt mit Luftlinien-Kilometern speichern, statt weiter auf Standort-Updates
+        // zu warten, die es in diesem Modus gar nicht gibt.
+        if LocationTracker.shared.isLightSessionActive {
+            LocationTracker.shared.scheduleCarPlayAutoStop(after: 15) {
+                Task { await LocationTracker.stopLightSessionAndSave(note: "GPS-Fahrt (automatisch, GPS-light)") }
+            }
+            return
+        }
 
         // GPS läuft aktiv → nach kurzer Gnadenfrist automatisch stoppen, geocodieren und als
         // Fahrt speichern – unabhängig davon, ob das Telefon-Display je geöffnet wird.
@@ -223,6 +237,20 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 listItems.append(pauseItem)
             }
 
+        // ── GPS-light-Session läuft (nur Start-/Zielfix, keine Live-Werte) ─────
+        } else if LocationTracker.shared.isLightSessionActive {
+            listItems.append(CPListItem(text: "Fahrt läuft (GPS-light)", detailText: "Start-/Zielpunkt werden erfasst", image: symbol("bolt.fill")))
+
+            let stopItem = CPListItem(text: "Stoppen", detailText: nil, image: coloredSymbol("stop.circle.fill", .systemRed))
+            stopItem.handler = { [weak self] _, completion in
+                Task {
+                    await LocationTracker.stopLightSessionAndSave(note: "GPS-Fahrt (GPS-light via CarPlay)")
+                    await MainActor.run { self?.renderDashboard() }
+                    completion()
+                }
+            }
+            listItems.append(stopItem)
+
         // ── Bereit → GPS starten anbieten ─────────────────────────
         } else {
             listItems.append(CPListItem(text: "Heute", detailText: "\(Int(monthly.monthKm)) km · \(monthly.tripCount) Fahrten", image: symbol("car.fill")))
@@ -241,7 +269,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // ── Template ───────────────────────────────────────────────
         let title = active != nil
             ? "Fahrt läuft"
-            : gps.recording
+            : (gps.recording || LocationTracker.shared.isLightSessionActive)
                 ? "Fahrtkosten GPS"
                 : "Fahrtkosten"
 
@@ -269,6 +297,18 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         ud.synchronize()
         LocationTracker.shared.requestAndStart()
         // Notification für den Fall, dass die App-UI parallel offen ist (no-op dank Guard in requestAndStart)
+        NotificationCenter.default.post(name: NSNotification.Name("carPlayStartGPS"), object: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            self?.renderDashboard()
+        }
+    }
+
+    // MARK: - GPS-light über CarPlay starten
+    private func startLightGPSFromCarPlay() {
+        guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
+        ud.set(true, forKey: "carPlayStartGPS")
+        ud.synchronize()
+        LocationTracker.shared.startLightSession()
         NotificationCenter.default.post(name: NSNotification.Name("carPlayStartGPS"), object: nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             self?.renderDashboard()

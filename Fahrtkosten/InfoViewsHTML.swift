@@ -1132,6 +1132,7 @@ let hilfeHTML = #"""
     <strong>Start-/Zielort per Kurzbefehl:</strong> Der Kurzbefehl-Stopp speichert die Fahrt zuerst immer sofort mit den Kilometern, die Adresse wird danach im Hintergrund ergänzt. Klappt das nicht schnell genug (z.&nbsp;B. schlechter Empfang), stehen Start-/Zielort als „Startort"/„Zielort" und lassen sich im Bearbeiten-Sheet nachtragen.<br><br>
     <strong>Nicht nur Bluetooth:</strong> „GPS-Fahrt starten"/„stoppen" sind normale Kurzbefehle-Aktionen und funktionieren mit jedem Automations-Auslöser – auch WLAN-Verbindung, Ankunft/Verlassen eines Orts oder ein NFC-Tag im Auto.<br><br>
     <strong>Startlücke beim Auslösen:</strong> Zwischen dem Auslösen von „GPS-Fahrt starten" und dem ersten frischen Standort-Fix können einige Sekunden vergehen. Ist eine von CoreLocation zwischengespeicherte letzte Position vorhanden, aktuell genug (jünger als 2 Minuten) und ausreichend genau, wird sie als Startpunkt übernommen – die in dieser kurzen Zeit bereits gefahrene Strecke geht dadurch nicht verloren.<br><br>
+    <strong>GPS-light:</strong> Unter Einstellungen → GPS / CarPlay lässt sich „GPS-light für automatische Fahrten" aktivieren. Dann wird bei automatisch gestarteten Fahrten (CarPlay/Kurzbefehl) nur ein Standort bei Start und einer bei Ziel erfasst statt einer durchgehenden Route, die Strecke ergibt sich als Luftlinie dazwischen – zuverlässiger und akkuschonender, besonders bei reiner Bluetooth-Automation ohne CarPlay, allerdings ohne aufgezeichnete Route. Manuelles Starten über die Fahrten-Liste ist davon nicht betroffen.<br><br>
     <strong>GPS kostenlos testen:</strong> Nicht-Pro-Nutzer koennen GPS einmalig kostenlos ausprobieren, bevor Pro freigeschaltet werden muss.
   </div>
 </details>
@@ -1266,7 +1267,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 122 – aktuell -->
+<!-- 1.17.54 Build 123 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1274,13 +1275,14 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Gemischte Fahrten: geschäftlich und privat in einer Fahrt</div>
+      <div class="preview-text">GPS-light: Start-/Zielfix statt durchgehender Aufzeichnung</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 122</span>
+    <span class="build-info">Dezember 2026 · Build 123</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-new">NEU</span> <strong>GPS-light für automatische Fahrten:</strong> Neue Einstellung unter GPS / CarPlay: Bei automatisch gestarteten Fahrten (CarPlay-Verbindung oder Kurzbefehl-Automation) wird jetzt nur noch ein Standort bei Start und einer bei Ziel erfasst, die Strecke ergibt sich als Luftlinie dazwischen, statt durchgehend aufgezeichnet zu werden. Zuverlässiger und akkuschonender, besonders bei reiner Bluetooth-Automation ohne CarPlay, dafür ohne aufgezeichnete Route. Manuelles Starten über die Fahrten-Liste bleibt unverändert die volle, durchgehende Aufzeichnung.</li>
       <li><span class="badge-new">NEU</span> <strong>Gemischte Fahrten:</strong> Bei der Fahrtart steht jetzt neben „Geschäftlich" und „Privat" auch „Gemischt" zur Verfügung, etwa für einen Umweg mit privatem Zwischenstopp. Der private Kilometeranteil wird eingegeben, der geschäftliche Anteil ergibt sich automatisch als Rest, zusammen mit einer Begründung der Aufteilung. Kilometerpauschale, Verpflegungspauschale-Berechtigung, Statistik sowie PDF- und CSV-Export berücksichtigen den geschäftlichen Anteil korrekt und weisen die Aufteilung nachvollziehbar aus.</li>
       <li><span class="badge-new">NEU</span> <strong>Prüfexport des Änderungsprotokolls erweitert:</strong> Der CSV-Export (normal und Fahrtenbuch) enthält jetzt zusätzlich den vorangegangenen Hash jedes Eintrags sowie die vollständigen RFC-3161-Zeitstempel-Tokens beider Zeitstempeldienste, statt nur „vorhanden/fehlt" – damit lässt sich die Hashkette auch ohne die App selbst nachprüfen.</li>
       <li><span class="badge-new">NEU</span> <strong>Verfahrensdokumentation für den Fahrtenbuchmodus:</strong> Neues technisches Dokument für Steuerberater und Betriebsprüfer zu Hashkette, Signatur, externen Zeitstempeln und Prüfbarkeit des Änderungsprotokolls.</li>

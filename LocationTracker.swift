@@ -335,14 +335,15 @@ final class LocationTracker: NSObject, ObservableObject {
     // dort `private` und nicht von hier aus erreichbar sind.
     private static func saveAutoStoppedTrip(
         from: String, to: String, km: Double,
-        startDate: Date?, endDate: Date, routeCoordinates: [CLLocationCoordinate2D]
+        startDate: Date?, endDate: Date, routeCoordinates: [CLLocationCoordinate2D],
+        note: String = "GPS-Fahrt (automatisch nach Pause gestoppt)"
     ) {
         let start = startDate ?? endDate
         var trip = Trip(
             from: from.isEmpty ? "Startort" : from,
             to:   to.isEmpty   ? "Zielort"  : to,
             date: start, km: km,
-            note: "GPS-Fahrt (automatisch nach Pause gestoppt)",
+            note: note,
             startTime: start, endTime: endDate
         )
         applyDefaultFuelData(to: &trip)
@@ -367,6 +368,106 @@ final class LocationTracker: NSObject, ObservableObject {
         NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
     }
 
+    // MARK: - GPS-light (Start-/Zielfix statt durchgehender Aufzeichnung)
+    // Für reine Bluetooth-Automation ohne CarPlay/Bildschirm ist durchgehendes Tracking im
+    // Hintergrund unzuverlässig (siehe die Wiederherstellungs-Logik oben) und kostet mehr Akku
+    // als nötig. GPS-light nimmt stattdessen nur je einen Standort-Fix bei Start und Ziel und
+    // bildet die Luftlinie dazwischen – ohne Route, ohne durchgehende Standortaktualisierung.
+    // Läuft komplett parallel zur normalen Aufzeichnung (eigener App-Group-Status), damit
+    // `phase`/`isTracking` für die bestehende UI unangetastet bleiben.
+    private var lightFixCompletion: ((CLLocation?) -> Void)?
+    private var lightFixTimeoutWorkItem: DispatchWorkItem?
+
+    var isLightSessionActive: Bool {
+        UserDefaults(suiteName: Self.appGroup)?.bool(forKey: "gpsLightSessionActive") ?? false
+    }
+
+    /// Ein einzelner, schneller Standort-Fix – bevorzugt den zwischengespeicherten letzten
+    /// Standort (siehe cachedLocationMaxAge/-Accuracy oben), sonst ein frischer Fix per
+    /// requestLocation() mit Zeitlimit, damit ein fehlender Fix die Automation nicht blockiert.
+    private func requestSingleFix(timeout: TimeInterval = 6, completion: @escaping (CLLocation?) -> Void) {
+        guard manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse else {
+            completion(nil)
+            return
+        }
+        if let cached = manager.location,
+           cached.horizontalAccuracy > 0, cached.horizontalAccuracy < Self.cachedLocationMaxAccuracy,
+           Date().timeIntervalSince(cached.timestamp) < Self.cachedLocationMaxAge {
+            completion(cached)
+            return
+        }
+        lightFixCompletion = completion
+        manager.requestLocation()
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self, let pending = self.lightFixCompletion else { return }
+            self.lightFixCompletion = nil
+            pending(self.manager.location)
+        }
+        lightFixTimeoutWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + timeout, execute: workItem)
+    }
+
+    func startLightSession() {
+        requestSingleFix { location in
+            let startDate = Date()
+            if let ud = UserDefaults(suiteName: Self.appGroup) {
+                ud.set(true, forKey: "gpsLightSessionActive")
+                ud.set(startDate.timeIntervalSince1970, forKey: "gpsLightStartedAt")
+                if let location {
+                    ud.set(location.coordinate.latitude,  forKey: "gpsLightStartLat")
+                    ud.set(location.coordinate.longitude, forKey: "gpsLightStartLon")
+                } else {
+                    ud.removeObject(forKey: "gpsLightStartLat")
+                    ud.removeObject(forKey: "gpsLightStartLon")
+                }
+            }
+            AppLogger.shared.log("GPS-light: Startfix \(location != nil ? "erhalten" : "nicht verfügbar"), Session gestartet", level: .gps)
+        }
+    }
+
+    /// Beendet die laufende GPS-light-Session (auch nach Prozess-Neustart zwischen Start und
+    /// Stopp, dank der oben in der App Group persistierten Startdaten) und liefert die
+    /// Luftlinien-Distanz zwischen Start- und Zielfix.
+    func stopLightSession(completion: @escaping (_ km: Double, _ startDate: Date?, _ startLoc: CLLocation?, _ endLoc: CLLocation?) -> Void) {
+        guard let ud = UserDefaults(suiteName: Self.appGroup), ud.bool(forKey: "gpsLightSessionActive") else {
+            completion(0, nil, nil, nil)
+            return
+        }
+        let startDate: Date? = (ud.object(forKey: "gpsLightStartedAt") as? Double).map { Date(timeIntervalSince1970: $0) }
+        let startLoc: CLLocation? = {
+            guard let lat = ud.object(forKey: "gpsLightStartLat") as? Double,
+                  let lon = ud.object(forKey: "gpsLightStartLon") as? Double else { return nil }
+            return CLLocation(latitude: lat, longitude: lon)
+        }()
+
+        requestSingleFix { [weak self] endLoc in
+            _ = self
+            ud.set(false, forKey: "gpsLightSessionActive")
+            ud.removeObject(forKey: "gpsLightStartedAt")
+            ud.removeObject(forKey: "gpsLightStartLat")
+            ud.removeObject(forKey: "gpsLightStartLon")
+            let km = (startLoc != nil && endLoc != nil) ? startLoc!.distance(from: endLoc!) / 1000.0 : 0
+            AppLogger.shared.log("GPS-light: Zielfix \(endLoc != nil ? "erhalten" : "nicht verfügbar"), \(String(format: "%.2f", km)) km Luftlinie", level: .gps)
+            completion(km, startDate, startLoc, endLoc)
+        }
+    }
+
+    /// Beendet eine laufende GPS-light-Session und speichert die Fahrt direkt – mit
+    /// Luftlinien-Kilometern statt Route, als eine einzige awaitbare Operation, damit Aufrufer
+    /// (Kurzbefehl-Intent, CarPlay-Trennen) erst zurückkehren, wenn die Fahrt tatsächlich
+    /// gespeichert ist, statt den Fix-Abruf im Hintergrund zu riskieren.
+    static func stopLightSessionAndSave(note: String) async {
+        await withCheckedContinuation { continuation in
+            shared.stopLightSession { km, startDate, _, _ in
+                if let startDate {
+                    saveAutoStoppedTrip(from: "", to: "", km: km, startDate: startDate, endDate: Date(), routeCoordinates: [], note: note)
+                    AppLogger.shared.log("GPS-light: Fahrt automatisch gestoppt und gespeichert, \(String(format: "%.2f", km)) km Luftlinie", level: .gps)
+                }
+                continuation.resume()
+            }
+        }
+    }
+
     private func writeGPSStateToAppGroup(recording: Bool) {
         guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
         ud.set(recording,      forKey: "gpsIsRecording")
@@ -386,6 +487,14 @@ final class LocationTracker: NSObject, ObservableObject {
 extension LocationTracker: CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations newLocations: [CLLocation]) {
+        // GPS-light: ein einzelner angeforderter Fix (requestLocation()) wird hier zuerst
+        // bedient, unabhängig vom normalen Tracking-Zustand.
+        if let pending = lightFixCompletion {
+            lightFixCompletion = nil
+            lightFixTimeoutWorkItem?.cancel()
+            pending(newLocations.last)
+            return
+        }
         // Pausiert wird nur noch manuell (Taste in App/CarPlay) – während der Pause gibt es
         // hier nichts zu tun, Fortsetzen ist eine bewusste Nutzer-Aktion statt Auto-Erkennung.
         guard isTracking else { return }
@@ -425,6 +534,11 @@ extension LocationTracker: CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        if let pending = lightFixCompletion {
+            lightFixCompletion = nil
+            lightFixTimeoutWorkItem?.cancel()
+            pending(manager.location)
+        }
         if let clErr = error as? CLError, clErr.code == .locationUnknown { return }
         let msg = "GPS-Fehler: \(error.localizedDescription)"
         AppLogger.shared.logError(msg)

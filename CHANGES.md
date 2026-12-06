@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 123 (Dezember 2026)
+
+- **Neu: GPS-light für automatische Fahrten** – Neue Einstellung unter GPS / CarPlay: Bei automatisch gestarteten Fahrten (CarPlay-Verbindung oder Kurzbefehl-Automation) wird nur noch ein Standort bei Start und einer bei Ziel erfasst, die Strecke ergibt sich als Luftlinie dazwischen, statt durchgehend aufgezeichnet zu werden. Das ist zuverlässiger und akkuschonender, besonders bei reiner Bluetooth-Automation ohne CarPlay, allerdings ohne aufgezeichnete Route. Manuelles Starten über die Fahrten-Liste bleibt wie bisher die volle, durchgehende Aufzeichnung.
+
 ## Version 1.17.54 Build 122 (Dezember 2026)
 
 - **Neu: Gemischte Fahrten (geschäftlich und privat in einer Fahrt)** – Bei der Fahrtart steht jetzt neben „Geschäftlich" und „Privat" auch „Gemischt" zur Verfügung, etwa für einen Umweg mit privatem Zwischenstopp. Dabei wird der private Kilometeranteil eingegeben, der geschäftliche Anteil ergibt sich automatisch als Rest, zusammen mit einer Begründung der Aufteilung. Die Kilometerpauschale, die Verpflegungspauschale-Berechtigung, die Statistik sowie der PDF- und CSV-Export berücksichtigen den geschäftlichen Anteil korrekt und weisen die Aufteilung nachvollziehbar aus.

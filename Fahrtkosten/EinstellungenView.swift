@@ -61,6 +61,7 @@ struct EinstellungenView: View {
     @AppStorage("swipeTrailing2Color") private var swipeTrailing2Color: String = "blue"
     @AppStorage("homeAddress")             private var homeAddress: String = ""
     @AppStorage("carPlayAutoStartGPS")     private var carPlayAutoStartGPS: Bool = false
+    @AppStorage("gpsLightModeEnabled")     private var gpsLightModeEnabled: Bool = false
     @AppStorage("defaultFuelType")         private var defaultFuelType: String = "e10"
     // Preis pro Kraftstoffart
     @AppStorage("defaultFuelPrice.e5")     private var priceE5: String = ""
@@ -225,10 +226,13 @@ struct EinstellungenView: View {
             Toggle(isOn: $carPlayAutoStartGPS) {
                 Label(lm.t("settings.gps.carplay"), systemImage: "car.fill")
             }
+            Toggle(isOn: $gpsLightModeEnabled) {
+                Label("GPS-light für automatische Fahrten", systemImage: "bolt.fill")
+            }
         } header: {
             Text("GPS / CarPlay")
         } footer: {
-            Text(lm.t("settings.gps.carplay.footer"))
+            Text(lm.t("settings.gps.carplay.footer") + "\n\nGPS-light: Bei automatisch gestarteten Fahrten (CarPlay-Verbindung oder Kurzbefehl-Automation) wird nur ein Standort bei Start und einer bei Ziel erfasst, die Strecke ergibt sich als Luftlinie dazwischen, statt durchgehend aufgezeichnet zu werden. Das ist zuverlässiger und akkuschonender, besonders bei reiner Bluetooth-Automation ohne CarPlay, dafür ohne aufgezeichnete Route. Manuelles Starten über die Fahrten-Liste bleibt davon unberührt.")
         }
     }
 
