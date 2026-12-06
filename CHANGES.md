@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 117 (Dezember 2026)
+
+- **Neu: Start-/Zielort per Kurzbefehl wieder automatisch ermittelt (ohne Risiko fürs Speichern)** – Die Fahrt wird weiterhin zuerst sofort mit den Kilometern gespeichert, danach wird die Adresse mit einem kurzen Zeitlimit im Hintergrund nachträglich ergänzt. Klappt das nicht schnell genug (z. B. schlechter Empfang), bleiben Start-/Zielort als Platzhalter stehen und lassen sich im Bearbeiten-Sheet nachtragen – die Kilometer sind davon nie betroffen.
+
 ## Version 1.17.54 Build 116 (Dezember 2026)
 
 - **Neu: Automatischen GPS-Start per Kurzbefehl umschalten** – Neue Kurzbefehle-Aktion „Automatischen GPS-Start umschalten" schaltet die Einstellung „GPS bei CarPlay-Verbindung automatisch starten" direkt per Kurzbefehl an/aus, z. B. für eine eigene Automation, die das nur werktags aktiviert.

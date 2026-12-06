@@ -146,7 +146,7 @@ final class LocationTracker: NSObject, ObservableObject {
     /// kurze Wartezeit der Reverse-Geocodierung riskiert, dass der Prozess vorher beendet wird
     /// und die ganze Fahrt verloren geht. Start-/Zielort bleiben leer, km bleiben aber immer
     /// erhalten – der Aufrufer setzt Platzhaltertext, der Nutzer kann ihn später bearbeiten.
-    func stopImmediately() -> Double {
+    func stopImmediately() -> (km: Double, startLoc: CLLocation?, endLoc: CLLocation?) {
         manager.stopUpdatingLocation()
         manager.stopUpdatingHeading()
         stopTimer()
@@ -154,10 +154,28 @@ final class LocationTracker: NSObject, ObservableObject {
         pausedAt = nil
         UIApplication.shared.isIdleTimerDisabled = false
         geocodeTask?.cancel()
-        let km = totalKm
+        let km       = totalKm
+        let startLoc = locations.first
+        let endLoc   = locations.last
         phase  = .idle
         LiveActivityManager.shared.stop()
-        return km
+        return (km, startLoc, endLoc)
+    }
+
+    /// Adressermittlung mit Zeitlimit – für Kontexte, in denen die Fahrt bereits gespeichert
+    /// ist und eine Adresse nur noch optional (best-effort) nachgetragen wird, ohne das
+    /// vorherige Speichern selbst zu gefährden. Liefert nil, wenn das Zeitlimit erreicht wird.
+    func geocodeWithTimeout(startLoc: CLLocation?, endLoc: CLLocation?, timeout: TimeInterval) async -> (from: String, to: String)? {
+        await withTaskGroup(of: (String, String)?.self) { group in
+            group.addTask { await self.geocodeSequential(start: startLoc, end: endLoc) }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+                return nil
+            }
+            let result = await group.next() ?? nil
+            group.cancelAll()
+            return result
+        }
     }
 
     func stopAndGeocode(completion: @escaping (String, String, Double) -> Void) {

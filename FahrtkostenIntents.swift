@@ -64,14 +64,30 @@ private struct IntentDataAccess {
     }
 
     /// Speichert eine per GPS-Kurzbefehl beendete Fahrt und setzt den Marker fürs
-    /// Kontroll-Sheet (gleicher Mechanismus wie beim CarPlay-Auto-Stopp).
-    static func saveGPSTrip(km: Double, note: String, startDate: Date?, routeCoordinates: [CLLocationCoordinate2D]) {
+    /// Kontroll-Sheet (gleicher Mechanismus wie beim CarPlay-Auto-Stopp). Gibt die Fahrt-ID
+    /// zurück, damit eine spätere Best-Effort-Adressermittlung sie wiederfinden kann.
+    @discardableResult
+    static func saveGPSTrip(km: Double, note: String, startDate: Date?, routeCoordinates: [CLLocationCoordinate2D]) -> UUID {
         let start = startDate ?? Date()
         var trip = makeTrip(from: "Startort", to: "Zielort", km: km, note: note, startTime: start, endTime: Date())
         trip.routeCoordinatesEncoded = encodeRoute(routeCoordinates)
         appendTrip(trip)
         local.set(trip.id.uuidString, forKey: "gpsReviewTripID")
         NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+        return trip.id
+    }
+
+    /// Trägt Start-/Zielort nachträglich ein – nur, solange sie noch auf den Platzhaltern
+    /// stehen (kein Überschreiben einer zwischenzeitlich manuellen Bearbeitung durch den
+    /// Nutzer).
+    static func updateTripAddress(id: UUID, from: String, to: String) {
+        guard !(from.isEmpty && to.isEmpty) else { return }
+        var trips = loadTrips()
+        guard let idx = trips.firstIndex(where: { $0.id == id }),
+              trips[idx].from == "Startort", trips[idx].to == "Zielort" else { return }
+        if !from.isEmpty { trips[idx].from = from }
+        if !to.isEmpty   { trips[idx].to   = to }
+        saveTrips(trips)
     }
 }
 
@@ -228,19 +244,29 @@ struct GPSFahrtStoppenIntent: AppIntent {
         let hasRealSession: Bool = await MainActor.run { LocationTracker.shared.tripStartDate != nil }
 
         if hasRealSession {
-            // Normalfall: dieser Prozess hat die Fahrt selbst getrackt.
-            // Bewusst ohne Geocoding (kein Netzwerk-Umweg): Bei einer still im Hintergrund
-            // laufenden Automation ohne Bildschirm riskiert jede Wartezeit, dass der Prozess
-            // vom System beendet wird, bevor die Fahrt gespeichert ist. Start-/Zielort bleiben
-            // Platzhalter, der Nutzer kann sie später im Bearbeiten-Sheet ergänzen.
-            let km: Double = await MainActor.run {
+            // Normalfall: dieser Prozess hat die Fahrt selbst getrackt. Zuerst sofort ohne
+            // Geocoding speichern (kein Netzwerk-Umweg vor dem Speichern – genau der ließ
+            // zuvor Fahrten verloren gehen, wenn der Prozess währenddessen beendet wurde).
+            // Start-/Zielort bleiben zunächst Platzhalter.
+            let (km, startLoc, endLoc, tripID): (Double, CLLocation?, CLLocation?, UUID) = await MainActor.run {
                 let startDate   = LocationTracker.shared.tripStartDate
                 let routeCoords = LocationTracker.shared.routeCoordinates
-                let km          = LocationTracker.shared.stopImmediately()
-                IntentDataAccess.saveGPSTrip(km: km, note: "GPS via Kurzbefehl", startDate: startDate, routeCoordinates: routeCoords)
-                return km
+                let (km, startLoc, endLoc) = LocationTracker.shared.stopImmediately()
+                let tripID = IntentDataAccess.saveGPSTrip(km: km, note: "GPS via Kurzbefehl", startDate: startDate, routeCoordinates: routeCoords)
+                return (km, startLoc, endLoc, tripID)
             }
             AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
+
+            // Jetzt, da die Fahrt bereits sicher gespeichert ist, Adresse als Kür nachtragen –
+            // mit Zeitlimit, damit ein langsames/fehlendes Netzwerk nicht den ganzen Kurzbefehl
+            // blockiert. Schlägt das fehl oder dauert zu lange, bleiben die Platzhalter stehen;
+            // die bereits gespeicherte Fahrt ist davon nicht betroffen.
+            if let geo = await LocationTracker.shared.geocodeWithTimeout(startLoc: startLoc, endLoc: endLoc, timeout: 4) {
+                await MainActor.run { IntentDataAccess.updateTripAddress(id: tripID, from: geo.from, to: geo.to) }
+                AppLogger.shared.log("Kurzbefehl: Adresse nachträglich ergänzt: \(geo.from) → \(geo.to)", level: .gps)
+            } else {
+                AppLogger.shared.log("Kurzbefehl: Adressermittlung übersprungen/zu langsam, Platzhalter bleiben stehen", level: .gps)
+            }
             return .result()
         }
 

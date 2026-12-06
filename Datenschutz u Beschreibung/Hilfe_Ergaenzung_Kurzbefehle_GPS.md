@@ -36,10 +36,11 @@ Bearbeiten-Sheet der per Kurzbefehl aufgezeichneten Fahrt, damit du Start-/Zielo
 weitere Angaben noch kontrollieren und korrigieren kannst. Ohne Fahrtenbuchmodus wird die
 Fahrt direkt und ohne Rückfrage gespeichert.
 
-<div class="note">Anders als bei CarPlay ermittelt der Kurzbefehl-Stopp Start- und Zielort
-bewusst nicht automatisch (kein Adress-Nachschlagen im Hintergrund, um die Fahrt nicht zu
-verzögern oder zu verlieren) – sie stehen zunächst als „Startort"/„Zielort" und lassen sich
-jederzeit im Bearbeiten-Sheet nachtragen.</div>
+<div class="note">Der Kurzbefehl-Stopp speichert die Fahrt zuerst immer sofort mit den Kilometern,
+noch bevor die Adresse feststeht – das Speichern selbst wird dadurch nie durch eine
+Netzwerk-Wartezeit gefährdet. Start- und Zielort werden anschließend im Hintergrund ergänzt,
+sofern das schnell genug klappt; bei schlechtem Empfang bleiben sie als „Startort"/„Zielort"
+stehen und lassen sich jederzeit im Bearbeiten-Sheet nachtragen.</div>
 
 ### Auch andere Auslöser als Bluetooth möglich
 
