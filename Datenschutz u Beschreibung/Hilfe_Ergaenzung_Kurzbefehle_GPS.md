@@ -42,6 +42,13 @@ Netzwerk-Wartezeit gefährdet. Start- und Zielort werden anschließend im Hinter
 sofern das schnell genug klappt; bei schlechtem Empfang bleiben sie als „Startort"/„Zielort"
 stehen und lassen sich jederzeit im Bearbeiten-Sheet nachtragen.</div>
 
+<div class="note">Zwischen dem Auslösen von „GPS-Fahrt starten" und dem ersten frischen
+GPS-Fix können einige Sekunden vergehen, in denen das Auto bereits fährt. Ist eine von iOS
+zwischengespeicherte letzte Position vorhanden, nicht älter als 2 Minuten und ausreichend
+genau, wird sie als Startpunkt übernommen – der erste echte Live-Fix zählt die Strecke dann
+ab dort weiter, statt eine Lücke zu lassen. Ist der zwischengespeicherte Wert zu alt oder zu
+ungenau, wird er verworfen.</div>
+
 ### Auch andere Auslöser als Bluetooth möglich
 
 „GPS-Fahrt starten" und „GPS-Fahrt stoppen" sind ganz normale Kurzbefehle-Aktionen – sie lassen

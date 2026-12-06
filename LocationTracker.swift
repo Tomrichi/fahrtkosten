@@ -210,6 +210,13 @@ final class LocationTracker: NSObject, ObservableObject {
         }
     }
 
+    /// Wie alt ein von CoreLocation zwischengespeicherter Standort (`manager.location`) beim
+    /// Start höchstens sein darf, um noch als Startpunkt übernommen zu werden.
+    private static let cachedLocationMaxAge: TimeInterval = 120
+    /// Gleiche Genauigkeitsschwelle wie die Live-Fix-Validierung in `didUpdateLocations`,
+    /// damit für den zwischengespeicherten Standort kein eigener, unbegründeter Wert gilt.
+    private static let cachedLocationMaxAccuracy: CLLocationAccuracy = 65
+
     private func startInternal() {
         locations        = []
         routeCoordinates = []
@@ -221,6 +228,25 @@ final class LocationTracker: NSObject, ObservableObject {
         startedAt        = Date()
         errorMessage     = nil
         phase            = .tracking
+
+        // Zwischen Trigger (Kurzbefehl/CarPlay) und dem ersten frischen Live-Fix können einige
+        // Sekunden vergehen, in denen das Auto bereits fährt – diese Strecke würde sonst nicht
+        // mitgezählt. CoreLocation hält aber meist schon einen zwischengespeicherten letzten
+        // Standort vor, der ohne Wartezeit verfügbar ist. Ist er frisch und genau genug, wird er
+        // als erster Messpunkt übernommen, sodass der erste echte Live-Fix die Strecke ab dort
+        // weiterzählt statt eine Lücke zu lassen. Ist er zu alt oder zu ungenau, wird er
+        // verworfen – dann startet die Zählung wie bisher erst beim ersten Live-Fix.
+        if let cached = manager.location,
+           cached.horizontalAccuracy > 0, cached.horizontalAccuracy < Self.cachedLocationMaxAccuracy,
+           Date().timeIntervalSince(cached.timestamp) < Self.cachedLocationMaxAge {
+            locations        = [cached]
+            currentLocation  = cached
+            routeCoordinates = [cached.coordinate]
+            AppLogger.shared.log(
+                "GPS-Start: zwischengespeicherte Position als Startpunkt übernommen (Alter \(Int(Date().timeIntervalSince(cached.timestamp)))s, Genauigkeit \(Int(cached.horizontalAccuracy))m)",
+                level: .gps
+            )
+        }
 
         UIApplication.shared.isIdleTimerDisabled = true
         manager.allowsBackgroundLocationUpdates  = true

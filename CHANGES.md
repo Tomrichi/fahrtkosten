@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 118 (Dezember 2026)
+
+- **Neu: Letzte zwischengespeicherte Position schließt die Startlücke bei automatischem GPS-Start** – Zwischen dem Auslösen von „GPS-Fahrt starten" (per Kurzbefehl oder CarPlay) und dem ersten frischen GPS-Fix können einige Sekunden vergehen, in denen das Auto bereits fährt – diese Strecke wurde bisher nicht mitgezählt. Jetzt wird die von CoreLocation zwischengespeicherte letzte Position als Startpunkt übernommen, sofern sie nicht älter als 2 Minuten und ausreichend genau ist; der erste echte Live-Fix zählt die Strecke dann von dort weiter, statt eine Lücke zu lassen. Ist der zwischengespeicherte Wert zu alt oder zu ungenau, wird er verworfen und wie bisher erst beim ersten Live-Fix gestartet.
+
 ## Version 1.17.54 Build 117 (Dezember 2026)
 
 - **Neu: Start-/Zielort per Kurzbefehl wieder automatisch ermittelt (ohne Risiko fürs Speichern)** – Die Fahrt wird weiterhin zuerst sofort mit den Kilometern gespeichert, danach wird die Adresse mit einem kurzen Zeitlimit im Hintergrund nachträglich ergänzt. Klappt das nicht schnell genug (z. B. schlechter Empfang), bleiben Start-/Zielort als Platzhalter stehen und lassen sich im Bearbeiten-Sheet nachtragen – die Kilometer sind davon nie betroffen.

@@ -1131,6 +1131,7 @@ let hilfeHTML = #"""
     <strong>Manuelle Pause:</strong> Während der Aufzeichnung kannst du die Fahrt jederzeit manuell pausieren – z.B. für einen Zwischenstopp. Tippe auf <strong>Pause</strong>, um die Aufzeichnung anzuhalten, und auf <strong>Fortsetzen</strong>, um sie wieder zu starten. Wird eine pausierte Aufzeichnung 15 Minuten lang nicht fortgesetzt, speichert die App die Fahrt automatisch.<br><br>
     <strong>Start-/Zielort per Kurzbefehl:</strong> Der Kurzbefehl-Stopp speichert die Fahrt zuerst immer sofort mit den Kilometern, die Adresse wird danach im Hintergrund ergänzt. Klappt das nicht schnell genug (z.&nbsp;B. schlechter Empfang), stehen Start-/Zielort als „Startort"/„Zielort" und lassen sich im Bearbeiten-Sheet nachtragen.<br><br>
     <strong>Nicht nur Bluetooth:</strong> „GPS-Fahrt starten"/„stoppen" sind normale Kurzbefehle-Aktionen und funktionieren mit jedem Automations-Auslöser – auch WLAN-Verbindung, Ankunft/Verlassen eines Orts oder ein NFC-Tag im Auto.<br><br>
+    <strong>Startlücke beim Auslösen:</strong> Zwischen dem Auslösen von „GPS-Fahrt starten" und dem ersten frischen Standort-Fix können einige Sekunden vergehen. Ist eine von CoreLocation zwischengespeicherte letzte Position vorhanden, aktuell genug (jünger als 2 Minuten) und ausreichend genau, wird sie als Startpunkt übernommen – die in dieser kurzen Zeit bereits gefahrene Strecke geht dadurch nicht verloren.<br><br>
     <strong>GPS kostenlos testen:</strong> Nicht-Pro-Nutzer koennen GPS einmalig kostenlos ausprobieren, bevor Pro freigeschaltet werden muss.
   </div>
 </details>
@@ -1265,7 +1266,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 117 – aktuell -->
+<!-- 1.17.54 Build 118 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1275,11 +1276,12 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 117</span>
+    <span class="build-info">Dezember 2026 · Build 118</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-new">NEU</span> <strong>Startlücke bei automatischem GPS-Start geschlossen:</strong> Zwischen dem Auslösen von „GPS-Fahrt starten" (Kurzbefehl/CarPlay) und dem ersten frischen Standort-Fix können einige Sekunden vergehen, in denen das Auto schon fährt – diese Strecke wurde bisher nicht mitgezählt. Die von CoreLocation zwischengespeicherte letzte Position wird jetzt als Startpunkt übernommen, sofern sie nicht älter als 2 Minuten und ausreichend genau ist; andernfalls wird sie verworfen und wie bisher erst beim ersten Live-Fix gestartet.</li>
       <li><span class="badge-new">NEU</span> <strong>GPS-Fahrt per Kurzbefehl starten/stoppen:</strong> Zwei neue Kurzbefehle-Aktionen „GPS-Fahrt starten" und „GPS-Fahrt stoppen" lösen die automatische GPS-Streckenaufzeichnung aus – auch in Fahrzeugen ohne CarPlay, z. B. per Automation beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos. Einrichtung unter Einstellungen → GPS / CarPlay beschrieben.</li>
       <li><span class="badge-fix">FIX</span> <strong>Kontrolle automatisch gestoppter GPS-Fahrten im Fahrtenbuchmodus:</strong> Im Fahrtenbuchmodus öffnet sich jetzt auch nach einem automatischen GPS-Stopp (CarPlay-Trennen oder Kurzbefehl) zuverlässig das Bearbeiten-Sheet zur Kontrolle – auch wenn die App beim Stopp komplett geschlossen war oder noch lief. Ohne Fahrtenbuchmodus wird weiterhin direkt ohne Rückfrage gespeichert.</li>
       <li><span class="badge-fix">FIX</span> <strong>Kurzbefehle-Aktionen öffneten die App:</strong> „GPS-Fahrt starten" und „GPS-Fahrt stoppen" laufen jetzt vollständig stumm im Hintergrund, ohne App-Öffnen oder bestätigungspflichtigen Hinweis.</li>
