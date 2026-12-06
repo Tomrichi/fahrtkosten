@@ -42,6 +42,8 @@ struct UebersichtView: View {
     @State private var pdfPreviewItem    : PDFPreviewItem? = nil
     @State private var showPDFDatePicker = false
     @State private var showFahrtenbuchPDFDatePicker = false
+    @State private var showCSVDatePicker = false
+    @State private var showFahrtenbuchCSVDatePicker = false
     @State private var pdfExportDate     = Date()
     @State private var expandTrips     = false
     @State private var expandMeals     = false
@@ -85,17 +87,8 @@ struct UebersichtView: View {
                     Menu {
                         Button {
                             guard proMgr.isPro else { showProUpgrade = true; return }
-                            let content = CSVExportService.generate(
-                                store: store,
-                                trips: filteredTrips,
-                                meals: filteredMeals,
-                                hotels: filteredHotels,
-                                vehicleCosts: filteredVehicleCosts,
-                                reiseSpesen: filteredReiseSpesen,
-                                privateExpenses: filteredPrivateExpenses
-                            )
-                            let url = CSVExportService.fileURL(content: content, zeitraum: zeitFilter.rawValue)
-                            shareFile(url)
+                            pdfExportDate = Date()
+                            showCSVDatePicker = true
                         } label: {
                             Label(proMgr.isPro ? "CSV exportieren" : "CSV exportieren 🔒", systemImage: "tablecells")
                         }
@@ -109,9 +102,8 @@ struct UebersichtView: View {
                         if store.fahrtenbuchModusEnabled {
                             Button {
                                 guard proMgr.isPro else { showProUpgrade = true; return }
-                                let content = CSVExportService.generateFahrtenbuch(store: store, trips: filteredTrips)
-                                let url = CSVExportService.fahrtenbuchFileURL(content: content, zeitraum: zeitFilter.rawValue)
-                                shareFile(url)
+                                pdfExportDate = Date()
+                                showFahrtenbuchCSVDatePicker = true
                             } label: {
                                 Label(proMgr.isPro ? "Fahrtenbuch exportieren (CSV)" : "Fahrtenbuch exportieren (CSV) 🔒", systemImage: "tablecells")
                             }
@@ -241,6 +233,87 @@ struct UebersichtView: View {
                     fileFormatter.dateFormat = "yyyy-MM-dd"
                     let name = "Fahrtenbuch_\(zeitraumLabel)_\(fileFormatter.string(from: Date())).pdf"
                     pdfPreviewItem = PDFPreviewItem(data: data, filename: name)
+                }
+            }
+            .sheet(isPresented: $showCSVDatePicker) {
+                PDFExportDatePickerSheet(
+                    selectedDate: $pdfExportDate,
+                    zeitFilter: zeitFilter,
+                    titleText: "CSV exportieren",
+                    navTitle: "CSV Export",
+                    buttonLabel: "CSV erstellen",
+                    icon: "tablecells",
+                    tint: .green
+                ) { exportDate, granularitaet in
+                    let cal = Calendar.current
+                    func inExport(_ date: Date) -> Bool {
+                        switch granularitaet {
+                        case .tag:   return cal.isDate(date, equalTo: exportDate, toGranularity: .day)
+                        case .monat: return cal.isDate(date, equalTo: exportDate, toGranularity: .month)
+                        case .jahr:  return cal.isDate(date, equalTo: exportDate, toGranularity: .year)
+                        }
+                    }
+                    let exportedTrips   = store.trips.filter { inExport($0.date) }
+                    let exportedMeals   = store.meals.filter { inExport($0.date) }
+                    let exportedHotels  = store.hotels.filter { inExport($0.date) }
+                    let exportedVehicle = store.vehicleCosts.filter { inExport($0.date) }
+                    let exportedSpesen  = store.reiseSpesen.filter { inExport($0.date) }
+                    let exportedPrivate = store.privateExpenses.filter { inExport($0.date) }
+
+                    let formatter = DateFormatter()
+                    formatter.locale = Locale(identifier: "de_DE")
+                    switch granularitaet {
+                    case .tag:   formatter.dateFormat = "dd_MMMM_yyyy"
+                    case .monat: formatter.dateFormat = "MMMM_yyyy"
+                    case .jahr:  formatter.dateFormat = "yyyy"
+                    }
+                    let zeitraumLabel = formatter.string(from: exportDate)
+
+                    let content = CSVExportService.generate(
+                        store: store,
+                        trips: exportedTrips,
+                        meals: exportedMeals,
+                        hotels: exportedHotels,
+                        vehicleCosts: exportedVehicle,
+                        reiseSpesen: exportedSpesen,
+                        privateExpenses: exportedPrivate
+                    )
+                    let url = CSVExportService.fileURL(content: content, zeitraum: zeitraumLabel)
+                    shareFile(url)
+                }
+            }
+            .sheet(isPresented: $showFahrtenbuchCSVDatePicker) {
+                PDFExportDatePickerSheet(
+                    selectedDate: $pdfExportDate,
+                    zeitFilter: zeitFilter,
+                    titleText: "Fahrtenbuch exportieren",
+                    navTitle: "CSV Export",
+                    buttonLabel: "CSV erstellen",
+                    icon: "tablecells",
+                    tint: .green
+                ) { exportDate, granularitaet in
+                    let cal = Calendar.current
+                    func inExport(_ date: Date) -> Bool {
+                        switch granularitaet {
+                        case .tag:   return cal.isDate(date, equalTo: exportDate, toGranularity: .day)
+                        case .monat: return cal.isDate(date, equalTo: exportDate, toGranularity: .month)
+                        case .jahr:  return cal.isDate(date, equalTo: exportDate, toGranularity: .year)
+                        }
+                    }
+                    let exportedTrips = store.trips.filter { inExport($0.date) }
+
+                    let formatter = DateFormatter()
+                    formatter.locale = Locale(identifier: "de_DE")
+                    switch granularitaet {
+                    case .tag:   formatter.dateFormat = "dd_MMMM_yyyy"
+                    case .monat: formatter.dateFormat = "MMMM_yyyy"
+                    case .jahr:  formatter.dateFormat = "yyyy"
+                    }
+                    let zeitraumLabel = formatter.string(from: exportDate)
+
+                    let content = CSVExportService.generateFahrtenbuch(store: store, trips: exportedTrips)
+                    let url = CSVExportService.fahrtenbuchFileURL(content: content, zeitraum: zeitraumLabel)
+                    shareFile(url)
                 }
             }
         }

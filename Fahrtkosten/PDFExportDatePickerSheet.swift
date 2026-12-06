@@ -6,10 +6,15 @@ enum ExportGranularitaet: String, CaseIterable {
     case jahr  = "Jahr"
 }
 
-// MARK: - PDF Export Datumswahl Sheet
+// MARK: - Export Datumswahl Sheet (für PDF- und CSV-Export gleichermaßen)
 struct PDFExportDatePickerSheet: View {
     @Binding var selectedDate: Date
     let zeitFilter: ZeitFilter
+    var titleText: String  = "PDF exportieren"
+    var navTitle:  String  = "PDF Export"
+    var buttonLabel: String = "PDF erstellen"
+    var icon: String        = "doc.richtext.fill"
+    var tint: Color         = .orange
     let onExport: (Date, ExportGranularitaet) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -21,9 +26,22 @@ struct PDFExportDatePickerSheet: View {
     private let calendar = Calendar.current
     private let currentYear = Calendar.current.component(.year, from: Date())
 
-    init(selectedDate: Binding<Date>, zeitFilter: ZeitFilter, onExport: @escaping (Date, ExportGranularitaet) -> Void) {
+    init(
+        selectedDate: Binding<Date>, zeitFilter: ZeitFilter,
+        titleText: String = "PDF exportieren",
+        navTitle: String = "PDF Export",
+        buttonLabel: String = "PDF erstellen",
+        icon: String = "doc.richtext.fill",
+        tint: Color = .orange,
+        onExport: @escaping (Date, ExportGranularitaet) -> Void
+    ) {
         self._selectedDate = selectedDate
         self.zeitFilter = zeitFilter
+        self.titleText = titleText
+        self.navTitle = navTitle
+        self.buttonLabel = buttonLabel
+        self.icon = icon
+        self.tint = tint
         self.onExport = onExport
         let now = Date()
         let cal = Calendar.current
@@ -47,10 +65,10 @@ struct PDFExportDatePickerSheet: View {
 
                 // Icon + Titel
                 VStack(spacing: 6) {
-                    Image(systemName: "doc.richtext.fill")
+                    Image(systemName: icon)
                         .font(.system(size: 36))
-                        .foregroundColor(.orange)
-                    Text("PDF exportieren")
+                        .foregroundColor(tint)
+                    Text(titleText)
                         .font(.title3.bold())
                 }
                 .padding(.top, 8)
@@ -96,10 +114,10 @@ struct PDFExportDatePickerSheet: View {
                         onExport(date, granularitaet)
                     }
                 } label: {
-                    Label("PDF erstellen", systemImage: "doc.richtext.fill")
+                    Label(buttonLabel, systemImage: icon)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color.orange)
+                        .background(tint)
                         .foregroundColor(.white)
                         .cornerRadius(12)
                         .font(.headline)
@@ -107,7 +125,7 @@ struct PDFExportDatePickerSheet: View {
                 .padding(.horizontal)
                 .padding(.bottom, 8)
             }
-            .navigationTitle("PDF Export")
+            .navigationTitle(navTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

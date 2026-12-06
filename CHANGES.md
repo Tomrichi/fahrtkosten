@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 119 (Dezember 2026)
+
+- **Fix: CSV-Export ohne Zeitraum-Auswahl, exportierte nur aktuellen Tag** – Anders als beim PDF-Export gab es beim CSV-Export (sowohl normal als auch Fahrtenbuch) keine Möglichkeit, einen Zeitraum auszuwählen – exportiert wurde immer nur, was der aktuell im Dashboard eingestellte Zeitfilter zeigt, der stets an „heute" verankert ist. Ein vergangener Monat ließ sich dadurch nicht exportieren, das Änderungsprotokoll war dabei trotzdem immer vollständig enthalten. CSV-Export öffnet jetzt genau wie PDF zuerst ein Sheet zur Auswahl von Tag/Monat/Jahr.
+
 ## Version 1.17.54 Build 118 (Dezember 2026)
 
 - **Neu: Letzte zwischengespeicherte Position schließt die Startlücke bei automatischem GPS-Start** – Zwischen dem Auslösen von „GPS-Fahrt starten" (per Kurzbefehl oder CarPlay) und dem ersten frischen GPS-Fix können einige Sekunden vergehen, in denen das Auto bereits fährt – diese Strecke wurde bisher nicht mitgezählt. Jetzt wird die von CoreLocation zwischengespeicherte letzte Position als Startpunkt übernommen, sofern sie nicht älter als 2 Minuten und ausreichend genau ist; der erste echte Live-Fix zählt die Strecke dann von dort weiter, statt eine Lücke zu lassen. Ist der zwischengespeicherte Wert zu alt oder zu ungenau, wird er verworfen und wie bisher erst beim ersten Live-Fix gestartet.

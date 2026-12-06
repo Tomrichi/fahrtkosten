@@ -1266,7 +1266,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 118 – aktuell -->
+<!-- 1.17.54 Build 119 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,11 +1276,12 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">GPS-Fahrt per Kurzbefehl starten/stoppen – auch ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 118</span>
+    <span class="build-info">Dezember 2026 · Build 119</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-fix">FIX</span> <strong>CSV-Export ohne Zeitraum-Auswahl:</strong> Der CSV-Export (normal und Fahrtenbuch) exportierte bisher immer nur den aktuell im Dashboard eingestellten Zeitraum, der stets an „heute" verankert ist – ein vergangener Monat ließ sich damit nicht exportieren. Jetzt öffnet sich vor dem CSV-Export genau wie beim PDF-Export ein Auswahl-Sheet für Tag/Monat/Jahr.</li>
       <li><span class="badge-new">NEU</span> <strong>Startlücke bei automatischem GPS-Start geschlossen:</strong> Zwischen dem Auslösen von „GPS-Fahrt starten" (Kurzbefehl/CarPlay) und dem ersten frischen Standort-Fix können einige Sekunden vergehen, in denen das Auto schon fährt – diese Strecke wurde bisher nicht mitgezählt. Die von CoreLocation zwischengespeicherte letzte Position wird jetzt als Startpunkt übernommen, sofern sie nicht älter als 2 Minuten und ausreichend genau ist; andernfalls wird sie verworfen und wie bisher erst beim ersten Live-Fix gestartet.</li>
       <li><span class="badge-new">NEU</span> <strong>GPS-Fahrt per Kurzbefehl starten/stoppen:</strong> Zwei neue Kurzbefehle-Aktionen „GPS-Fahrt starten" und „GPS-Fahrt stoppen" lösen die automatische GPS-Streckenaufzeichnung aus – auch in Fahrzeugen ohne CarPlay, z. B. per Automation beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos. Einrichtung unter Einstellungen → GPS / CarPlay beschrieben.</li>
       <li><span class="badge-fix">FIX</span> <strong>Kontrolle automatisch gestoppter GPS-Fahrten im Fahrtenbuchmodus:</strong> Im Fahrtenbuchmodus öffnet sich jetzt auch nach einem automatischen GPS-Stopp (CarPlay-Trennen oder Kurzbefehl) zuverlässig das Bearbeiten-Sheet zur Kontrolle – auch wenn die App beim Stopp komplett geschlossen war oder noch lief. Ohne Fahrtenbuchmodus wird weiterhin direkt ohne Rückfrage gespeichert.</li>
