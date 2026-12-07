@@ -1357,20 +1357,11 @@ extension DataStore {
         // Alle MealEntries des gleichen Tages einbeziehen – nicht nur den aktuellen
         let dayMeals = meals.filter { cal.isDate($0.date, inSameDayAs: meal.date) && !$0.excludeTrips }
 
-        // Fahrtenbuchmodus: durchgehende Abwesenheitsspanne (früheste Abfahrt/früheste Arbeitszeit
-        // bis späteste Rückkehr/späteste Arbeitszeit) statt Summe der Einzelzeiten – schließt
-        // Lücken zwischen zwei Fahrten (z. B. Kundentermin) automatisch mit ein, ohne dass diese
-        // separat als Arbeitszeit-Eintrag nachgetragen werden müssen.
-        if fahrtenbuchModusEnabled {
-            var starts = dayMeals.map { $0.startTime }
-            var ends   = dayMeals.map { $0.endTime }
-            for trip in dayTrips {
-                if let s = trip.startTime { starts.append(s) }
-                if let e = trip.endTime   { ends.append(e) }
-            }
-            guard let spanStart = starts.min(), let spanEnd = ends.max() else { return 0 }
-            return max(0, spanEnd.timeIntervalSince(spanStart) / 3600.0)
-        }
+        // Früher gab es im Fahrtenbuchmodus eine abweichende Spannen-Berechnung (früheste
+        // Abfahrt des Tages bis spätestes Arbeitsende), die bei mehreren, zeitlich nicht
+        // zusammenhängenden Fahrten am selben Tag (z. B. eine Vormittagsfahrt unabhängig von
+        // einer Abendschicht) völlig überhöhte Gesamtstunden ergab. Jetzt einheitlich in beiden
+        // Modi: einfache Summe statt Spanne, keine automatische Lückenüberbrückung mehr.
 
         // Summe aller Arbeitszeiten des Tages
         let workH = dayMeals.reduce(0.0) { $0 + $1.hours }

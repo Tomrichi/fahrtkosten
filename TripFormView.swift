@@ -524,14 +524,17 @@ struct TripFormView: View {
                                 .multilineTextAlignment(.trailing)
                         }
                     }
-                    // Abfahrtszeit
-                    DatePicker("Abfahrt", selection: $fahrzeitStart, displayedComponents: .hourAndMinute)
-                        .foregroundColor(.purple)
-                        .onChange(of: fahrzeitStart) { _, _ in updateFahrzeitFromPicker() }
-                    // Ankunftszeit
-                    DatePicker("Ankunft", selection: $fahrzeitEnd, displayedComponents: .hourAndMinute)
-                        .foregroundColor(.purple)
-                        .onChange(of: fahrzeitEnd) { _, _ in updateFahrzeitFromPicker() }
+                    // Abfahrts-/Ankunftszeit: im Fahrtenbuchmodus bewusst nicht abgefragt – dort
+                    // zählen für diese Nutzer nur die km, keine Uhrzeiten (siehe auch die
+                    // ausgeblendete Uhrzeit-Anzeige in der Fahrten-Liste).
+                    if !store.fahrtenbuchModusEnabled {
+                        DatePicker("Abfahrt", selection: $fahrzeitStart, displayedComponents: .hourAndMinute)
+                            .foregroundColor(.purple)
+                            .onChange(of: fahrzeitStart) { _, _ in updateFahrzeitFromPicker() }
+                        DatePicker("Ankunft", selection: $fahrzeitEnd, displayedComponents: .hourAndMinute)
+                            .foregroundColor(.purple)
+                            .onChange(of: fahrzeitEnd) { _, _ in updateFahrzeitFromPicker() }
+                    }
                 }
 
                 // ── Als Favorit speichern ──
@@ -1199,8 +1202,12 @@ struct TripFormView: View {
             fuelPricePerLiter: parseFuelInput(fuelPriceStr),
             fuelConsumption: parseFuelInput(fuelConsumptionStr),
             fuelTypeRaw: hybridExtra ?? ((parseFuelInput(fuelPriceStr) != nil || parseFuelInput(fuelConsumptionStr) != nil) ? selectedFuelType.tankerkoenigKey : nil),
-            startTime: fahrzeitEnd > fahrzeitStart ? fahrzeitStart : nil,
-            endTime:   fahrzeitEnd > fahrzeitStart ? fahrzeitEnd   : nil,
+            // Im Fahrtenbuchmodus ist der Picker für neue Fahrten ausgeblendet (s.o.) – ohne
+            // diese Prüfung würden fahrzeitStart/-End sonst stillschweigend auf ihren
+            // Default-Werten (8:00–17:00) landen. Beim Bearbeiten bleibt eine schon
+            // vorhandene Uhrzeit (z. B. von GPS) über das Prefill unverändert erhalten.
+            startTime: (!store.fahrtenbuchModusEnabled || isEdit) && fahrzeitEnd > fahrzeitStart ? fahrzeitStart : nil,
+            endTime:   (!store.fahrtenbuchModusEnabled || isEdit) && fahrzeitEnd > fahrzeitStart ? fahrzeitEnd   : nil,
             purpose: purpose,
             kunde: kunde,
             odometerStart: store.fahrtenbuchModusEnabled && !odometerStartString.isEmpty ? parseCurrency(odometerStartString) : nil,

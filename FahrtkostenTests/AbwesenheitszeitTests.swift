@@ -2,7 +2,9 @@ import XCTest
 @testable import Fahrtkosten
 
 /// Deckt die Abwesenheitszeit-Berechnung in DataStore.totalWorkHours(for:) ab: Summe der
-/// Einzelzeiten (Standard seit Build 87) vs. durchgehende Spanne (Fahrtenbuchmodus).
+/// Einzelzeiten, in beiden Modi gleich (seit Build 87 bzw. seit Build 125 auch im
+/// Fahrtenbuchmodus – die frühere durchgehende Spannen-Berechnung dort führte bei mehreren,
+/// zeitlich nicht zusammenhängenden Fahrten am selben Tag zu stark überhöhten Gesamtstunden).
 final class AbwesenheitszeitTests: XCTestCase {
 
     private var store: DataStore!
@@ -46,15 +48,16 @@ final class AbwesenheitszeitTests: XCTestCase {
         XCTAssertEqual(store.totalWorkHours(for: probe), 2.0, accuracy: 0.001)
     }
 
-    func testFahrtenbuchModusUsesFullSpanIncludingGap() {
+    func testFahrtenbuchModusAlsoIgnoresGapBetweenTrips() {
         store.fahrtenbuchModusEnabled = true
         addGapTrips(on: (2026, 11, 10))
         let probe = MealEntry(
             date: date(2026, 11, 10, 8), startTime: date(2026, 11, 10, 8), endTime: date(2026, 11, 10, 12),
             note: "", region: .inland
         )
-        // Spanne: früheste Abfahrt 8 Uhr bis späteste Rückkehr 12 Uhr = 4h, inkl. Lücke beim Kunden.
-        XCTAssertEqual(store.totalWorkHours(for: probe), 4.0, accuracy: 0.001)
+        // Summe: 1h + 1h = 2h, genau wie außerhalb des Fahrtenbuchmodus – keine durchgehende
+        // Spanne mehr, die die 2h Lücke beim Kunden fälschlich mitzählen würde.
+        XCTAssertEqual(store.totalWorkHours(for: probe), 2.0, accuracy: 0.001)
     }
 
     func testExcludeTripsShortCircuitsRegardlessOfMode() {

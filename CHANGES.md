@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.54 Build 125 (Dezember 2026)
+
+- **Fix: Gesamtstunden im Fahrtenbuchmodus stark überhöht** – Im Fahrtenbuchmodus wurde die Abwesenheitszeit bisher als durchgehende Spanne von der frühesten Fahrt bis zum spätesten Arbeitsende des ganzen Tages berechnet. Gab es am selben Tag mehrere, zeitlich nicht zusammenhängende Fahrten (z. B. eine Fahrt am Vormittag, unabhängig von einer Abendschicht), wurde die Lücke dazwischen fälschlich mitgezählt und die Gesamtstunden damit deutlich zu hoch angezeigt. Jetzt wird in beiden Modi einheitlich die Summe der einzelnen Arbeits- und Fahrzeiten gebildet, ohne automatische Lückenüberbrückung.
+- **Fix: Uhrzeiten im Fahrtenbuchmodus-Formular** – Im Fahrtenbuchmodus zählen für diese Nutzer nur die Kilometer, keine Uhrzeiten (die Fahrten-Liste blendete Abfahrt/Ankunft schon bisher aus). Im Bearbeiten-/Neu-Formular standen die Uhrzeit-Felder „Abfahrt"/„Ankunft" aber weiterhin da. Sie sind jetzt im Fahrtenbuchmodus ebenfalls ausgeblendet; bereits vorhandene Uhrzeiten (z. B. von GPS-Fahrten) bleiben beim Bearbeiten unverändert erhalten, nur eben nicht mehr angezeigt oder neu abgefragt.
+
 ## Version 1.17.54 Build 123 (Dezember 2026)
 
 - **Neu: GPS-light für automatische Fahrten** – Neue Einstellung unter GPS / CarPlay: Bei automatisch gestarteten Fahrten (CarPlay-Verbindung oder Kurzbefehl-Automation) wird nur noch ein Standort bei Start und einer bei Ziel erfasst, die Strecke ergibt sich als Luftlinie dazwischen, statt durchgehend aufgezeichnet zu werden. Das ist zuverlässiger und akkuschonender, besonders bei reiner Bluetooth-Automation ohne CarPlay, allerdings ohne aufgezeichnete Route. Manuelles Starten über die Fahrten-Liste bleibt wie bisher die volle, durchgehende Aufzeichnung.

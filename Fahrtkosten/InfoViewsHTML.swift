@@ -1267,7 +1267,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 123 – aktuell -->
+<!-- 1.17.54 Build 125 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1275,13 +1275,15 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">GPS-light: Start-/Zielfix statt durchgehender Aufzeichnung</div>
+      <div class="preview-text">Fix: Gesamtstunden im Fahrtenbuchmodus korrigiert</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 123</span>
+    <span class="build-info">Dezember 2026 · Build 125</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Gesamtstunden im Fahrtenbuchmodus stark überhöht:</strong> Die Abwesenheitszeit wurde bisher als durchgehende Spanne von der frühesten Fahrt bis zum spätesten Arbeitsende des Tages berechnet. Bei mehreren, zeitlich nicht zusammenhängenden Fahrten am selben Tag (z. B. eine Fahrt vormittags, unabhängig von einer Abendschicht) wurde die Lücke dazwischen fälschlich mitgezählt und die Gesamtstunden viel zu hoch angezeigt. Jetzt einheitlich Summe statt Spanne, in beiden Modi gleich.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Uhrzeiten im Fahrtenbuchmodus-Formular:</strong> Im Fahrtenbuchmodus zählen nur die Kilometer, keine Uhrzeiten – die Fahrten-Liste blendete Abfahrt/Ankunft bereits aus, im Bearbeiten-/Neu-Formular standen die Uhrzeit-Felder aber weiterhin da. Jetzt auch dort ausgeblendet; bereits vorhandene Uhrzeiten (z. B. von GPS-Fahrten) bleiben beim Bearbeiten erhalten, werden nur nicht mehr angezeigt oder neu abgefragt.</li>
       <li><span class="badge-new">NEU</span> <strong>GPS-light für automatische Fahrten:</strong> Neue Einstellung unter GPS / CarPlay: Bei automatisch gestarteten Fahrten (CarPlay-Verbindung oder Kurzbefehl-Automation) wird jetzt nur noch ein Standort bei Start und einer bei Ziel erfasst, die Strecke ergibt sich als Luftlinie dazwischen, statt durchgehend aufgezeichnet zu werden. Zuverlässiger und akkuschonender, besonders bei reiner Bluetooth-Automation ohne CarPlay, dafür ohne aufgezeichnete Route. Manuelles Starten über die Fahrten-Liste bleibt unverändert die volle, durchgehende Aufzeichnung.</li>
       <li><span class="badge-new">NEU</span> <strong>Gemischte Fahrten:</strong> Bei der Fahrtart steht jetzt neben „Geschäftlich" und „Privat" auch „Gemischt" zur Verfügung, etwa für einen Umweg mit privatem Zwischenstopp. Der private Kilometeranteil wird eingegeben, der geschäftliche Anteil ergibt sich automatisch als Rest, zusammen mit einer Begründung der Aufteilung. Kilometerpauschale, Verpflegungspauschale-Berechtigung, Statistik sowie PDF- und CSV-Export berücksichtigen den geschäftlichen Anteil korrekt und weisen die Aufteilung nachvollziehbar aus.</li>
       <li><span class="badge-new">NEU</span> <strong>Prüfexport des Änderungsprotokolls erweitert:</strong> Der CSV-Export (normal und Fahrtenbuch) enthält jetzt zusätzlich den vorangegangenen Hash jedes Eintrags sowie die vollständigen RFC-3161-Zeitstempel-Tokens beider Zeitstempeldienste, statt nur „vorhanden/fehlt" – damit lässt sich die Hashkette auch ohne die App selbst nachprüfen.</li>
