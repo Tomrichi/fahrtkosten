@@ -990,6 +990,7 @@ struct PulsingDot: View {
 struct TripRow: View {
     @EnvironmentObject var lm: LocalizationManager
     @AppStorage("homeAddress") private var homeAddress: String = ""
+    @AppStorage("fahrtenbuchZeigeUhrzeiten") private var fahrtenbuchZeigeUhrzeiten: Bool = false
 
     let trip: Trip
     let kmRate: Double
@@ -1100,10 +1101,11 @@ struct TripRow: View {
                         Text("  ·  " + dur)
                             .foregroundStyle(.primary)
                     }
-                    // Im Fahrtenbuchmodus zählen für diese Nutzer nur die km, nicht die Uhrzeit
-                    // der Fahrt – die Zeit bleibt am Trip gespeichert (GPS, Hash-Kette), wird
-                    // hier aber nicht mehr angezeigt.
-                    if !fahrtenbuchModusEnabled, let st = trip.startTime, let et = trip.endTime {
+                    // Im Fahrtenbuchmodus zählen für diese Nutzer standardmäßig nur die km, nicht
+                    // die Uhrzeit der Fahrt – die Zeit bleibt am Trip gespeichert (GPS, Hash-
+                    // Kette), wird hier aber nicht angezeigt, außer der Nutzer hat das über den
+                    // Schalter „Abfahrt-/Ankunftszeiten erfassen" wieder eingeschaltet.
+                    if (!fahrtenbuchModusEnabled || fahrtenbuchZeigeUhrzeiten), let st = trip.startTime, let et = trip.endTime {
                         Text("  ·  \(st.timeOnly)–\(et.timeOnly)")
                             .foregroundStyle(.primary)
                     }

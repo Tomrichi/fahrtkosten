@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 126 (Dezember 2026)
+
+- **Neu: Abfahrt-/Ankunftszeiten im Fahrtenbuchmodus optional** – Standardmäßig zählen im Fahrtenbuchmodus nur die Kilometer, keine Uhrzeiten (weder in der Liste noch im Formular). Wer die Uhrzeiten trotzdem erfassen möchte, kann das jetzt über einen neuen Schalter in Einstellungen → Fahrtenbuchmodus wieder einschalten.
+
 ## Version 1.17.54 Build 125 (Dezember 2026)
 
 - **Fix: Gesamtstunden im Fahrtenbuchmodus stark überhöht** – Im Fahrtenbuchmodus wurde die Abwesenheitszeit bisher als durchgehende Spanne von der frühesten Fahrt bis zum spätesten Arbeitsende des ganzen Tages berechnet. Gab es am selben Tag mehrere, zeitlich nicht zusammenhängende Fahrten (z. B. eine Fahrt am Vormittag, unabhängig von einer Abendschicht), wurde die Lücke dazwischen fälschlich mitgezählt und die Gesamtstunden damit deutlich zu hoch angezeigt. Jetzt wird in beiden Modi einheitlich die Summe der einzelnen Arbeits- und Fahrzeiten gebildet, ohne automatische Lückenüberbrückung.

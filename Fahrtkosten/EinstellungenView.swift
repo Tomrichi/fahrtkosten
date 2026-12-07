@@ -53,6 +53,7 @@ struct EinstellungenView: View {
     @StateObject private var backupMgr = BackupManager()
 
     @AppStorage("preferredColorScheme") private var colorSchemePref: String = "system"
+    @AppStorage("fahrtenbuchZeigeUhrzeiten") private var fahrtenbuchZeigeUhrzeiten: Bool = false
     @AppStorage("swipeLeading1")       private var swipeLeading1:  String = "delete"
     @AppStorage("swipeTrailing1")      private var swipeTrailing1: String = "edit"
     @AppStorage("swipeTrailing2")      private var swipeTrailing2: String = "duplicate"
@@ -540,8 +541,15 @@ struct EinstellungenView: View {
                         }
                     }
                 }
-                Text("Für die Fahrtenbuchmethode (Privatnutzung Betriebsfahrzeug): zeigt Kilometerstand-Felder bei Fahrten, berechnet die Abwesenheitszeit als durchgehende Spanne (statt Summe der Einzelzeiten) und protokolliert jede nachträgliche Änderung oder Löschung unveränderlich.")
+                Text("Für die Fahrtenbuchmethode (Privatnutzung Betriebsfahrzeug): zeigt Kilometerstand-Felder bei Fahrten und protokolliert jede nachträgliche Änderung oder Löschung unveränderlich.")
                     .font(.caption2).foregroundStyle(.secondary)
+                if store.fahrtenbuchModusEnabled {
+                    Toggle(isOn: $fahrtenbuchZeigeUhrzeiten) {
+                        Label("Abfahrt-/Ankunftszeiten erfassen", systemImage: "clock")
+                    }
+                    Text("Standardmäßig zählen im Fahrtenbuchmodus nur die Kilometer, keine Uhrzeiten – weder in der Fahrten-Liste noch im Formular. Hier lässt sich das bei Bedarf wieder einschalten, z. B. wenn genaue Abfahrt-/Ankunftszeiten für andere Zwecke gebraucht werden.")
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
                 NavigationLink {
                     ChangeLogView()
                         .environmentObject(store)
