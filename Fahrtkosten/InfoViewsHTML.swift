@@ -1133,6 +1133,7 @@ let hilfeHTML = #"""
     <strong>Nicht nur Bluetooth:</strong> „GPS-Fahrt starten"/„stoppen" sind normale Kurzbefehle-Aktionen und funktionieren mit jedem Automations-Auslöser – auch WLAN-Verbindung, Ankunft/Verlassen eines Orts oder ein NFC-Tag im Auto.<br><br>
     <strong>Startlücke beim Auslösen:</strong> Zwischen dem Auslösen von „GPS-Fahrt starten" und dem ersten frischen Standort-Fix können einige Sekunden vergehen. Ist eine von CoreLocation zwischengespeicherte letzte Position vorhanden, aktuell genug (jünger als 2 Minuten) und ausreichend genau, wird sie als Startpunkt übernommen – die in dieser kurzen Zeit bereits gefahrene Strecke geht dadurch nicht verloren.<br><br>
     <strong>GPS-light:</strong> Unter Einstellungen → GPS / CarPlay lässt sich „GPS-light für automatische Fahrten" aktivieren. Dann wird bei automatisch gestarteten Fahrten (CarPlay/Kurzbefehl) nur ein Standort bei Start und einer bei Ziel erfasst statt einer durchgehenden Route, die Strecke ergibt sich als Luftlinie dazwischen – zuverlässiger und akkuschonender, besonders bei reiner Bluetooth-Automation ohne CarPlay, allerdings ohne aufgezeichnete Route. Manuelles Starten über die Fahrten-Liste ist davon nicht betroffen.<br><br>
+    <strong>iBeacon-Automatik:</strong> Unter Einstellungen → iBeacon-Automatik lässt sich zusätzlich ein Batterie-iBeacon im Auto hinterlegen (UUID, optional Major/Minor). Das Auto wird dann über Bluetooth-Reichweite statt über die Fahrzeug-Freisprecheinrichtung erkannt, was für Autos ohne eigene Bluetooth-Automation eine Alternative ist. Läuft parallel zu CarPlay und Kurzbefehl-Automation, ohne sich gegenseitig zu stören, und startet erst nach einer kurzen Bewegungsbestätigung, damit bloßes Einsteigen ohne Losfahren keine Fahrt auslöst.<br><br>
     <strong>GPS kostenlos testen:</strong> Nicht-Pro-Nutzer koennen GPS einmalig kostenlos ausprobieren, bevor Pro freigeschaltet werden muss.
   </div>
 </details>
@@ -1267,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 128 – aktuell -->
+<!-- 1.17.54 Build 129 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1275,13 +1276,14 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Fix: Stornierte Fahrten konnten wieder auftauchen</div>
+      <div class="preview-text">Neu: iBeacon-Automatik für Autos ohne CarPlay</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 128</span>
+    <span class="build-info">Dezember 2026 · Build 129</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-new">NEU</span> <strong>iBeacon-Automatik:</strong> Für Autos ohne CarPlay kann jetzt zusätzlich zur Bluetooth-Kurzbefehl-Automation ein Batterie-iBeacon im Auto Fahrten automatisch starten/stoppen. Einrichtung unter Einstellungen → iBeacon-Automatik (UUID, optional Major/Minor). Gestartet wird erst, wenn nach dem Einsteigen auch tatsächlich Bewegung gemessen wird, Verlassen stoppt mit kurzer Gnadenfrist gegen Signal-Flackern. Läuft parallel zu CarPlay und Bluetooth-Kurzbefehl.</li>
       <li><span class="badge-fix">FIX</span> <strong>Stornierte/gelöschte Fahrten konnten durch eine Automation wieder auftauchen:</strong> Kurzbefehle, CarPlay und die Apple-Watch-Verbindung speichern Fahrten direkt in die geteilten App-Daten, unabhängig von der Haupt-App. Lief kurz nach einem Stornieren/Löschen in der App noch eine weitere Automation, konnte deren Schreibvorgang den gerade aktualisierten Stand überschreiben und die Fahrt wieder erscheinen lassen. Alle Schreibzugriffe sind jetzt über eine prozessübergreifende Sperre mit Zusammenführung abgesichert.</li>
       <li><span class="badge-fix">FIX</span> <strong>Phantom-Fahrten bei GPS-light durch reine Bluetooth-Blips:</strong> Verband sich das Auto kurz mit dem Handy, ohne dass tatsächlich gefahren wurde, speicherte GPS-light trotzdem eine Mini-Fahrt mit GPS-Rauschen als Strecke. Fahrten unter 100 Metern Luftlinie werden jetzt gar nicht erst gespeichert.</li>
       <li><span class="badge-fix">FIX</span> <strong>Änderungsgrund beim Nachtragen über mehrere Durchgänge:</strong> Wurden Kilometerstand und Zweck einer automatisch erfassten Fahrt in getrennten Bearbeiten-Durchgängen nachgetragen, verlangte der zweite Durchgang fälschlich einen Änderungsgrund. Jetzt entfällt er, solange noch Pflichtfelder fehlten.</li>

@@ -494,6 +494,106 @@ final class LocationTracker: NSObject, ObservableObject {
                 km: self.totalKm, elapsedSeconds: self.elapsedSeconds, speedKmh: self.currentSpeedKmh) }
         }
     }
+
+    // MARK: - iBeacon-Automatik
+    // Alternative/Ergänzung zur Bluetooth-Kurzbefehl-Automation für Autos ohne CarPlay: ein
+    // Batterie-iBeacon im Auto löst Start/Stopp per Region-Monitoring aus. Läuft komplett
+    // parallel zu Bluetooth/CarPlay – alle Quellen teilen sich denselben Sitzungsstatus
+    // (gpsIsRecording/gpsLightSessionActive) und blockieren sich dadurch gegenseitig nicht
+    // doppelt, genau wie schon zwischen CarPlay und Kurzbefehl.
+    private static let beaconRegionIdentifier = "de.tommwagner.fahrtkosten.carBeacon"
+    /// Ab dieser Geschwindigkeit gilt "wirklich losgefahren" statt nur kurz am/im Auto gewesen
+    /// zu sein (z. B. Kofferraum beladen) – bewusst höher als die 2 km/h-Rauschschwelle beim
+    /// laufenden Tracking weiter oben, die nur GPS-Jitter im Stand herausfiltert.
+    private static let beaconMovementSpeedThreshold: CLLocationSpeed = 2.5   // m/s ≈ 9 km/h
+    /// Wie lange nach Betreten der Beacon-Region auf eine Bewegungsbestätigung gewartet wird,
+    /// bevor der Versuch aufgegeben wird (keine Fahrt gestartet).
+    private static let beaconMovementTimeout: TimeInterval = 120
+    /// Gnadenfrist nach Verlassen der Beacon-Region, bevor die Fahrt tatsächlich gestoppt wird –
+    /// ein kurzes Signal-Flackern (z. B. beim Aussteigen, Tür zu) soll keine laufende Fahrt
+    /// vorzeitig beenden. Betritt das iPhone die Region währenddessen erneut, wird der geplante
+    /// Stopp verworfen.
+    private static let beaconExitGraceSeconds: TimeInterval = 25
+
+    private var beaconAwaitingMovementConfirmation = false
+    private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
+    private var beaconExitConfirmWorkItem: DispatchWorkItem?
+
+    /// (Re-)konfiguriert das Region-Monitoring anhand der Einstellungen – aufzurufen bei
+    /// App-Start und jedes Mal, wenn der Nutzer die iBeacon-Einstellungen ändert.
+    func updateBeaconMonitoring() {
+        for region in manager.monitoredRegions where region.identifier == Self.beaconRegionIdentifier {
+            manager.stopMonitoring(for: region)
+        }
+        let ud = UserDefaults.standard
+        guard ud.bool(forKey: "ibeaconAutomatikEnabled"),
+              let uuid = UUID(uuidString: ud.string(forKey: "ibeaconUUID") ?? "") else { return }
+        let majorStr = ud.string(forKey: "ibeaconMajor") ?? ""
+        let minorStr = ud.string(forKey: "ibeaconMinor") ?? ""
+        let constraint: CLBeaconIdentityConstraint
+        if let major = UInt16(majorStr), let minor = UInt16(minorStr) {
+            constraint = CLBeaconIdentityConstraint(uuid: uuid, major: major, minor: minor)
+        } else if let major = UInt16(majorStr) {
+            constraint = CLBeaconIdentityConstraint(uuid: uuid, major: major)
+        } else {
+            constraint = CLBeaconIdentityConstraint(uuid: uuid)
+        }
+        let region = CLBeaconRegion(beaconIdentityConstraint: constraint, identifier: Self.beaconRegionIdentifier)
+        region.notifyOnEntry = true
+        region.notifyOnExit  = true
+        manager.startMonitoring(for: region)
+        AppLogger.shared.log("iBeacon: Region-Monitoring gestartet (\(uuid.uuidString))", level: .gps)
+    }
+
+    /// Fordert "Immer"-Standortzugriff an, falls noch nicht erteilt – nötig, damit das
+    /// Region-Monitoring die App auch aus dem beendeten Zustand aufwecken kann. Ohne das würde
+    /// Betreten/Verlassen nur erkannt, solange die App ohnehin schon (im Hintergrund) läuft.
+    func requestAlwaysAuthorizationIfNeeded() {
+        guard manager.authorizationStatus == .authorizedWhenInUse
+            || manager.authorizationStatus == .notDetermined else { return }
+        manager.requestAlwaysAuthorization()
+    }
+
+    private func handleBeaconEnter() {
+        beaconExitConfirmWorkItem?.cancel()
+        beaconExitConfirmWorkItem = nil
+        guard !isActive, !isLightSessionActive, !beaconAwaitingMovementConfirmation else { return }
+        AppLogger.shared.log("iBeacon: Region betreten, warte auf Bewegungsbestätigung", level: .gps)
+        beaconAwaitingMovementConfirmation = true
+        manager.startUpdatingLocation()
+        let timeout = DispatchWorkItem { [weak self] in
+            guard let self, self.beaconAwaitingMovementConfirmation else { return }
+            self.beaconAwaitingMovementConfirmation = false
+            self.manager.stopUpdatingLocation()
+            AppLogger.shared.log("iBeacon: Keine Bewegung erkannt, Start verworfen (vermutlich nur kurz am Auto)", level: .gps)
+        }
+        beaconMovementTimeoutWorkItem = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconMovementTimeout, execute: timeout)
+    }
+
+    private func handleBeaconExit() {
+        if beaconAwaitingMovementConfirmation {
+            beaconAwaitingMovementConfirmation = false
+            beaconMovementTimeoutWorkItem?.cancel()
+            manager.stopUpdatingLocation()
+            return
+        }
+        guard isActive || isLightSessionActive else { return }
+        AppLogger.shared.log("iBeacon: Region verlassen, Stopp in \(Int(Self.beaconExitGraceSeconds))s, falls nicht erneut erkannt", level: .gps)
+        let wasLight = isLightSessionActive
+        let item = DispatchWorkItem { [weak self] in
+            guard self != nil else { return }
+            Task {
+                if wasLight {
+                    await LocationTracker.stopLightSessionAndSave(note: "GPS-Fahrt (iBeacon)")
+                } else {
+                    _ = try? await GPSFahrtStoppenIntent().perform()
+                }
+            }
+        }
+        beaconExitConfirmWorkItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitGraceSeconds, execute: item)
+    }
 }
 
 extension LocationTracker: CLLocationManagerDelegate {
@@ -505,6 +605,18 @@ extension LocationTracker: CLLocationManagerDelegate {
             lightFixCompletion = nil
             lightFixTimeoutWorkItem?.cancel()
             pending(newLocations.last)
+            return
+        }
+        // iBeacon: wartet auf eine Bewegungsbestätigung nach Betreten der Fahrzeug-Region,
+        // bevor offiziell eine Fahrt gestartet wird (siehe handleBeaconEnter).
+        if beaconAwaitingMovementConfirmation {
+            if let fast = newLocations.first(where: { $0.speed >= Self.beaconMovementSpeedThreshold }) {
+                beaconAwaitingMovementConfirmation = false
+                beaconMovementTimeoutWorkItem?.cancel()
+                manager.stopUpdatingLocation()
+                AppLogger.shared.log("iBeacon: Bewegung bestätigt (\(String(format: "%.1f", fast.speed * 3.6)) km/h), starte Fahrt", level: .gps)
+                Task { _ = try? await GPSFahrtStartenIntent().perform() }
+            }
             return
         }
         // Pausiert wird nur noch manuell (Taste in App/CarPlay) – während der Pause gibt es
@@ -555,6 +667,16 @@ extension LocationTracker: CLLocationManagerDelegate {
         let msg = "GPS-Fehler: \(error.localizedDescription)"
         AppLogger.shared.logError(msg)
         DispatchQueue.main.async { self.errorMessage = msg }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
+        guard region.identifier == Self.beaconRegionIdentifier else { return }
+        handleBeaconEnter()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
+        guard region.identifier == Self.beaconRegionIdentifier else { return }
+        handleBeaconExit()
     }
 
     // MARK: - Pause / Resume

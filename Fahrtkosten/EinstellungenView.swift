@@ -63,6 +63,10 @@ struct EinstellungenView: View {
     @AppStorage("homeAddress")             private var homeAddress: String = ""
     @AppStorage("carPlayAutoStartGPS")     private var carPlayAutoStartGPS: Bool = false
     @AppStorage("gpsLightModeEnabled")     private var gpsLightModeEnabled: Bool = false
+    @AppStorage("ibeaconAutomatikEnabled") private var ibeaconAutomatikEnabled: Bool = false
+    @AppStorage("ibeaconUUID")             private var ibeaconUUID: String = ""
+    @AppStorage("ibeaconMajor")            private var ibeaconMajor: String = ""
+    @AppStorage("ibeaconMinor")            private var ibeaconMinor: String = ""
     @AppStorage("defaultFuelType")         private var defaultFuelType: String = "e10"
     // Preis pro Kraftstoffart
     @AppStorage("defaultFuelPrice.e5")     private var priceE5: String = ""
@@ -108,6 +112,7 @@ struct EinstellungenView: View {
     @State private var expandSwipe   = false
     @State private var expandBackup  = false
     @State private var expandInfo    = false
+    @State private var expandBeacon  = false
     @State private var expandProto   = false
 
     private var appVersion: String {
@@ -123,6 +128,7 @@ struct EinstellungenView: View {
                 collapsibleRates
                 homeAddressSection
                 gpsSection
+                collapsibleBeacon
                 collapsibleFuel
                 collapsibleMeals
                 collapsibleMonteurszulage
@@ -234,6 +240,66 @@ struct EinstellungenView: View {
             Text("GPS / CarPlay")
         } footer: {
             Text(lm.t("settings.gps.carplay.footer") + "\n\nGPS-light: Bei automatisch gestarteten Fahrten (CarPlay-Verbindung oder Kurzbefehl-Automation) wird nur ein Standort bei Start und einer bei Ziel erfasst, die Strecke ergibt sich als Luftlinie dazwischen, statt durchgehend aufgezeichnet zu werden. Das ist zuverlässiger und akkuschonender, besonders bei reiner Bluetooth-Automation ohne CarPlay, dafür ohne aufgezeichnete Route. Manuelles Starten über die Fahrten-Liste bleibt davon unberührt.")
+        }
+    }
+
+    /// Gültige UUID-Eingabe (iOS-UUID-Textfelder liefern z. B. Groß-/Kleinschreibung oder
+    /// führende/folgende Leerzeichen, die hier toleriert werden).
+    private var ibeaconUUIDValid: Bool {
+        UUID(uuidString: ibeaconUUID.trimmingCharacters(in: .whitespacesAndNewlines)) != nil
+    }
+
+    @ViewBuilder private var collapsibleBeacon: some View {
+        Section {
+            DisclosureGroup(isExpanded: $expandBeacon) {
+                Toggle(isOn: Binding(
+                    get: { ibeaconAutomatikEnabled },
+                    set: { newValue in
+                        ibeaconAutomatikEnabled = newValue
+                        if newValue { LocationTracker.shared.requestAlwaysAuthorizationIfNeeded() }
+                        LocationTracker.shared.updateBeaconMonitoring()
+                    }
+                )) {
+                    Label("iBeacon-Automatik aktivieren", systemImage: "dot.radiowaves.left.and.right")
+                }
+                HStack {
+                    Label("Beacon-UUID", systemImage: "number")
+                    Spacer()
+                    TextField("z.B. E2C56DB5-DFFB-48D2-B060-D0F5A71096E0", text: $ibeaconUUID)
+                        .multilineTextAlignment(.trailing)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.characters)
+                        .onChange(of: ibeaconUUID) { _, _ in LocationTracker.shared.updateBeaconMonitoring() }
+                }
+                if !ibeaconUUID.isEmpty && !ibeaconUUIDValid {
+                    Text("Das ist keine gültige UUID.")
+                        .font(.caption2).foregroundStyle(.red)
+                }
+                HStack {
+                    Label("Major (optional)", systemImage: "number.square")
+                    Spacer()
+                    TextField("optional", text: $ibeaconMajor)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 80)
+                        .onChange(of: ibeaconMajor) { _, _ in LocationTracker.shared.updateBeaconMonitoring() }
+                }
+                HStack {
+                    Label("Minor (optional)", systemImage: "number.square")
+                    Spacer()
+                    TextField("optional", text: $ibeaconMinor)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 80)
+                        .onChange(of: ibeaconMinor) { _, _ in LocationTracker.shared.updateBeaconMonitoring() }
+                }
+            } label: {
+                Label("iBeacon-Automatik", systemImage: "dot.radiowaves.left.and.right")
+                    .foregroundStyle(.primary)
+                    .fontWeight(.regular)
+            }
+        } footer: {
+            Text("Für Autos ohne CarPlay: ein Batterie-iBeacon im Auto startet/stoppt Fahrten automatisch, zusätzlich zu einer eventuell vorhandenen Bluetooth-Kurzbefehl-Automation. Die UUID (und optional Major/Minor) findest du in der App deines Beacon-Herstellers. Gestartet wird erst, wenn nach dem Einsteigen auch tatsächlich Bewegung gemessen wird – bloßes Vorbeigehen oder Kofferraum beladen löst keine Fahrt aus. Benötigt \"Immer\"-Standortzugriff, damit das Auto auch bei beendeter App erkannt wird.")
         }
     }
 

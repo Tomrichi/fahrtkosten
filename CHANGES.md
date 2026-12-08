@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 129 (Dezember 2026)
+
+- **Neu: iBeacon-Automatik** – Für Autos ohne CarPlay kann jetzt zusätzlich zur Bluetooth-Kurzbefehl-Automation ein Batterie-iBeacon im Auto Fahrten automatisch starten/stoppen. Einrichtung unter Einstellungen → iBeacon-Automatik (UUID, optional Major/Minor). Gestartet wird erst, wenn nach dem Einsteigen auch tatsächlich Bewegung gemessen wird, bloßes Vorbeigehen oder Kofferraum beladen löst keine Fahrt aus. Nach dem Verlassen der Beacon-Reichweite wird mit kurzer Gnadenfrist gestoppt, damit ein kurzes Signal-Flackern keine laufende Fahrt vorzeitig beendet. Läuft parallel zu CarPlay und Bluetooth-Kurzbefehl, ohne sich gegenseitig zu stören.
+
 ## Version 1.17.54 Build 128 (Dezember 2026)
 
 - **Fix: Stornierte/gelöschte Fahrten konnten durch eine Automation wieder auftauchen** – Kurzbefehle, CarPlay und die Apple-Watch-Verbindung speichern Fahrten direkt in die geteilten App-Daten, unabhängig von der Haupt-App. Lief kurz nach einem Stornieren/Löschen in der App noch eine weitere Automation (z. B. erneute Bluetooth-Verbindung), konnte deren Schreibvorgang den gerade erst aktualisierten Stand überschreiben und die eigentlich entfernte Fahrt wieder erscheinen lassen. Alle Schreibzugriffe auf die Fahrten sind jetzt über eine prozessübergreifende Sperre mit Zusammenführung abgesichert, sodass sich unabhängige Änderungen nicht mehr gegenseitig verlieren können.

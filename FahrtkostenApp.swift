@@ -30,6 +30,10 @@ struct FahrtkostenApp: App {
 
         // Siri-Shortcuts bei jedem App-Start registrieren
         FahrtkostenShortcuts.updateAppShortcutParameters()
+
+        // iBeacon-Region-Monitoring neu aufsetzen (z. B. nach Neustart/Update) – no-op,
+        // falls in den Einstellungen nicht aktiviert.
+        LocationTracker.shared.updateBeaconMonitoring()
     }
 
     var body: some Scene {
