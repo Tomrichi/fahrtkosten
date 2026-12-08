@@ -147,7 +147,7 @@ final class WatchSessionManager: NSObject, ObservableObject {
                             endTime:   Date()
                         )
                         applyDefaultFuelData(to: &trip)
-                        trips.append(trip)
+                        AutoTripMerge.appendOrMerge(trip, into: &trips)
                         saveTrips(trips)
                     }
                     groupDefaults.removeObject(forKey: "activeTrip")

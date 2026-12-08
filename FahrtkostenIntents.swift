@@ -55,7 +55,7 @@ private struct IntentDataAccess {
         // CarPlay, Watch) denselben App-Group-Datensatz lesen und schreiben können.
         AppGroupTripsLock.withLock {
             var trips = loadTrips()
-            trips.append(trip)
+            AutoTripMerge.appendOrMerge(trip, into: &trips)
             saveTrips(trips)
         }
     }

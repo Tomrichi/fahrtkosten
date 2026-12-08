@@ -359,7 +359,7 @@ final class LocationTracker: NSObject, ObservableObject {
                let decoded = try? JSONDecoder().decode([Trip].self, from: data) {
                 trips = decoded
             }
-            trips.append(trip)
+            AutoTripMerge.appendOrMerge(trip, into: &trips)
             if let data = try? JSONEncoder().encode(trips) {
                 ud.set(data, forKey: "trips")
                 NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")

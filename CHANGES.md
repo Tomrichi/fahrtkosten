@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 131 (Dezember 2026)
+
+- **Neu: Kurze Zwischenstopps werden automatisch zusammengeführt** – Bei automatisch erfassten Fahrten (CarPlay, Kurzbefehl, iBeacon, GPS-light, Apple Watch) wurde bisher für jede Unterbrechung eine eigene Mini-Fahrt gespeichert, etwa bei mehreren kurzen Halten hintereinander (z. B. Brief in verschiedene Briefkästen werfen). Beginnt eine neue automatische Fahrt innerhalb von 5 Minuten nach dem Ende der vorherigen, werden beide jetzt automatisch zu einer Fahrt zusammengeführt, solange die vorherige noch nicht überprüft (Zweck eingetragen) wurde.
+
 ## Version 1.17.54 Build 130 (Dezember 2026)
 
 - **Neu: Nähe-Prüfung für iBeacon-Automatik** – Zusätzlicher, optionaler Schalter unter Einstellungen → iBeacon-Automatik für Fälle, in denen der Beacon auch bei minimaler Sendeleistung noch über die Autogrenzen hinaus erkannt wird (z. B. Auto direkt vor dem Haus). Ist die Nähe-Prüfung aktiviert, wird beim Betreten der Beacon-Reichweite zunächst kurz geprüft, ob sich das iPhone wirklich in unmittelbarer Nähe befindet, bevor überhaupt auf Bewegung gewartet wird.

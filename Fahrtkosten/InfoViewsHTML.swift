@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 130 – aktuell -->
+<!-- 1.17.54 Build 131 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,13 +1276,14 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Neu: Nähe-Prüfung für iBeacon-Automatik</div>
+      <div class="preview-text">Neu: Kurze Zwischenstopps werden automatisch zusammengeführt</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 130</span>
+    <span class="build-info">Dezember 2026 · Build 131</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-new">NEU</span> <strong>Kurze Zwischenstopps werden automatisch zusammengeführt:</strong> Bei automatisch erfassten Fahrten (CarPlay, Kurzbefehl, iBeacon, GPS-light, Apple Watch) wurde bisher für jede Unterbrechung eine eigene Mini-Fahrt gespeichert, etwa bei mehreren kurzen Halten hintereinander. Beginnt eine neue automatische Fahrt innerhalb von 5 Minuten nach dem Ende der vorherigen, werden beide jetzt automatisch zu einer Fahrt zusammengeführt, solange die vorherige noch nicht überprüft wurde.</li>
       <li><span class="badge-new">NEU</span> <strong>Nähe-Prüfung für iBeacon-Automatik:</strong> Zusätzlicher, optionaler Schalter unter Einstellungen → iBeacon-Automatik für Fälle, in denen der Beacon auch bei minimaler Sendeleistung noch über die Autogrenzen hinaus erkannt wird (z. B. Auto direkt vor dem Haus). Ist er aktiviert, wird beim Betreten der Beacon-Reichweite zunächst kurz geprüft, ob sich das iPhone wirklich in unmittelbarer Nähe befindet, bevor überhaupt auf Bewegung gewartet wird.</li>
       <li><span class="badge-new">NEU</span> <strong>iBeacon-Automatik:</strong> Für Autos ohne CarPlay kann jetzt zusätzlich zur Bluetooth-Kurzbefehl-Automation ein Batterie-iBeacon im Auto Fahrten automatisch starten/stoppen. Einrichtung unter Einstellungen → iBeacon-Automatik (UUID, optional Major/Minor). Gestartet wird erst, wenn nach dem Einsteigen auch tatsächlich Bewegung gemessen wird, Verlassen stoppt mit kurzer Gnadenfrist gegen Signal-Flackern. Läuft parallel zu CarPlay und Bluetooth-Kurzbefehl.</li>
       <li><span class="badge-fix">FIX</span> <strong>Stornierte/gelöschte Fahrten konnten durch eine Automation wieder auftauchen:</strong> Kurzbefehle, CarPlay und die Apple-Watch-Verbindung speichern Fahrten direkt in die geteilten App-Daten, unabhängig von der Haupt-App. Lief kurz nach einem Stornieren/Löschen in der App noch eine weitere Automation, konnte deren Schreibvorgang den gerade aktualisierten Stand überschreiben und die Fahrt wieder erscheinen lassen. Alle Schreibzugriffe sind jetzt über eine prozessübergreifende Sperre mit Zusammenführung abgesichert.</li>
