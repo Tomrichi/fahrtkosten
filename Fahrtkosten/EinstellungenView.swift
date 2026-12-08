@@ -67,6 +67,7 @@ struct EinstellungenView: View {
     @AppStorage("ibeaconUUID")             private var ibeaconUUID: String = ""
     @AppStorage("ibeaconMajor")            private var ibeaconMajor: String = ""
     @AppStorage("ibeaconMinor")            private var ibeaconMinor: String = ""
+    @AppStorage("ibeaconProximityCheckEnabled") private var ibeaconProximityCheckEnabled: Bool = false
     @AppStorage("defaultFuelType")         private var defaultFuelType: String = "e10"
     // Preis pro Kraftstoffart
     @AppStorage("defaultFuelPrice.e5")     private var priceE5: String = ""
@@ -293,13 +294,18 @@ struct EinstellungenView: View {
                         .frame(width: 80)
                         .onChange(of: ibeaconMinor) { _, _ in LocationTracker.shared.updateBeaconMonitoring() }
                 }
+                if ibeaconAutomatikEnabled {
+                    Toggle(isOn: $ibeaconProximityCheckEnabled) {
+                        Label("Nähe-Prüfung vor Bewegungscheck", systemImage: "scope")
+                    }
+                }
             } label: {
                 Label("iBeacon-Automatik", systemImage: "dot.radiowaves.left.and.right")
                     .foregroundStyle(.primary)
                     .fontWeight(.regular)
             }
         } footer: {
-            Text("Für Autos ohne CarPlay: ein Batterie-iBeacon im Auto startet/stoppt Fahrten automatisch, zusätzlich zu einer eventuell vorhandenen Bluetooth-Kurzbefehl-Automation. Die UUID (und optional Major/Minor) findest du in der App deines Beacon-Herstellers. Gestartet wird erst, wenn nach dem Einsteigen auch tatsächlich Bewegung gemessen wird – bloßes Vorbeigehen oder Kofferraum beladen löst keine Fahrt aus. Benötigt \"Immer\"-Standortzugriff, damit das Auto auch bei beendeter App erkannt wird.")
+            Text("Für Autos ohne CarPlay: ein Batterie-iBeacon im Auto startet/stoppt Fahrten automatisch, zusätzlich zu einer eventuell vorhandenen Bluetooth-Kurzbefehl-Automation. Die UUID (und optional Major/Minor) findest du in der App deines Beacon-Herstellers. Gestartet wird erst, wenn nach dem Einsteigen auch tatsächlich Bewegung gemessen wird – bloßes Vorbeigehen oder Kofferraum beladen löst keine Fahrt aus. Benötigt \"Immer\"-Standortzugriff, damit das Auto auch bei beendeter App erkannt wird.\n\nNähe-Prüfung: nur aktivieren, wenn der Beacon auch bei minimaler Sendeleistung noch über die Autogrenzen hinaus erkannt wird (z. B. Auto direkt vor dem Haus). Prüft dann vor der Bewegungsmessung kurz, ob das iPhone wirklich in unmittelbarer Nähe (\"immediate\") ist, nicht nur irgendwo in Reichweite.")
         }
     }
 

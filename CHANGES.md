@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 130 (Dezember 2026)
+
+- **Neu: Nähe-Prüfung für iBeacon-Automatik** – Zusätzlicher, optionaler Schalter unter Einstellungen → iBeacon-Automatik für Fälle, in denen der Beacon auch bei minimaler Sendeleistung noch über die Autogrenzen hinaus erkannt wird (z. B. Auto direkt vor dem Haus). Ist die Nähe-Prüfung aktiviert, wird beim Betreten der Beacon-Reichweite zunächst kurz geprüft, ob sich das iPhone wirklich in unmittelbarer Nähe befindet, bevor überhaupt auf Bewegung gewartet wird.
+
 ## Version 1.17.54 Build 129 (Dezember 2026)
 
 - **Neu: iBeacon-Automatik** – Für Autos ohne CarPlay kann jetzt zusätzlich zur Bluetooth-Kurzbefehl-Automation ein Batterie-iBeacon im Auto Fahrten automatisch starten/stoppen. Einrichtung unter Einstellungen → iBeacon-Automatik (UUID, optional Major/Minor). Gestartet wird erst, wenn nach dem Einsteigen auch tatsächlich Bewegung gemessen wird, bloßes Vorbeigehen oder Kofferraum beladen löst keine Fahrt aus. Nach dem Verlassen der Beacon-Reichweite wird mit kurzer Gnadenfrist gestoppt, damit ein kurzes Signal-Flackern keine laufende Fahrt vorzeitig beendet. Läuft parallel zu CarPlay und Bluetooth-Kurzbefehl, ohne sich gegenseitig zu stören.

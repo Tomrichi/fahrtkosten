@@ -514,10 +514,17 @@ final class LocationTracker: NSObject, ObservableObject {
     /// vorzeitig beenden. Betritt das iPhone die Region währenddessen erneut, wird der geplante
     /// Stopp verworfen.
     private static let beaconExitGraceSeconds: TimeInterval = 25
+    /// Zeitfenster für die optionale Nähe-Prüfung direkt nach Regionseintritt – bewusst kurz,
+    /// da Ranging im Hintergrund nach einem Region-Enter nur für wenige Sekunden zuverlässig
+    /// läuft, bevor iOS es wieder einstellt (anders als die durchgehende Standortaktualisierung
+    /// bei der Bewegungsbestätigung danach, die ein eigenes Hintergrund-Zeitfenster hat).
+    private static let beaconProximityTimeout: TimeInterval = 8
 
     private var beaconAwaitingMovementConfirmation = false
     private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
     private var beaconExitConfirmWorkItem: DispatchWorkItem?
+    private var beaconRangingTimeoutWorkItem: DispatchWorkItem?
+    private var monitoredBeaconConstraint: CLBeaconIdentityConstraint?
 
     /// (Re-)konfiguriert das Region-Monitoring anhand der Einstellungen – aufzurufen bei
     /// App-Start und jedes Mal, wenn der Nutzer die iBeacon-Einstellungen ändert.
@@ -525,6 +532,7 @@ final class LocationTracker: NSObject, ObservableObject {
         for region in manager.monitoredRegions where region.identifier == Self.beaconRegionIdentifier {
             manager.stopMonitoring(for: region)
         }
+        monitoredBeaconConstraint = nil
         let ud = UserDefaults.standard
         guard ud.bool(forKey: "ibeaconAutomatikEnabled"),
               let uuid = UUID(uuidString: ud.string(forKey: "ibeaconUUID") ?? "") else { return }
@@ -538,6 +546,7 @@ final class LocationTracker: NSObject, ObservableObject {
         } else {
             constraint = CLBeaconIdentityConstraint(uuid: uuid)
         }
+        monitoredBeaconConstraint = constraint
         let region = CLBeaconRegion(beaconIdentityConstraint: constraint, identifier: Self.beaconRegionIdentifier)
         region.notifyOnEntry = true
         region.notifyOnExit  = true
@@ -557,8 +566,28 @@ final class LocationTracker: NSObject, ObservableObject {
     private func handleBeaconEnter() {
         beaconExitConfirmWorkItem?.cancel()
         beaconExitConfirmWorkItem = nil
-        guard !isActive, !isLightSessionActive, !beaconAwaitingMovementConfirmation else { return }
-        AppLogger.shared.log("iBeacon: Region betreten, warte auf Bewegungsbestätigung", level: .gps)
+        guard !isActive, !isLightSessionActive, !beaconAwaitingMovementConfirmation,
+              beaconRangingTimeoutWorkItem == nil else { return }
+        if UserDefaults.standard.bool(forKey: "ibeaconProximityCheckEnabled"),
+           let constraint = monitoredBeaconConstraint {
+            AppLogger.shared.log("iBeacon: Region betreten, prüfe Nähe (.immediate)", level: .gps)
+            manager.startRangingBeacons(satisfying: constraint)
+            let timeout = DispatchWorkItem { [weak self] in
+                guard let self, self.beaconRangingTimeoutWorkItem != nil else { return }
+                self.beaconRangingTimeoutWorkItem = nil
+                self.manager.stopRangingBeacons(satisfying: constraint)
+                AppLogger.shared.log("iBeacon: Keine Nähe (.immediate) im Zeitfenster erkannt, Start verworfen (vermutlich nur in der Nähe, nicht im Auto)", level: .gps)
+            }
+            beaconRangingTimeoutWorkItem = timeout
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconProximityTimeout, execute: timeout)
+        } else {
+            beginBeaconMovementConfirmation()
+        }
+    }
+
+    private func beginBeaconMovementConfirmation() {
+        guard !beaconAwaitingMovementConfirmation else { return }
+        AppLogger.shared.log("iBeacon: warte auf Bewegungsbestätigung", level: .gps)
         beaconAwaitingMovementConfirmation = true
         manager.startUpdatingLocation()
         let timeout = DispatchWorkItem { [weak self] in
@@ -572,6 +601,12 @@ final class LocationTracker: NSObject, ObservableObject {
     }
 
     private func handleBeaconExit() {
+        if let constraint = monitoredBeaconConstraint, beaconRangingTimeoutWorkItem != nil {
+            beaconRangingTimeoutWorkItem?.cancel()
+            beaconRangingTimeoutWorkItem = nil
+            manager.stopRangingBeacons(satisfying: constraint)
+            return
+        }
         if beaconAwaitingMovementConfirmation {
             beaconAwaitingMovementConfirmation = false
             beaconMovementTimeoutWorkItem?.cancel()
@@ -677,6 +712,16 @@ extension LocationTracker: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
         guard region.identifier == Self.beaconRegionIdentifier else { return }
         handleBeaconExit()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didRange beacons: [CLBeacon], satisfying beaconConstraint: CLBeaconIdentityConstraint) {
+        guard beaconRangingTimeoutWorkItem != nil else { return }
+        guard beacons.contains(where: { $0.proximity == .immediate }) else { return }
+        beaconRangingTimeoutWorkItem?.cancel()
+        beaconRangingTimeoutWorkItem = nil
+        manager.stopRangingBeacons(satisfying: beaconConstraint)
+        AppLogger.shared.log("iBeacon: Nähe (.immediate) bestätigt, warte jetzt auf Bewegung", level: .gps)
+        beginBeaconMovementConfirmation()
     }
 
     // MARK: - Pause / Resume
