@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.54 Build 127 (Dezember 2026)
+
+- **Fix: Phantom-Fahrten bei GPS-light durch reine Bluetooth-Blips** – Verband sich das Auto kurz mit dem Handy, ohne dass tatsächlich gefahren wurde (z. B. kurzzeitiger Verbindungsabbruch im Stand), speicherte GPS-light trotzdem eine Mini-Fahrt mit GPS-Rauschen als Strecke. Fahrten unter 100 Metern Luftlinie werden jetzt gar nicht erst gespeichert.
+- **Fix: Änderungsgrund beim Nachtragen über mehrere Durchgänge** – Wurden Kilometerstand und Zweck einer automatisch erfassten Fahrt in getrennten Bearbeiten-Durchgängen nachgetragen (z. B. erst der Kilometerstand, später separat der Zweck), verlangte der zweite Durchgang fälschlich einen Änderungsgrund, obwohl noch kein bereits vollständiger Wert geändert wurde. Jetzt entfällt der Änderungsgrund, solange noch Pflichtfelder fehlten.
+
 ## Version 1.17.54 Build 126 (Dezember 2026)
 
 - **Neu: Abfahrt-/Ankunftszeiten im Fahrtenbuchmodus optional** – Standardmäßig zählen im Fahrtenbuchmodus nur die Kilometer, keine Uhrzeiten (weder in der Liste noch im Formular). Wer die Uhrzeiten trotzdem erfassen möchte, kann das jetzt über einen neuen Schalter in Einstellungen → Fahrtenbuchmodus wieder einschalten.

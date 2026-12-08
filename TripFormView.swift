@@ -169,6 +169,17 @@ struct TripFormView: View {
         !isEdit || editingTrip?.odometerStart == nil
     }
 
+    /// Trifft zu, solange die Fahrt beim Öffnen des Formulars noch Pflichtfelder (Kilometerstand
+    /// und/oder Zweck) vermissen ließ – das gilt oft über mehrere Bearbeiten-Durchgänge hinweg
+    /// (z. B. erst Kilometerstand nachtragen, später separat den Zweck). Erst wenn eine bereits
+    /// vollständige Fahrt nachträglich nochmals geändert wird, ist ein Änderungsgrund nötig.
+    private var isCompletingMissingFields: Bool {
+        guard let t = editingTrip else { return true }
+        let odometerWasMissing = t.odometerStart == nil || t.odometerEnd == nil
+        let purposeWasMissing = t.isBusinessRelated && t.purpose.isEmpty
+        return odometerWasMissing || purposeWasMissing
+    }
+
     /// Tachostand-Kontinuität: weicht der eingegebene Start-Kilometerstand vom vorgeschlagenen
     /// (End-Kilometerstand der letzten Fahrt) ab, muss das begründet werden.
     private var odometerHasGap: Bool {
@@ -184,10 +195,10 @@ struct TripFormView: View {
         if (tripArt == .geschaeftlich || tripArt == .gemischt) && purpose.isEmpty { return false }
         if odometerHasGap && odometerGapReason.isEmpty { return false }
         // Änderungsgrund nur bei einer echten Änderung einer bereits vollständigen Fahrt
-        // verlangen – beim erstmaligen Nachtragen des Kilometerstands einer GPS-Fahrt
-        // (odometerContinuityApplies) wird hier noch kein bestehender Wert "geändert",
-        // sondern ein fehlendes Pflichtfeld zum ersten Mal ausgefüllt (wie beim Neuanlegen).
-        if isEdit && !odometerContinuityApplies && changeReasonText.isEmpty { return false }
+        // verlangen – beim Nachtragen fehlender Pflichtfelder (Kilometerstand und/oder Zweck,
+        // auch über mehrere Bearbeiten-Durchgänge hinweg) wird hier noch kein bestehender Wert
+        // "geändert", sondern ein fehlendes Pflichtfeld ausgefüllt (wie beim Neuanlegen).
+        if isEdit && !isCompletingMissingFields && changeReasonText.isEmpty { return false }
         return true
     }
 

@@ -1267,7 +1267,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 126 – aktuell -->
+<!-- 1.17.54 Build 127 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1275,13 +1275,15 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Abfahrt-/Ankunftszeiten im Fahrtenbuchmodus optional</div>
+      <div class="preview-text">Fix: Phantom-Fahrten und Änderungsgrund beim Nachtragen</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 126</span>
+    <span class="build-info">Dezember 2026 · Build 127</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Phantom-Fahrten bei GPS-light durch reine Bluetooth-Blips:</strong> Verband sich das Auto kurz mit dem Handy, ohne dass tatsächlich gefahren wurde, speicherte GPS-light trotzdem eine Mini-Fahrt mit GPS-Rauschen als Strecke. Fahrten unter 100 Metern Luftlinie werden jetzt gar nicht erst gespeichert.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Änderungsgrund beim Nachtragen über mehrere Durchgänge:</strong> Wurden Kilometerstand und Zweck einer automatisch erfassten Fahrt in getrennten Bearbeiten-Durchgängen nachgetragen, verlangte der zweite Durchgang fälschlich einen Änderungsgrund. Jetzt entfällt er, solange noch Pflichtfelder fehlten.</li>
       <li><span class="badge-new">NEU</span> <strong>Abfahrt-/Ankunftszeiten im Fahrtenbuchmodus optional:</strong> Standardmäßig zählen im Fahrtenbuchmodus nur die Kilometer, keine Uhrzeiten – weder in der Liste noch im Formular. Wer die Uhrzeiten trotzdem erfassen möchte, kann das über einen neuen Schalter in Einstellungen → Fahrtenbuchmodus wieder einschalten.</li>
       <li><span class="badge-fix">FIX</span> <strong>Gesamtstunden im Fahrtenbuchmodus stark überhöht:</strong> Die Abwesenheitszeit wurde bisher als durchgehende Spanne von der frühesten Fahrt bis zum spätesten Arbeitsende des Tages berechnet. Bei mehreren, zeitlich nicht zusammenhängenden Fahrten am selben Tag (z. B. eine Fahrt vormittags, unabhängig von einer Abendschicht) wurde die Lücke dazwischen fälschlich mitgezählt und die Gesamtstunden viel zu hoch angezeigt. Jetzt einheitlich Summe statt Spanne, in beiden Modi gleich.</li>
       <li><span class="badge-fix">FIX</span> <strong>Uhrzeiten im Fahrtenbuchmodus-Formular:</strong> Im Fahrtenbuchmodus zählen nur die Kilometer, keine Uhrzeiten – die Fahrten-Liste blendete Abfahrt/Ankunft bereits aus, im Bearbeiten-/Neu-Formular standen die Uhrzeit-Felder aber weiterhin da. Jetzt auch dort ausgeblendet; bereits vorhandene Uhrzeiten (z. B. von GPS-Fahrten) bleiben beim Bearbeiten erhalten, werden nur nicht mehr angezeigt oder neu abgefragt.</li>

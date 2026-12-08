@@ -456,12 +456,19 @@ final class LocationTracker: NSObject, ObservableObject {
     /// Luftlinien-Kilometern statt Route, als eine einzige awaitbare Operation, damit Aufrufer
     /// (Kurzbefehl-Intent, CarPlay-Trennen) erst zurückkehren, wenn die Fahrt tatsächlich
     /// gespeichert ist, statt den Fix-Abruf im Hintergrund zu riskieren.
+    /// Unterhalb dieser Luftlinien-Distanz wird keine Fahrt gespeichert – reine
+    /// Bluetooth-Verbinden/Trennen-Blips (z. B. kurzzeitiger Verbindungsabbruch im Stand)
+    /// erzeugen sonst GPS-Rauschen als vermeintliche Mini-Fahrt ohne echte Strecke.
+    private static let lightSessionMinimumKm = 0.1
+
     static func stopLightSessionAndSave(note: String) async {
         await withCheckedContinuation { continuation in
             shared.stopLightSession { km, startDate, _, _ in
-                if let startDate {
+                if let startDate, km >= lightSessionMinimumKm {
                     saveAutoStoppedTrip(from: "", to: "", km: km, startDate: startDate, endDate: Date(), routeCoordinates: [], note: note)
                     AppLogger.shared.log("GPS-light: Fahrt automatisch gestoppt und gespeichert, \(String(format: "%.2f", km)) km Luftlinie", level: .gps)
+                } else if let startDate {
+                    AppLogger.shared.log("GPS-light: Stopp ohne nennenswerte Strecke (\(String(format: "%.3f", km)) km) verworfen, keine Fahrt gespeichert", level: .gps)
                 }
                 continuation.resume()
             }
