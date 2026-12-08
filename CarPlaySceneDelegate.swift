@@ -420,12 +420,16 @@ private struct CarPlayDataAccess {
     // Fahrt direkt in App Group + iCloud persistieren – unabhängig von einer
     // laufenden DataStore-Instanz (die evtl. nie erzeugt wurde, s. o.)
     static func saveTrip(_ trip: Trip) {
-        var trips = loadTrips()
-        trips.append(trip)
-        if let data = try? JSONEncoder().encode(trips) {
-            defaults.set(data, forKey: "trips")
-            NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")
-            NSUbiquitousKeyValueStore.default.synchronize()
+        // Gesperrt, da parallel auch die Haupt-App oder andere Automationen (GPS-light,
+        // Kurzbefehle, Watch) denselben App-Group-Datensatz lesen und schreiben können.
+        AppGroupTripsLock.withLock {
+            var trips = loadTrips()
+            trips.append(trip)
+            if let data = try? JSONEncoder().encode(trips) {
+                defaults.set(data, forKey: "trips")
+                NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")
+                NSUbiquitousKeyValueStore.default.synchronize()
+            }
         }
     }
 

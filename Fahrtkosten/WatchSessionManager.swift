@@ -81,16 +81,20 @@ final class WatchSessionManager: NSObject, ObservableObject {
             trip.km      = km
             trip.endTime = Date()
 
-            var trips = loadTrips()
-            var fullTrip = Trip(
-                from: trip.from, to: trip.to,
-                date: trip.startTime ?? Date(),
-                km: km, note: "Via Apple Watch",
-                startTime: trip.startTime, endTime: trip.endTime
-            )
-            applyDefaultFuelData(to: &fullTrip)
-            trips.append(fullTrip)
-            saveTrips(trips)
+            // Gesperrt, da parallel auch die Haupt-App oder andere Automationen (GPS-light,
+            // Kurzbefehle, CarPlay) denselben App-Group-Datensatz lesen und schreiben können.
+            AppGroupTripsLock.withLock {
+                var trips = loadTrips()
+                var fullTrip = Trip(
+                    from: trip.from, to: trip.to,
+                    date: trip.startTime ?? Date(),
+                    km: km, note: "Via Apple Watch",
+                    startTime: trip.startTime, endTime: trip.endTime
+                )
+                applyDefaultFuelData(to: &fullTrip)
+                trips.append(fullTrip)
+                saveTrips(trips)
+            }
             groupDefaults.removeObject(forKey: "activeTrip")
             groupDefaults.synchronize()
             NotificationCenter.default.post(name: .watchDidSaveTrip, object: nil)
@@ -128,19 +132,24 @@ final class WatchSessionManager: NSObject, ObservableObject {
                 let toAddr   = endLocation != nil ? await reverseGeocode(endLocation!) : ""
 
                 await MainActor.run {
-                    var trips = loadTrips()
-                    var trip = Trip(
-                        from:      fromAddr.isEmpty ? "Startort" : fromAddr,
-                        to:        toAddr.isEmpty   ? "Zielort"  : toAddr,
-                        date:      startTime,
-                        km:        km,
-                        note:      "GPS via Apple Watch",
-                        startTime: startTime,
-                        endTime:   Date()
-                    )
-                    applyDefaultFuelData(to: &trip)
-                    trips.append(trip)
-                    saveTrips(trips)
+                    // Gesperrt, da parallel auch die Haupt-App oder andere Automationen
+                    // (GPS-light, Kurzbefehle, CarPlay) denselben App-Group-Datensatz lesen
+                    // und schreiben können.
+                    AppGroupTripsLock.withLock {
+                        var trips = loadTrips()
+                        var trip = Trip(
+                            from:      fromAddr.isEmpty ? "Startort" : fromAddr,
+                            to:        toAddr.isEmpty   ? "Zielort"  : toAddr,
+                            date:      startTime,
+                            km:        km,
+                            note:      "GPS via Apple Watch",
+                            startTime: startTime,
+                            endTime:   Date()
+                        )
+                        applyDefaultFuelData(to: &trip)
+                        trips.append(trip)
+                        saveTrips(trips)
+                    }
                     groupDefaults.removeObject(forKey: "activeTrip")
                     groupDefaults.synchronize()
                     NotificationCenter.default.post(name: .watchDidSaveTrip, object: nil)

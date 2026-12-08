@@ -1267,7 +1267,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 127 – aktuell -->
+<!-- 1.17.54 Build 128 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1275,13 +1275,14 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Fix: Phantom-Fahrten und Änderungsgrund beim Nachtragen</div>
+      <div class="preview-text">Fix: Stornierte Fahrten konnten wieder auftauchen</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 127</span>
+    <span class="build-info">Dezember 2026 · Build 128</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Stornierte/gelöschte Fahrten konnten durch eine Automation wieder auftauchen:</strong> Kurzbefehle, CarPlay und die Apple-Watch-Verbindung speichern Fahrten direkt in die geteilten App-Daten, unabhängig von der Haupt-App. Lief kurz nach einem Stornieren/Löschen in der App noch eine weitere Automation, konnte deren Schreibvorgang den gerade aktualisierten Stand überschreiben und die Fahrt wieder erscheinen lassen. Alle Schreibzugriffe sind jetzt über eine prozessübergreifende Sperre mit Zusammenführung abgesichert.</li>
       <li><span class="badge-fix">FIX</span> <strong>Phantom-Fahrten bei GPS-light durch reine Bluetooth-Blips:</strong> Verband sich das Auto kurz mit dem Handy, ohne dass tatsächlich gefahren wurde, speicherte GPS-light trotzdem eine Mini-Fahrt mit GPS-Rauschen als Strecke. Fahrten unter 100 Metern Luftlinie werden jetzt gar nicht erst gespeichert.</li>
       <li><span class="badge-fix">FIX</span> <strong>Änderungsgrund beim Nachtragen über mehrere Durchgänge:</strong> Wurden Kilometerstand und Zweck einer automatisch erfassten Fahrt in getrennten Bearbeiten-Durchgängen nachgetragen, verlangte der zweite Durchgang fälschlich einen Änderungsgrund. Jetzt entfällt er, solange noch Pflichtfelder fehlten.</li>
       <li><span class="badge-new">NEU</span> <strong>Abfahrt-/Ankunftszeiten im Fahrtenbuchmodus optional:</strong> Standardmäßig zählen im Fahrtenbuchmodus nur die Kilometer, keine Uhrzeiten – weder in der Liste noch im Formular. Wer die Uhrzeiten trotzdem erfassen möchte, kann das über einen neuen Schalter in Einstellungen → Fahrtenbuchmodus wieder einschalten.</li>

@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 128 (Dezember 2026)
+
+- **Fix: Stornierte/gelöschte Fahrten konnten durch eine Automation wieder auftauchen** – Kurzbefehle, CarPlay und die Apple-Watch-Verbindung speichern Fahrten direkt in die geteilten App-Daten, unabhängig von der Haupt-App. Lief kurz nach einem Stornieren/Löschen in der App noch eine weitere Automation (z. B. erneute Bluetooth-Verbindung), konnte deren Schreibvorgang den gerade erst aktualisierten Stand überschreiben und die eigentlich entfernte Fahrt wieder erscheinen lassen. Alle Schreibzugriffe auf die Fahrten sind jetzt über eine prozessübergreifende Sperre mit Zusammenführung abgesichert, sodass sich unabhängige Änderungen nicht mehr gegenseitig verlieren können.
+
 ## Version 1.17.54 Build 127 (Dezember 2026)
 
 - **Fix: Phantom-Fahrten bei GPS-light durch reine Bluetooth-Blips** – Verband sich das Auto kurz mit dem Handy, ohne dass tatsächlich gefahren wurde (z. B. kurzzeitiger Verbindungsabbruch im Stand), speicherte GPS-light trotzdem eine Mini-Fahrt mit GPS-Rauschen als Strecke. Fahrten unter 100 Metern Luftlinie werden jetzt gar nicht erst gespeichert.

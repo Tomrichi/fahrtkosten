@@ -537,8 +537,28 @@ class DataStore: ObservableObject {
     // MARK: - Speichern (lokal immer, iCloud nur wenn Pro)
     private func save<E: Identifiable & Codable>(_ items: [E], old: [E], key: String) where E.ID == UUID {
         noteRemovals(old: old, new: items, key: key)
-        guard let data = try? JSONEncoder().encode(items) else { return }
-        local.set(data, forKey: key)
+        let data: Data
+        if key == "trips" {
+            // Fahrten werden auch von Hintergrundprozessen (Kurzbefehle, CarPlay, Watch)
+            // unabhängig von dieser DataStore-Instanz direkt in die App-Group-Datei
+            // geschrieben. Vor dem eigenen Schreiben wird deshalb unter Sperre nochmal der
+            // aktuelle Diskstand gelesen und per ID gemischt (eigener Stand gewinnt bei
+            // Konflikten, nur-auf-Disk-vorhandene Fahrten bleiben erhalten) – sonst würde ein
+            // zwischenzeitlich von einem anderen Prozess angehängter Eintrag beim nächsten
+            // Speichern aus der App einfach überschrieben.
+            guard let written = AppGroupTripsLock.withLock({ () -> Data? in
+                let onDisk: [E] = loadLocal(key: key) ?? []
+                let merged = mergeSyncedEntries(local: onDisk, remote: items, deleted: deletedIDs[key] ?? [])
+                guard let encoded = try? JSONEncoder().encode(merged) else { return nil }
+                local.set(encoded, forKey: key)
+                return encoded
+            }) else { return }
+            data = written
+        } else {
+            guard let encoded = try? JSONEncoder().encode(items) else { return }
+            local.set(encoded, forKey: key)
+            data = encoded
+        }
         if key == "trips" { WidgetCenter.shared.reloadAllTimelines() }
         guard isSyncEnabled else { return }
         pushListData(data, key: key)

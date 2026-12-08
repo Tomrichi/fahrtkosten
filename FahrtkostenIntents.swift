@@ -51,9 +51,13 @@ private struct IntentDataAccess {
     }
 
     static func appendTrip(_ trip: Trip) {
-        var trips = loadTrips()
-        trips.append(trip)
-        saveTrips(trips)
+        // Gesperrt, da parallel auch die Haupt-App oder andere Automationen (GPS-light,
+        // CarPlay, Watch) denselben App-Group-Datensatz lesen und schreiben können.
+        AppGroupTripsLock.withLock {
+            var trips = loadTrips()
+            trips.append(trip)
+            saveTrips(trips)
+        }
     }
 
     static func makeTrip(from: String, to: String, km: Double, note: String, startTime: Date?, endTime: Date?) -> Trip {
@@ -82,12 +86,14 @@ private struct IntentDataAccess {
     /// Nutzer).
     static func updateTripAddress(id: UUID, from: String, to: String) {
         guard !(from.isEmpty && to.isEmpty) else { return }
-        var trips = loadTrips()
-        guard let idx = trips.firstIndex(where: { $0.id == id }),
-              trips[idx].from == "Startort", trips[idx].to == "Zielort" else { return }
-        if !from.isEmpty { trips[idx].from = from }
-        if !to.isEmpty   { trips[idx].to   = to }
-        saveTrips(trips)
+        AppGroupTripsLock.withLock {
+            var trips = loadTrips()
+            guard let idx = trips.firstIndex(where: { $0.id == id }),
+                  trips[idx].from == "Startort", trips[idx].to == "Zielort" else { return }
+            if !from.isEmpty { trips[idx].from = from }
+            if !to.isEmpty   { trips[idx].to   = to }
+            saveTrips(trips)
+        }
     }
 }
 

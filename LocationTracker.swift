@@ -350,16 +350,21 @@ final class LocationTracker: NSObject, ObservableObject {
         trip.routeCoordinatesEncoded = encodeRoute(routeCoordinates)
 
         guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
-        var trips: [Trip] = []
-        if let data = ud.data(forKey: "trips"),
-           let decoded = try? JSONDecoder().decode([Trip].self, from: data) {
-            trips = decoded
-        }
-        trips.append(trip)
-        if let data = try? JSONEncoder().encode(trips) {
-            ud.set(data, forKey: "trips")
-            NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")
-            NSUbiquitousKeyValueStore.default.synchronize()
+        // Gesperrt, da parallel auch die Haupt-App oder andere Automationen (CarPlay, Watch)
+        // denselben App-Group-Datensatz lesen und schreiben können – ohne Sperre könnte ein
+        // zwischenzeitlicher Schreibvorgang eines anderen Prozesses hier verloren gehen.
+        AppGroupTripsLock.withLock {
+            var trips: [Trip] = []
+            if let data = ud.data(forKey: "trips"),
+               let decoded = try? JSONDecoder().decode([Trip].self, from: data) {
+                trips = decoded
+            }
+            trips.append(trip)
+            if let data = try? JSONEncoder().encode(trips) {
+                ud.set(data, forKey: "trips")
+                NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")
+                NSUbiquitousKeyValueStore.default.synchronize()
+            }
         }
 
         // Marker, damit die App die Fahrt beim nächsten Öffnen/Vordergrund zur Kontrolle im
