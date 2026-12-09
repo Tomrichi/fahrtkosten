@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.54 Build 132 (Dezember 2026)
+
+- **Fix: Zeitnähe-Prüfung erkannte spät nachgetragenen Fahrtzweck nicht** – Bei automatisch erfassten Fahrten (CarPlay, Kurzbefehl, iBeacon, GPS-light, Apple Watch) wird der Datensatz selbst sofort bei Fahrtende angelegt, nur der Fahrtzweck darf laut Rechtslage bis zu 7 Tage nachträglich eingetragen werden. Die Zeitnähe-Prüfung verglich bisher nur den Anlage-Zeitpunkt des Datensatzes mit der Frist, nicht aber, wann der Zweck selbst nachgetragen wurde. Wird der Zweck einer automatisch erfassten Fahrt erst nach Ablauf der 7 Tage eingetragen, wird das jetzt ebenfalls als verspätet erkannt und in Anzeige und Export vermerkt.
+- **Hinweis zu Verpflegungspauschale ergänzt** – Beim Schalter für Abfahrt-/Ankunftszeiten im Fahrtenbuchmodus (Einstellungen → Fahrtenbuchmodus) wird jetzt erklärt, dass diese Uhrzeiten zwar fürs Fahrtenbuch selbst nicht vorgeschrieben sind, aber für eine zusätzlich geltend gemachte Verpflegungspauschale gebraucht werden.
+
 ## Version 1.17.54 Build 131 (Dezember 2026)
 
 - **Neu: Kurze Zwischenstopps werden automatisch zusammengeführt** – Bei automatisch erfassten Fahrten (CarPlay, Kurzbefehl, iBeacon, GPS-light, Apple Watch) wurde bisher für jede Unterbrechung eine eigene Mini-Fahrt gespeichert, etwa bei mehreren kurzen Halten hintereinander (z. B. Brief in verschiedene Briefkästen werfen). Beginnt eine neue automatische Fahrt innerhalb von 5 Minuten nach dem Ende der vorherigen, werden beide jetzt automatisch zu einer Fahrt zusammengeführt, solange die vorherige noch nicht überprüft (Zweck eingetragen) wurde.

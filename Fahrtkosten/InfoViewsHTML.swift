@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 131 – aktuell -->
+<!-- 1.17.54 Build 132 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,13 +1276,15 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Neu: Kurze Zwischenstopps werden automatisch zusammengeführt</div>
+      <div class="preview-text">Fix: Zeitnähe-Prüfung beim Fahrtzweck</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 131</span>
+    <span class="build-info">Dezember 2026 · Build 132</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Zeitnähe-Prüfung erkannte spät nachgetragenen Fahrtzweck nicht:</strong> Bei automatisch erfassten Fahrten wird der Datensatz selbst sofort bei Fahrtende angelegt, nur der Fahrtzweck darf bis zu 7 Tage nachträglich eingetragen werden. Die Zeitnähe-Prüfung verglich bisher nur den Anlage-Zeitpunkt mit der Frist, nicht wann der Zweck selbst nachgetragen wurde. Das wird jetzt zusätzlich erkannt und vermerkt.</li>
+      <li><span class="badge-change">ÄNDERUNG</span> <strong>Hinweis zu Verpflegungspauschale:</strong> Beim Schalter für Abfahrt-/Ankunftszeiten im Fahrtenbuchmodus wird jetzt erklärt, dass diese Uhrzeiten zwar fürs Fahrtenbuch nicht vorgeschrieben sind, aber für eine zusätzlich geltend gemachte Verpflegungspauschale gebraucht werden.</li>
       <li><span class="badge-new">NEU</span> <strong>Kurze Zwischenstopps werden automatisch zusammengeführt:</strong> Bei automatisch erfassten Fahrten (CarPlay, Kurzbefehl, iBeacon, GPS-light, Apple Watch) wurde bisher für jede Unterbrechung eine eigene Mini-Fahrt gespeichert, etwa bei mehreren kurzen Halten hintereinander. Beginnt eine neue automatische Fahrt innerhalb von 5 Minuten nach dem Ende der vorherigen, werden beide jetzt automatisch zu einer Fahrt zusammengeführt, solange die vorherige noch nicht überprüft wurde.</li>
       <li><span class="badge-new">NEU</span> <strong>Nähe-Prüfung für iBeacon-Automatik:</strong> Zusätzlicher, optionaler Schalter unter Einstellungen → iBeacon-Automatik für Fälle, in denen der Beacon auch bei minimaler Sendeleistung noch über die Autogrenzen hinaus erkannt wird (z. B. Auto direkt vor dem Haus). Ist er aktiviert, wird beim Betreten der Beacon-Reichweite zunächst kurz geprüft, ob sich das iPhone wirklich in unmittelbarer Nähe befindet, bevor überhaupt auf Bewegung gewartet wird.</li>
       <li><span class="badge-new">NEU</span> <strong>iBeacon-Automatik:</strong> Für Autos ohne CarPlay kann jetzt zusätzlich zur Bluetooth-Kurzbefehl-Automation ein Batterie-iBeacon im Auto Fahrten automatisch starten/stoppen. Einrichtung unter Einstellungen → iBeacon-Automatik (UUID, optional Major/Minor). Gestartet wird erst, wenn nach dem Einsteigen auch tatsächlich Bewegung gemessen wird, Verlassen stoppt mit kurzer Gnadenfrist gegen Signal-Flackern. Läuft parallel zu CarPlay und Bluetooth-Kurzbefehl.</li>

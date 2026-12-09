@@ -921,13 +921,40 @@ class DataStore: ObservableObject {
     /// GoBD-Zeitnähe-Prüfung: eine Fahrt muss spätestens 7 Kalendertage nach Fahrtende erfasst
     /// sein. Nutzt den "angelegt"-Zeitstempel aus dem Änderungsprotokoll (unabhängig vom frei
     /// editierbaren `trip.date`) – ohne Log-Eintrag (Fahrt entstand vor Aktivierung des Modus,
-    /// oder Modus aktuell aus) ist keine Aussage möglich, dann `false`.
+    /// oder Modus aktuell aus) ist keine Aussage möglich, dann `false`. Zusätzlich auch spät
+    /// nachgetragen, wenn bei einer automatisch erfassten (GPS-)Fahrt zwar der Datensatz selbst
+    /// sofort angelegt wurde, der Fahrtzweck aber erst nach Ablauf der Frist nachgetragen wurde
+    /// (siehe `wasPurposeAddedLate`) – rechtlich darf bei automatischer Erfassung von Datum,
+    /// Kilometerstand und Ziel nur der Zweck bis zu 7 Tage nachträglich eingetragen werden.
     func wasCreatedLate(_ trip: Trip, thresholdDays: Int = 7) -> Bool {
-        guard let created = changeLog.first(where: {
+        if let created = changeLog.first(where: {
             $0.entityType == .trip && $0.entityID == trip.id && $0.changeType == .created
-        }) else { return false }
-        let days = Calendar.current.dateComponents([.day], from: trip.date, to: created.timestamp).day ?? 0
-        return days > thresholdDays
+        }) {
+            let days = Calendar.current.dateComponents([.day], from: trip.date, to: created.timestamp).day ?? 0
+            if days > thresholdDays { return true }
+        }
+        return wasPurposeAddedLate(trip, thresholdDays: thresholdDays)
+    }
+
+    /// Prüft speziell für automatisch erfasste (GPS-)Fahrten, ob der Fahrtzweck erst nach
+    /// Ablauf der Zeitnähe-Frist nachgetragen wurde – gesucht wird der erste Änderungseintrag,
+    /// bei dem der Zweck von leer auf nicht leer wechselt, unabhängig davon, wann der
+    /// Datensatz selbst angelegt wurde (bei GPS-Fahrten immer sofort, siehe `AutoTripMerge`).
+    private func wasPurposeAddedLate(_ trip: Trip, thresholdDays: Int) -> Bool {
+        guard trip.note.contains("GPS"), !trip.purpose.isEmpty else { return false }
+        let updates = changeLog
+            .filter { $0.entityType == .trip && $0.entityID == trip.id && $0.changeType == .updated }
+            .sorted { $0.timestamp < $1.timestamp }
+        for entry in updates {
+            guard let beforeData = entry.snapshotBefore, let afterData = entry.snapshotAfter,
+                  let before = try? JSONDecoder().decode(Trip.self, from: beforeData),
+                  let after  = try? JSONDecoder().decode(Trip.self, from: afterData) else { continue }
+            if before.purpose.isEmpty && !after.purpose.isEmpty {
+                let days = Calendar.current.dateComponents([.day], from: trip.date, to: entry.timestamp).day ?? 0
+                return days > thresholdDays
+            }
+        }
+        return false
     }
 
     /// Zeitstempel der ursprünglichen Eintragung einer Fahrt, für den eigenständigen

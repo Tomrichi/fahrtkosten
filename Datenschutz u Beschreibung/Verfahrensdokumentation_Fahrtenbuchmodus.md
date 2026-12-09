@@ -32,7 +32,11 @@ verpflichtend, nicht nur die gefahrene Strecke.
 - **Zeitnähe-Prüfung:** Eine Fahrt muss spätestens sieben Kalendertage nach Fahrtende
   erfasst werden; der Zeitpunkt der Ersterfassung wird unabhängig vom frei editierbaren
   Fahrtdatum im Änderungsprotokoll festgehalten und bei verspäteter Erfassung in Export und
-  Anzeige kenntlich gemacht.
+  Anzeige kenntlich gemacht. Bei automatisch erfassten Fahrten (CarPlay, Kurzbefehl, iBeacon,
+  GPS-light, Apple Watch), bei denen Datum, Kilometerstand und Fahrtziel bereits automatisch
+  bei Fahrtende festgehalten werden, prüft die App zusätzlich eigenständig, ob der
+  nachgetragene Fahrtzweck selbst innerhalb der sieben Kalendertage eingetragen wurde, und
+  nicht nur, wann der Datensatz als solcher angelegt wurde.
 
 ## 3. Protokollierung von Änderungen
 

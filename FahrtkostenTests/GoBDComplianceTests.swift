@@ -72,4 +72,66 @@ final class GoBDComplianceTests: XCTestCase {
         )]
         XCTAssertTrue(store.wasCreatedLate(trip))
     }
+
+    // MARK: - wasPurposeAddedLate (GPS-Fahrten: Zweck darf nur 7 Tage nachträglich eingetragen werden)
+
+    private func gpsTrip(id: UUID, date: Date, purpose: String) -> Trip {
+        Trip(id: id, from: "A", to: "B", date: date, km: 10, note: "GPS via Kurzbefehl", purpose: purpose)
+    }
+
+    func testNotLateWhenPurposeAddedWithinThreshold() {
+        let tripDate = Date().addingTimeInterval(-10 * 86400)
+        let id = UUID()
+        let before = gpsTrip(id: id, date: tripDate, purpose: "")
+        let after  = gpsTrip(id: id, date: tripDate, purpose: "Kundentermin")
+        store.changeLog = [
+            ChangeLogEntry(id: UUID(), entityType: .trip, entityID: id, changeType: .created,
+                           timestamp: tripDate, snapshotBefore: nil, snapshotAfter: nil,
+                           previousHash: "genesis", hash: "a"),
+            ChangeLogEntry(id: UUID(), entityType: .trip, entityID: id, changeType: .updated,
+                           timestamp: tripDate.addingTimeInterval(3 * 86400),
+                           snapshotBefore: try? JSONEncoder().encode(before),
+                           snapshotAfter:  try? JSONEncoder().encode(after),
+                           previousHash: "a", hash: "b")
+        ]
+        XCTAssertFalse(store.wasCreatedLate(after))
+    }
+
+    func testLateWhenPurposeAddedAfterThreshold() {
+        let tripDate = Date().addingTimeInterval(-20 * 86400)
+        let id = UUID()
+        let before = gpsTrip(id: id, date: tripDate, purpose: "")
+        let after  = gpsTrip(id: id, date: tripDate, purpose: "Kundentermin")
+        store.changeLog = [
+            ChangeLogEntry(id: UUID(), entityType: .trip, entityID: id, changeType: .created,
+                           timestamp: tripDate, snapshotBefore: nil, snapshotAfter: nil,
+                           previousHash: "genesis", hash: "a"),
+            ChangeLogEntry(id: UUID(), entityType: .trip, entityID: id, changeType: .updated,
+                           timestamp: tripDate.addingTimeInterval(15 * 86400),
+                           snapshotBefore: try? JSONEncoder().encode(before),
+                           snapshotAfter:  try? JSONEncoder().encode(after),
+                           previousHash: "a", hash: "b")
+        ]
+        XCTAssertTrue(store.wasCreatedLate(after))
+    }
+
+    func testNotLateForManuallyEnteredTripWithLatePurposeChange() {
+        // Nur bei automatisch erfassten (GPS-)Fahrten gilt die Ausnahme für den Zweck – eine
+        // rein manuell eingetragene Fahrt muss weiterhin als Ganzes zeitnah erfasst sein.
+        let tripDate = Date().addingTimeInterval(-20 * 86400)
+        let id = UUID()
+        let before = Trip(id: id, from: "A", to: "B", date: tripDate, km: 10, note: "", purpose: "")
+        let after  = Trip(id: id, from: "A", to: "B", date: tripDate, km: 10, note: "", purpose: "Kundentermin")
+        store.changeLog = [
+            ChangeLogEntry(id: UUID(), entityType: .trip, entityID: id, changeType: .created,
+                           timestamp: tripDate, snapshotBefore: nil, snapshotAfter: nil,
+                           previousHash: "genesis", hash: "a"),
+            ChangeLogEntry(id: UUID(), entityType: .trip, entityID: id, changeType: .updated,
+                           timestamp: tripDate.addingTimeInterval(15 * 86400),
+                           snapshotBefore: try? JSONEncoder().encode(before),
+                           snapshotAfter:  try? JSONEncoder().encode(after),
+                           previousHash: "a", hash: "b")
+        ]
+        XCTAssertFalse(store.wasCreatedLate(after))
+    }
 }

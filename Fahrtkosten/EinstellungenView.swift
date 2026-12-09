@@ -619,7 +619,7 @@ struct EinstellungenView: View {
                     Toggle(isOn: $fahrtenbuchZeigeUhrzeiten) {
                         Label("Abfahrt-/Ankunftszeiten erfassen", systemImage: "clock")
                     }
-                    Text("Standardmäßig zählen im Fahrtenbuchmodus nur die Kilometer, keine Uhrzeiten – weder in der Fahrten-Liste noch im Formular. Hier lässt sich das bei Bedarf wieder einschalten, z. B. wenn genaue Abfahrt-/Ankunftszeiten für andere Zwecke gebraucht werden.")
+                    Text("Standardmäßig zählen im Fahrtenbuchmodus nur die Kilometer, keine Uhrzeiten – weder in der Fahrten-Liste noch im Formular. Für das Fahrtenbuch selbst sind Uhrzeiten nicht vorgeschrieben. Wer aber zusätzlich Verpflegungspauschale über die Abwesenheitszeit geltend machen möchte, braucht dafür Abfahrt und Ankunft und sollte diesen Schalter einschalten.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 NavigationLink {
