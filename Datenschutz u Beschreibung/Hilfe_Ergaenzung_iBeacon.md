@@ -32,18 +32,16 @@ solltest:
 Fahrtkosten selbst verkauft keine Hardware und übernimmt dafür auch keine Garantie, das bleibt
 ein ganz normaler Elektronik-Kauf bei einem Händler deiner Wahl.
 
-**Getestete Empfehlung:** Der **LinTech Bluetooth Smart Beacon** funktioniert nachweislich mit
-Fahrtkosten, erhältlich als Batterie-Variante (kompakt, kein Kabel, Batterielaufzeit mehrere
-Monate bis Jahre) oder als USB-Variante (dauerhaft über einen USB-Anschluss im Auto versorgt,
-kein Batteriewechsel nötig). Beide Varianten senden ab Werk zunächst in einem
-herstellereigenen Format und müssen einmalig über die zugehörige LinTech-App in den
-„iBeacon"-Modus umgeschaltet werden, eine kurze Anleitung dazu liegt dem Beacon bei.
+**Getestete Empfehlung:** Der **LinTech Bluetooth Smart Beacon** (Batterie-Variante, kompakt,
+kein Kabel, Batterielaufzeit mehrere Monate bis Jahre) funktioniert nachweislich mit
+Fahrtkosten. Er sendet ab Werk zunächst in einem herstellereigenen Format und muss einmalig
+über die zugehörige LinTech-App in den „iBeacon"-Modus umgeschaltet werden, eine kurze
+Anleitung dazu liegt dem Beacon bei.
 
-<!-- Amazon-Partnerlinks: -->
+<!-- Amazon-Partnerlink: -->
 - LinTech Bluetooth Smart Beacon, Batterie-Variante: https://link.amazon/B0h9QTo26
-- LinTech Bluetooth Smart Beacon, USB-Variante: [Partnerlink einfügen]
 
-*(Partnerlinks, kein eigener Verkauf: Fahrtkosten erhält bei einem Kauf über diese Links eine
+*(Partnerlink, kein eigener Verkauf: Fahrtkosten erhält bei einem Kauf über diesen Link eine
 kleine Provision, der Kauf selbst läuft über den Händler, nicht über Fahrtkosten.)*
 
 ### Einmalige Einrichtung
@@ -96,5 +94,5 @@ dabei tatsächlich Bewegung erkannt wird.
 den gängigen Elektronikhändlern erhältlich ist. Wichtig ist nur, dass er im Apple-iBeacon-
 Format senden kann (notfalls über die Hersteller-App umstellbar) und seine UUID in dieser App
 ablesbar ist. Fahrtkosten verkauft selbst keine Hardware dazu. Mit dem **LinTech Bluetooth
-Smart Beacon** (Batterie- oder USB-Variante) wurde die Automatik erfolgreich getestet, Links
-dazu weiter oben im Abschnitt „Welchen iBeacon brauche ich?".
+Smart Beacon** (Batterie-Variante) wurde die Automatik erfolgreich getestet, Link dazu weiter
+oben im Abschnitt „Welchen iBeacon brauche ich?".
