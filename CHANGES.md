@@ -2,7 +2,7 @@
 
 ---
 
-## Version 1.17.54 Build 135 (Dezember 2026)
+## Version 1.17.54 Build 136 (Dezember 2026)
 
 - **Neu: Fahrtenbuch Plus als eigenes Abo** – Der Fahrtenbuchmodus (Kilometerstand, Änderungsprotokoll, Hashkette) ist jetzt ein eigenes Abo "Fahrtenbuch Plus" (1,99 €/Monat oder 19,99 €/Jahr), unabhängig vom einmaligen Pro-Kauf. Pro deckt weiterhin GPS-Aufzeichnung, Export, Backup und CarPlay ab, aber nicht mehr den Fahrtenbuchmodus. Wer Pro bereits vor dem 21. Dezember 2026 gekauft hat, behält den Fahrtenbuchmodus unverändert und braucht kein zusätzliches Abo.
 

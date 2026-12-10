@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 135 – aktuell -->
+<!-- 1.17.54 Build 136 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1278,7 +1278,7 @@ let versionHistoryHTML_de = #"""
       </div>
       <div class="preview-text">Neu: Fahrtenbuch Plus als eigenes Abo</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 135</span>
+    <span class="build-info">Dezember 2026 · Build 136</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">

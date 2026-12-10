@@ -7,9 +7,8 @@ FAHRTEN
 • Einträge per Swipe oder Langdruck duplizieren
 
 GPS & CARPLAY
-• Hintergrund-Streckenaufzeichnung mit manueller Pause-Funktion für Zwischenstopps
+• Hintergrund-Streckenaufzeichnung mit intelligenter Pause- und Stopp-Automatik
 • CarPlay: GPS starten/stoppen direkt am Fahrzeugdisplay, Aufzeichnung stoppt automatisch beim Trennen der Verbindung
-• Auch ohne CarPlay: GPS per Kurzbefehle-Automation starten/stoppen, z. B. beim Verbinden/Trennen der Bluetooth-Freisprecheinrichtung des Autos
 • Live Activity & Dynamic Island zeigen die laufende Fahrt in Echtzeit
 • GPS einmal kostenlos testen, bevor Fahrtkosten Pro nötig wird
 
@@ -29,8 +28,8 @@ VERPFLEGUNG & ZULAGEN
 • 9 KFZ-Kostenkategorien: Werkstatt, Leasing, Versicherung, TÜV, Steuer, Reifen, Laden, Wäsche u. v. m.
 • Belege per Kamera, Foto oder PDF scannen – Betrag, Datum, Name per OCR automatisch erkannt
 
-FAHRTENBUCHMODUS (PRO)
-Für Privatnutzung eines Betriebsfahrzeugs: Kilometerstand statt nur Streckenlänge, Änderungsgrund bei jeder Korrektur, Storno statt Löschen, Abwesenheitszeit als durchgehende Spanne. Jede Änderung wird unveränderlich protokolliert: Hash-Kette, gerätegebundene Signatur (Secure Enclave) und zwei unabhängige amtliche Zeitstempel (freetsa.org, DFN-Verein). Automatische Rollback-Erkennung bei eingespielten alten Backups. Eigenständiger Fahrtenbuch-Export als PDF/CSV mit Kunde/Geschäftspartner, Kilometerstand und automatischer Prüfung der Kette. Backups sichern das komplette Änderungsprotokoll. Schließt die technischen Lücken, die ein Finanzamt typischerweise bemängelt – die steuerliche Anerkennung entscheidet im Einzelfall das zuständige Finanzamt.
+FAHRTENBUCH PLUS (Abo)
+Für Privatnutzung eines Betriebsfahrzeugs, als eigenständiges Abo unabhängig von Fahrtkosten Pro (1,99 €/Monat oder 19,99 €/Jahr): Kilometerstand statt nur Streckenlänge, Änderungsgrund bei jeder Korrektur, Storno statt Löschen, Abwesenheitszeit als durchgehende Spanne. Geschäftsfahrten mit privater Unterbrechung lassen sich als drei getrennte, zusammenhängende Einträge mit fortlaufendem Kilometerstand erfassen. Jede Änderung wird unveränderlich protokolliert: Hash-Kette, gerätegebundene Signatur (Secure Enclave) und zwei unabhängige amtliche Zeitstempel (freetsa.org, DFN-Verein). Automatische Rollback-Erkennung bei eingespielten alten Backups. Eigenständiger Fahrtenbuch-Export als PDF/CSV mit Kunde/Geschäftspartner, Kilometerstand und automatischer Prüfung der Kette. Backups sichern das komplette Änderungsprotokoll. Schließt die technischen Lücken, die ein Finanzamt typischerweise bemängelt – die steuerliche Anerkennung entscheidet im Einzelfall das zuständige Finanzamt.
 
 APPLE WATCH
 • Fahrten manuell oder per eigenem GPS direkt am Handgelenk starten und stoppen
