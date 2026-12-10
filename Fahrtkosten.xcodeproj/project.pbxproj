@@ -30,6 +30,8 @@
 		4A8674E52F82E6AC00885EED /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8674E42F82E6AC00885EED /* CarPlaySceneDelegate.swift */; };
 		4A8674E72F82E6AC00885EED /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8674E62F82E6AC00885EED /* FeedbackView.swift */; };
 		4A9BCCBD2FB23F9F00031673 /* FahrtenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9BCCBC2FB23F9F00031673 /* FahrtenView.swift */; };
+		29EC048633E4B745E6EB8876 /* MixedTripEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE991671D575EE374D063A8E /* MixedTripEntryView.swift */; };
+		6F77A456E276467CC7BBC0FC /* FahrtenbuchPlusUpgradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACFB8D3809D682C7B898C2E5 /* FahrtenbuchPlusUpgradeView.swift */; };
 		4AA4965F2F939FE000C0003B /* BackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA4965E2F939FE000C0003B /* BackupManager.swift */; };
 		4AAB58402FBE602F00B12F04 /* .storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4AAB583A2FBE602F00B12F04 /* .storyboard */; };
 		4AAB58412FBE602F00B12F04 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AAB583D2FBE602F00B12F04 /* ShareViewController.swift */; };
@@ -140,6 +142,8 @@
 		4A8674E42F82E6AC00885EED /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		4A8674E62F82E6AC00885EED /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		4A9BCCBC2FB23F9F00031673 /* FahrtenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FahrtenView.swift; sourceTree = "<group>"; };
+		AE991671D575EE374D063A8E /* MixedTripEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MixedTripEntryView.swift; sourceTree = "<group>"; };
+		ACFB8D3809D682C7B898C2E5 /* FahrtenbuchPlusUpgradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FahrtenbuchPlusUpgradeView.swift; sourceTree = "<group>"; };
 		4AA4965E2F939FE000C0003B /* BackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupManager.swift; sourceTree = "<group>"; };
 		4AAB58392FBE602F00B12F04 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = Base; path = Base.lproj/.storyboard; sourceTree = "<group>"; };
 		4AAB583B2FBE602F00B12F04 /* FahrtkostenShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FahrtkostenShareExtension.entitlements; sourceTree = "<group>"; };
@@ -277,6 +281,8 @@
 				4AE9A9452FB367AF003B89DF /* ActiveTripBanner.swift */,
 				4AE9A9462FB367AF003B89DF /* FahrtkostenIntents.swift */,
 				4A9BCCBC2FB23F9F00031673 /* FahrtenView.swift */,
+				AE991671D575EE374D063A8E /* MixedTripEntryView.swift */,
+				ACFB8D3809D682C7B898C2E5 /* FahrtenbuchPlusUpgradeView.swift */,
 				4AB1CC001FC0000000000000 /* GPSTrialSheet.swift */,
 				4A548D8E2F99748C00C96D88 /* ArbeitszeitView.swift */,
 				4A2B565D2F96D76A00FCED71 /* SplashScreenView.swift */,
@@ -630,6 +636,8 @@
 				4A8674D22F82E6AC00885EED /* DataStore.swift in Sources */,
 				4A8674D32F82E6AC00885EED /* MapsService.swift in Sources */,
 				4A9BCCBD2FB23F9F00031673 /* FahrtenView.swift in Sources */,
+				29EC048633E4B745E6EB8876 /* MixedTripEntryView.swift in Sources */,
+				6F77A456E276467CC7BBC0FC /* FahrtenbuchPlusUpgradeView.swift in Sources */,
 				4AB1CC001FC0000000000001 /* GPSTrialSheet.swift in Sources */,
 				4A8674D42F82E6AC00885EED /* Helpers.swift in Sources */,
 				4A8674D52F82E6AC00885EED /* ProManager.swift in Sources */,
@@ -754,7 +762,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 135;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -789,7 +797,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 135;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -823,7 +831,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = FahrtkostenShareExtension/FahrtkostenShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 135;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FahrtkostenShareExtension/Info.plist;
@@ -853,7 +861,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = FahrtkostenShareExtension/FahrtkostenShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 135;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FahrtkostenShareExtension/Info.plist;
@@ -1011,7 +1019,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Fahrtkosten/Fahrtkosten.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 135;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1050,7 +1058,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Fahrtkosten/Fahrtkosten.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 135;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1087,7 +1095,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = FahrtkostenWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 135;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FahrtkostenWidget/Info.plist;
@@ -1120,7 +1128,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = FahrtkostenWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 132;
+				CURRENT_PROJECT_VERSION = 135;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FahrtkostenWidget/Info.plist;

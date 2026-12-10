@@ -2,6 +2,20 @@
 
 ---
 
+## Version 1.17.54 Build 135 (Dezember 2026)
+
+- **Neu: Fahrtenbuch Plus als eigenes Abo** – Der Fahrtenbuchmodus (Kilometerstand, Änderungsprotokoll, Hashkette) ist jetzt ein eigenes Abo "Fahrtenbuch Plus" (1,99 €/Monat oder 19,99 €/Jahr), unabhängig vom einmaligen Pro-Kauf. Pro deckt weiterhin GPS-Aufzeichnung, Export, Backup und CarPlay ab, aber nicht mehr den Fahrtenbuchmodus. Wer Pro bereits vor dem 21. Dezember 2026 gekauft hat, behält den Fahrtenbuchmodus unverändert und braucht kein zusätzliches Abo.
+
+## Version 1.17.54 Build 134 (Dezember 2026)
+
+- **Neu: Geschäftsfahrt mit privater Unterbrechung korrekt erfassen** – Eine Geschäftsfahrt, die durch einen privaten Abstecher unterbrochen wird, muss laut Rechtslage als drei getrennte Fahrtenbuch-Einträge mit jeweils eigenem Kilometerstand erfasst werden, nicht als eine Zeile mit geschätztem Privatanteil. Neuer geführter Dialog „Fahrt mit privater Unterbrechung" (über das Menü in der Fahrten-Liste) führt durch alle drei Etappen (Hinfahrt geschäftlich, private Unterbrechung, Weiterfahrt geschäftlich) und legt am Ende automatisch drei zusammenhängende Fahrten mit fortlaufendem Kilometerstand an. Die alte „Gemischt"-Auswahl im normalen Fahrt-Formular ist für neue Fahrten entfernt, bereits bestehende Gemischt-Fahrten bleiben unverändert sichtbar, bearbeitbar und im Export wie bisher.
+- **Fix: Betragsanzeige in der Fahrten-Liste bei Privat-/Gemischt-Fahrten überhöht** – Zeilenbetrag und die Summe in der Kopfkarte rechneten mit der vollen Fahrtstrecke statt nur mit dem geschäftlichen Anteil. Export, Statistik und die eigentliche Erstattungssumme waren davon nicht betroffen, nur diese beiden Anzeigen.
+- **Fix: Jahresstatistik zählte Privat-Kilometer bei stornierten Fahrten falsch** – Die Aufteilung in geschäftlich/privat in der Jahres-Übersicht bildete den Privatanteil als Rest aus der Gesamtstrecke, die stornierte Fahrten mitzählte, während der geschäftliche Anteil sie korrekt ausschloss. Dadurch landete bei einer stornierten Privat-/Gemischt-Fahrt deren volle Strecke fälschlich im Privatanteil.
+
+## Version 1.17.54 Build 133 (Dezember 2026)
+
+- **Fix: iBeacon-Automatik beendete Fahrt fälschlich an der Ampel** – Nach Verlassen der Beacon-Reichweite wurde bisher nach einer festen Gnadenfrist von 25 Sekunden gestoppt. iOS drosselt das Bluetooth-Scannen im Hintergrund aber gerade dann stärker, wenn das Gerät als stillstehend erkannt wird, also ausgerechnet im Stand an einer Ampel, nicht beim Fahren. Dadurch konnte der Beacon länger als 25 Sekunden nicht erkannt werden, obwohl man die ganze Zeit im Auto saß, und die Fahrt wurde fälschlich beendet. Jetzt wird nach Verlassen der Region zunächst anhand eines echten Standort-Fixes geprüft, ob tatsächlich schon mehr als 100 Meter Abstand zum Fahrzeug besteht, bevor gestoppt wird. Erst wenn auch nach 3 Minuten kein größerer Abstand festgestellt werden kann, wird als Sicherheitsnetz trotzdem gestoppt.
+
 ## Version 1.17.54 Build 132 (Dezember 2026)
 
 - **Fix: Zeitnähe-Prüfung erkannte spät nachgetragenen Fahrtzweck nicht** – Bei automatisch erfassten Fahrten (CarPlay, Kurzbefehl, iBeacon, GPS-light, Apple Watch) wird der Datensatz selbst sofort bei Fahrtende angelegt, nur der Fahrtzweck darf laut Rechtslage bis zu 7 Tage nachträglich eingetragen werden. Die Zeitnähe-Prüfung verglich bisher nur den Anlage-Zeitpunkt des Datensatzes mit der Frist, nicht aber, wann der Zweck selbst nachgetragen wurde. Wird der Zweck einer automatisch erfassten Fahrt erst nach Ablauf der 7 Tage eingetragen, wird das jetzt ebenfalls als verspätet erkannt und in Anzeige und Export vermerkt.

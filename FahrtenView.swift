@@ -143,6 +143,7 @@ struct FahrtenView: View {
     @EnvironmentObject var proMgr: ProManager
 
     @State private var showAdd                  = false
+    @State private var showMixedTripEntry        = false
     @State private var editTrip: Trip?
     @State private var showGPSSheet             = false
     @State private var showRecurringManager     = false
@@ -377,7 +378,7 @@ struct FahrtenView: View {
                             color: .blue,
                             title: filterLabel,
                             countLabel: "\(filteredTrips.count) \(lm.t("trips.unit"))  ·  \(filteredTrips.reduce(0) { $0 + $1.km }.kmFormatted)",
-                            total: filteredTrips.reduce(0) { $0 + $1.km } * store.kmRate
+                            total: filteredTrips.reduce(0) { $0 + $1.businessKm } * store.kmRate
                         )
                         .listRowBackground(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -472,6 +473,12 @@ struct FahrtenView: View {
                             Label(lm.t("trips.form.new"), systemImage: "plus")
                         }
                         Button {
+                            AppLogger.shared.logTap("Private Unterbrechung (Menü)")
+                            showMixedTripEntry = true
+                        } label: {
+                            Label("Fahrt mit privater Unterbrechung", systemImage: "arrow.triangle.branch")
+                        }
+                        Button {
                             AppLogger.shared.logTap("GPS-Aufzeichnung (Menü)")
                             if isRunningOnMac { showGPSMacAlert = true }
                             else if proMgr.isPro { showGPSSheet = true }
@@ -504,6 +511,11 @@ struct FahrtenView: View {
             // Manuell hinzufügen
             .sheet(isPresented: $showAdd) {
                 TripFormView(mode: .add)
+            }
+            // Geschäftsfahrt mit privater Unterbrechung (3 getrennte Etappen)
+            .sheet(isPresented: $showMixedTripEntry) {
+                MixedTripEntryView()
+                    .environmentObject(store)
             }
             // Bearbeiten
             .sheet(item: $editTrip) { trip in
@@ -1034,7 +1046,7 @@ struct TripRow: View {
         var parts = ["Fahrt am \(dateStr), von \(trip.from) nach \(trip.to)"]
         parts.append(trip.km.kmFormatted)
         if let dur = trip.fahrzeitText ?? trip.durationText { parts.append(dur) }
-        parts.append("Erstattung \((trip.km * kmRate).euroFormatted)")
+        parts.append("Erstattung \((trip.businessKm * kmRate).euroFormatted)")
         if let fuelCost = trip.fuelCost {
             parts.append("Spritkosten \(String(format: "%.2f €", fuelCost))")
         }
@@ -1138,7 +1150,7 @@ struct TripRow: View {
 
             // Betrag rechts
             VStack(alignment: .trailing, spacing: 2) {
-                Text((trip.km * kmRate).euroFormatted)
+                Text((trip.businessKm * kmRate).euroFormatted)
                     .font(.system(size: 14, weight: .regular, design: .monospaced))
                     .foregroundStyle(Color.iosGreen)
                     .fixedSize()

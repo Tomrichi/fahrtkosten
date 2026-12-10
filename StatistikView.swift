@@ -81,7 +81,12 @@ struct StatistikView: View {
         let euro      = tripReimbursement(trips, rate: store.kmRate)
         let avgKm     = trips.isEmpty ? 0.0 : km / Double(trips.count)
         let kmBiz     = trips.filter { !$0.isStorno }.reduce(0) { $0 + $1.businessKm }
-        let kmPrivat  = km - kmBiz
+        // kmPrivat aus der stornofreien Gesamtstrecke ableiten, nicht aus `km` (das auch
+        // stornierte Fahrten enthält) – sonst landet bei einer stornierten gemischten/privaten
+        // Fahrt deren volle Strecke fälschlich im Privatanteil, obwohl `kmBiz` sie schon korrekt
+        // ausschließt.
+        let kmNonStorno = trips.filter { !$0.isStorno }.reduce(0) { $0 + $1.km }
+        let kmPrivat  = kmNonStorno - kmBiz
         let bizPct    = km > 0 ? kmBiz / km * 100 : 0
         let privatPct = km > 0 ? kmPrivat / km * 100 : 0
 

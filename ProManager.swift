@@ -7,12 +7,29 @@ class ProManager: ObservableObject {
     @Published var isPro: Bool = false
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
+    @Published var hasFahrtenbuchSubscription: Bool = false
+    @Published var proPurchaseDate: Date? = nil
 
     @Published var googleApiKey: String {
         didSet { UserDefaults.standard.set(googleApiKey, forKey: "googleApiKey") }
     }
 
     nonisolated static let productID = "Thomas.Fahrtkosten.pro"
+    nonisolated static let monthlyProductID = "Thomas.Fahrtkosten.fahrtenbuchplus.monat"
+    nonisolated static let yearlyProductID = "Thomas.Fahrtkosten.fahrtenbuchplus.jahr"
+
+    // ── Fahrtenbuch-Plus-Stichtag ────────────────────────────────────────────
+    // Pro und Fahrtenbuch Plus sind ab diesem Stichtag zwei getrennte Stufen: Pro deckt alles
+    // außer dem Fahrtenbuchmodus ab, Fahrtenbuch Plus schaltet ausschließlich den
+    // Fahrtenbuchmodus frei. Wer Pro vor diesem Zeitpunkt gekauft hat, behält den
+    // Fahrtenbuchmodus als Teil des bereits bezahlten Pro-Kaufs (Grandfathering), ohne Plus
+    // zusätzlich zu brauchen. Von Tom fix auf den 21.12.2026 gesetzt.
+    private nonisolated static let fahrtenbuchPlusCutoffDate: Date = {
+        var c = DateComponents()
+        c.year = 2026; c.month = 12; c.day = 21; c.hour = 23; c.minute = 59
+        c.timeZone = TimeZone(identifier: "Europe/Berlin")
+        return Calendar(identifier: .gregorian).date(from: c)!
+    }()
 
     // ── Grandfathering-Stichtag ─────────────────────────────────────────────
     // Alles, was VOR diesem Zeitpunkt aus dem App Store geladen wurde, war die
@@ -30,7 +47,17 @@ class ProManager: ObservableObject {
     // CFBundleVersion (Build-Nummer), nicht die Marketing-Version.
     private static let firstFreemiumBuild = 49
 
+    /// Reine Vergleichsfunktion, damit sich das Grandfathering ohne StoreKit testen lässt.
+    nonisolated static func fahrtenbuchAccessGranted(hasSubscription: Bool, proPurchaseDate: Date?) -> Bool {
+        hasSubscription || (proPurchaseDate.map { $0 < fahrtenbuchPlusCutoffDate } ?? false)
+    }
+
+    var fahrtenbuchAccessGranted: Bool {
+        Self.fahrtenbuchAccessGranted(hasSubscription: hasFahrtenbuchSubscription, proPurchaseDate: proPurchaseDate)
+    }
+
     private static let legacyKey = "legacyPurchaser"
+    private static let legacyPurchaseDateKey = "legacyPurchaseDate"
     private var updates: Task<Void, Never>? = nil
 
     init() {
@@ -60,59 +87,75 @@ class ProManager: ObservableObject {
         if Self.debugForcePro { isPro = true; return }
         #endif
         // 1. Bestandskäufer über App-Store-Kaufbeleg erkennen
-        if await checkLegacyPurchase() {
+        if let legacyDate = await checkLegacyPurchase() {
             isPro = true
+            proPurchaseDate = legacyDate
             return
         }
-        // 2. In-App-Kauf prüfen
+        // 2. In-App-Käufe prüfen (Pro + Fahrtenbuch Plus, unabhängig voneinander)
+        var foundPro = false
         for await result in Transaction.currentEntitlements {
-            if case .verified(let tx) = result, tx.productID == Self.productID {
-                isPro = true
-                return
+            guard case .verified(let tx) = result else { continue }
+            switch tx.productID {
+            case Self.productID:
+                foundPro = true
+                proPurchaseDate = tx.originalPurchaseDate
+            case Self.monthlyProductID, Self.yearlyProductID:
+                hasFahrtenbuchSubscription = true
+            default: break
             }
         }
-        // 3. Weder noch – aber ein einmal gesetztes Legacy-Flag bleibt bestehen
-        if !UserDefaults.standard.bool(forKey: Self.legacyKey) {
+        if foundPro {
+            isPro = true
+        } else if !UserDefaults.standard.bool(forKey: Self.legacyKey) {
+            // 3. Weder noch – aber ein einmal gesetztes Legacy-Flag bleibt bestehen
             isPro = false
         }
     }
 
     // ── Bestandskäufer-Prüfung (AppTransaction) ──────────────────────────────
-    /// Liefert true, wenn der Nutzer die App als Bezahl-App gekauft hat.
+    /// Liefert das Kaufdatum, wenn der Nutzer die App als Bezahl-App gekauft hat, sonst nil.
     /// Ergebnis wird in UserDefaults gecacht, damit spätere Starts auch offline
     /// funktionieren.
     @discardableResult
-    private func checkLegacyPurchase(refresh: Bool = false) async -> Bool {
-        if UserDefaults.standard.bool(forKey: Self.legacyKey) { return true }
+    private func checkLegacyPurchase(refresh: Bool = false) async -> Date? {
+        if UserDefaults.standard.bool(forKey: Self.legacyKey) {
+            return UserDefaults.standard.object(forKey: Self.legacyPurchaseDateKey) as? Date ?? .distantPast
+        }
 
         do {
             let result = refresh
                 ? try await AppTransaction.refresh()
                 : try await AppTransaction.shared
-            guard case .verified(let appTx) = result else { return false }
+            guard case .verified(let appTx) = result else { return nil }
 
             let boughtBeforeCutoff = appTx.originalPurchaseDate < Self.freemiumCutoffDate
             let boughtOnOldBuild = (Int(appTx.originalAppVersion) ?? Int.max) < Self.firstFreemiumBuild
 
             if boughtBeforeCutoff || boughtOnOldBuild {
                 UserDefaults.standard.set(true, forKey: Self.legacyKey)
-                return true
+                UserDefaults.standard.set(appTx.originalPurchaseDate, forKey: Self.legacyPurchaseDateKey)
+                return appTx.originalPurchaseDate
             }
         } catch {
             // Kein Beleg verfügbar (z.B. offline beim allerersten Start) –
             // Nutzer wird NICHT gesperrt-markiert, Prüfung läuft beim nächsten
             // Start / bei "Wiederherstellen" erneut.
         }
-        return false
+        return nil
     }
 
     // ── Kaufen ───────────────────────────────────────────────────────────────
     func purchase() async {
+        await purchase(productID: Self.productID)
+    }
+
+    func purchase(productID: String) async {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
         do {
-            let products = try await Product.products(for: [Self.productID])
+            let products = try await Product.products(for: [productID])
             guard let product = products.first else {
                 errorMessage = "Produkt nicht verfügbar."; return
             }
@@ -121,7 +164,7 @@ class ProManager: ObservableObject {
             case .success(let verification):
                 if case .verified(let tx) = verification {
                     await tx.finish()
-                    isPro = true
+                    apply(tx)
                 }
             case .userCancelled: break
             case .pending: errorMessage = "Zahlung ausstehend."
@@ -132,6 +175,17 @@ class ProManager: ObservableObject {
         }
     }
 
+    private func apply(_ tx: StoreKit.Transaction) {
+        switch tx.productID {
+        case Self.productID:
+            isPro = true
+            proPurchaseDate = tx.originalPurchaseDate
+        case Self.monthlyProductID, Self.yearlyProductID:
+            hasFahrtenbuchSubscription = true
+        default: break
+        }
+    }
+
     // ── Wiederherstellen ─────────────────────────────────────────────────────
     func restore() async {
         isLoading = true
@@ -139,14 +193,15 @@ class ProManager: ObservableObject {
         defer { isLoading = false }
 
         // Zuerst Bestandskäufer-Prüfung mit frischem Beleg vom App Store
-        if await checkLegacyPurchase(refresh: true) {
+        if let legacyDate = await checkLegacyPurchase(refresh: true) {
             isPro = true
+            proPurchaseDate = legacyDate
             return
         }
         do {
             try await AppStore.sync()
             await refreshStatus()
-            if !isPro { errorMessage = "Kein Kauf gefunden." }
+            if !isPro && !hasFahrtenbuchSubscription { errorMessage = "Kein Kauf gefunden." }
         } catch {
             errorMessage = "Fehler: \(error.localizedDescription)"
         }
@@ -155,9 +210,9 @@ class ProManager: ObservableObject {
     // ── Transaktions-Updates im Hintergrund ──────────────────────────────────
     private func listenForTransactions() -> Task<Void, Never> {
         Task.detached {
-            for await result in Transaction.updates {
-                if case .verified(let tx) = result, tx.productID == Self.productID {
-                    await MainActor.run { self.isPro = true }
+            for await result in StoreKit.Transaction.updates {
+                if case .verified(let tx) = result {
+                    await MainActor.run { self.apply(tx) }
                     await tx.finish()
                 }
             }

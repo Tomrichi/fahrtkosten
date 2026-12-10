@@ -509,11 +509,18 @@ final class LocationTracker: NSObject, ObservableObject {
     /// Wie lange nach Betreten der Beacon-Region auf eine Bewegungsbestätigung gewartet wird,
     /// bevor der Versuch aufgegeben wird (keine Fahrt gestartet).
     private static let beaconMovementTimeout: TimeInterval = 120
-    /// Gnadenfrist nach Verlassen der Beacon-Region, bevor die Fahrt tatsächlich gestoppt wird –
-    /// ein kurzes Signal-Flackern (z. B. beim Aussteigen, Tür zu) soll keine laufende Fahrt
-    /// vorzeitig beenden. Betritt das iPhone die Region währenddessen erneut, wird der geplante
-    /// Stopp verworfen.
-    private static let beaconExitGraceSeconds: TimeInterval = 25
+    /// Nach Verlassen der Beacon-Region wird nicht sofort gestoppt, sondern erst anhand des
+    /// tatsächlichen Abstands zum Fahrzeug entschieden – ein kurzes Signal-Flackern (z. B. an
+    /// der Ampel) soll keine laufende Fahrt vorzeitig beenden. Reine Zeitfenster waren dafür zu
+    /// unzuverlässig: iOS drosselt das Bluetooth-Scannen im Hintergrund gerade dann stärker,
+    /// wenn das Gerät als "stillstehend" gilt, also ausgerechnet im Stand an der Ampel, nicht
+    /// beim Fahren. Betritt das iPhone die Region währenddessen erneut, wird der geplante Stopp
+    /// verworfen.
+    private static let beaconExitDistanceThreshold: CLLocationDistance = 100   // Meter
+    private static let beaconExitCheckDelay: TimeInterval = 60   // bis zur ersten Abstandsprüfung
+    /// Sicherheitsnetz: spätestens nach dieser Zeit wird so oder so gestoppt, auch ohne
+    /// verlässlichen Standort-Fix (z. B. Tiefgarage) oder bei dauerhaft zu geringem Abstand.
+    private static let beaconExitMaxGraceSeconds: TimeInterval = 180
     /// Zeitfenster für die optionale Nähe-Prüfung direkt nach Regionseintritt – bewusst kurz,
     /// da Ranging im Hintergrund nach einem Region-Enter nur für wenige Sekunden zuverlässig
     /// läuft, bevor iOS es wieder einstellt (anders als die durchgehende Standortaktualisierung
@@ -522,7 +529,7 @@ final class LocationTracker: NSObject, ObservableObject {
 
     private var beaconAwaitingMovementConfirmation = false
     private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
-    private var beaconExitConfirmWorkItem: DispatchWorkItem?
+    private var beaconExitPending = false
     private var beaconRangingTimeoutWorkItem: DispatchWorkItem?
     private var monitoredBeaconConstraint: CLBeaconIdentityConstraint?
 
@@ -564,8 +571,7 @@ final class LocationTracker: NSObject, ObservableObject {
     }
 
     private func handleBeaconEnter() {
-        beaconExitConfirmWorkItem?.cancel()
-        beaconExitConfirmWorkItem = nil
+        beaconExitPending = false
         guard !isActive, !isLightSessionActive, !beaconAwaitingMovementConfirmation,
               beaconRangingTimeoutWorkItem == nil else { return }
         if UserDefaults.standard.bool(forKey: "ibeaconProximityCheckEnabled"),
@@ -614,10 +620,12 @@ final class LocationTracker: NSObject, ObservableObject {
             return
         }
         guard isActive || isLightSessionActive else { return }
-        AppLogger.shared.log("iBeacon: Region verlassen, Stopp in \(Int(Self.beaconExitGraceSeconds))s, falls nicht erneut erkannt", level: .gps)
+        beaconExitPending = true
+        let exitLocation = manager.location
         let wasLight = isLightSessionActive
-        let item = DispatchWorkItem { [weak self] in
-            guard self != nil else { return }
+        AppLogger.shared.log("iBeacon: Region verlassen, prüfe in \(Int(Self.beaconExitCheckDelay))s den Abstand (Sicherheitsnetz nach \(Int(Self.beaconExitMaxGraceSeconds))s)", level: .gps)
+
+        func confirmStop() {
             Task {
                 if wasLight {
                     await LocationTracker.stopLightSessionAndSave(note: "GPS-Fahrt (iBeacon)")
@@ -626,8 +634,32 @@ final class LocationTracker: NSObject, ObservableObject {
                 }
             }
         }
-        beaconExitConfirmWorkItem = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitGraceSeconds, execute: item)
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitCheckDelay) { [weak self] in
+            guard let self, self.beaconExitPending else { return }
+            self.requestSingleFix(timeout: 10) { fix in
+                guard self.beaconExitPending else { return }
+                let stillNear: Bool
+                if let exitLocation, let fix {
+                    stillNear = fix.distance(from: exitLocation) < Self.beaconExitDistanceThreshold
+                } else {
+                    stillNear = true   // kein verlässlicher Fix, lieber bis zum Sicherheitsnetz warten
+                }
+                if stillNear {
+                    AppLogger.shared.log("iBeacon: noch unter \(Int(Self.beaconExitDistanceThreshold))m entfernt (oder kein Fix), warte auf Sicherheitsnetz", level: .gps)
+                    return
+                }
+                self.beaconExitPending = false
+                AppLogger.shared.log("iBeacon: Abstand zum Fahrzeug bestätigt, stoppe Fahrt", level: .gps)
+                confirmStop()
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitMaxGraceSeconds) { [weak self] in
+            guard let self, self.beaconExitPending else { return }
+            self.beaconExitPending = false
+            AppLogger.shared.log("iBeacon: Sicherheitsnetz nach \(Int(Self.beaconExitMaxGraceSeconds))s erreicht, stoppe Fahrt unabhängig vom Abstand", level: .gps)
+            confirmStop()
+        }
     }
 }
 

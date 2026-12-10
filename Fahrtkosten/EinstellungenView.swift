@@ -42,6 +42,7 @@ struct EinstellungenView: View {
     @State private var showBackupPicker     = false
     @State private var showBackupShareSheet = false
     @State private var showProUpgrade       = false
+    @State private var showFahrtenbuchPlusUpgrade = false
     @State private var showFeedback         = false
     @State private var showLogViewer        = false
     @State private var logClearConfirm      = false
@@ -187,6 +188,9 @@ struct EinstellungenView: View {
             }
             .sheet(isPresented: $showProUpgrade) {
                 ProUpgradeView().environmentObject(proMgr)
+            }
+            .sheet(isPresented: $showFahrtenbuchPlusUpgrade) {
+                FahrtenbuchPlusUpgradeView().environmentObject(proMgr)
             }
             .sheet(isPresented: $showBackupPicker) {
                 BackupImportPicker { url in
@@ -597,14 +601,14 @@ struct EinstellungenView: View {
                     get: { store.fahrtenbuchModusEnabled },
                     set: { newValue in
                         guard newValue else { store.fahrtenbuchModusEnabled = false; return }
-                        guard proMgr.isPro else { showProUpgrade = true; return }
+                        guard proMgr.fahrtenbuchAccessGranted else { showFahrtenbuchPlusUpgrade = true; return }
                         store.fahrtenbuchModusEnabled = true
                     }
                 )) {
                     HStack(spacing: 6) {
                         Label("Fahrtenbuchmodus aktivieren", systemImage: "lock.doc.fill")
-                        if !proMgr.isPro {
-                            Text("PRO")
+                        if !proMgr.fahrtenbuchAccessGranted {
+                            Text("PLUS")
                                 .font(.caption2.bold())
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(Color.orange)

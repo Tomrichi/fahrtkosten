@@ -129,6 +129,12 @@ struct ContentView: View {
             AppLogger.shared.logData("Pro-Status geändert: \(isPro ? "Pro" : "nicht Pro")")
             if isPro { store.enableSync() }
         }
+        .onChange(of: proMgr.fahrtenbuchAccessGranted) { _, granted in
+            if !granted && store.fahrtenbuchModusEnabled {
+                AppLogger.shared.logData("Fahrtenbuch-Plus-Zugriff verloren, Fahrtenbuchmodus deaktiviert")
+                store.fahrtenbuchModusEnabled = false
+            }
+        }
         .alert("Kilometerpauschale angehoben", isPresented: $showKmRateHinweis) {
             Button("Zu den Einstellungen") { settingsController.showSettings = true }
             Button("OK", role: .cancel) {}

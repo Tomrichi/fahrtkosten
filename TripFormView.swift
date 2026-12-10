@@ -481,21 +481,29 @@ struct TripFormView: View {
                         }
                         .buttonStyle(.plain)
 
-                        Button {
-                            tripArt = .gemischt
-                            isCommute = false
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "arrow.triangle.branch")
-                                Text("Gemischt")
-                                    .fontWeight(.semibold)
+                        // "Gemischt" (eine Zeile mit geschätztem Privatanteil) ist seit der
+                        // Umstellung auf die rechtlich korrekte 3-Etappen-Erfassung (siehe
+                        // MixedTripEntryView) für NEUE Fahrten nicht mehr wählbar – der Button
+                        // bleibt nur sichtbar, solange eine bereits bestehende Gemischt-Fahrt
+                        // bearbeitet wird, damit alte Daten weiterhin korrekt angezeigt und
+                        // gespeichert werden können.
+                        if tripArt == .gemischt {
+                            Button {
+                                tripArt = .gemischt
+                                isCommute = false
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "arrow.triangle.branch")
+                                    Text("Gemischt")
+                                        .fontWeight(.semibold)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(tripArt == .gemischt ? Color.teal : Color(.systemGray5))
+                                .foregroundColor(tripArt == .gemischt ? .white : Color(.label))
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(tripArt == .gemischt ? Color.teal : Color(.systemGray5))
-                            .foregroundColor(tripArt == .gemischt ? .white : Color(.label))
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .listRowInsets(EdgeInsets())

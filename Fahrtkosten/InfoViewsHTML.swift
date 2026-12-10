@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 132 – aktuell -->
+<!-- 1.17.54 Build 135 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,13 +1276,18 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Fix: Zeitnähe-Prüfung beim Fahrtzweck</div>
+      <div class="preview-text">Neu: Fahrtenbuch Plus als eigenes Abo</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 132</span>
+    <span class="build-info">Dezember 2026 · Build 135</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-new">NEU</span> <strong>Fahrtenbuch Plus als eigenes Abo:</strong> Der Fahrtenbuchmodus (Kilometerstand, Änderungsprotokoll, Hashkette) ist jetzt ein eigenes Abo "Fahrtenbuch Plus" (1,99 €/Monat oder 19,99 €/Jahr), unabhängig vom einmaligen Pro-Kauf. Pro deckt weiterhin GPS-Aufzeichnung, Export, Backup und CarPlay ab, aber nicht mehr den Fahrtenbuchmodus. Wer Pro bereits vor dem 21. Dezember 2026 gekauft hat, behält den Fahrtenbuchmodus unverändert und braucht kein zusätzliches Abo.</li>
+      <li><span class="badge-new">NEU</span> <strong>Geschäftsfahrt mit privater Unterbrechung korrekt erfassen:</strong> Eine Geschäftsfahrt, die durch einen privaten Abstecher unterbrochen wird, muss laut Rechtslage als drei getrennte Fahrtenbuch-Einträge mit jeweils eigenem Kilometerstand erfasst werden, nicht als eine Zeile mit geschätztem Privatanteil. Neuer geführter Dialog „Fahrt mit privater Unterbrechung" (über das Menü in der Fahrten-Liste) führt durch alle drei Etappen und legt am Ende automatisch drei zusammenhängende Fahrten mit fortlaufendem Kilometerstand an. Die alte „Gemischt"-Auswahl im normalen Fahrt-Formular ist für neue Fahrten entfernt, bestehende Gemischt-Fahrten bleiben unverändert erhalten.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Betragsanzeige in der Fahrten-Liste bei Privat-/Gemischt-Fahrten überhöht:</strong> Zeilenbetrag und Kopfkarte rechneten mit der vollen Fahrtstrecke statt nur mit dem geschäftlichen Anteil. Export, Statistik und die eigentliche Erstattungssumme waren davon nicht betroffen.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Jahresstatistik zählte Privat-Kilometer bei stornierten Fahrten falsch:</strong> Der Privatanteil in der Jahres-Übersicht wurde als Rest aus einer Gesamtstrecke gebildet, die stornierte Fahrten noch mitzählte, während der geschäftliche Anteil sie korrekt ausschloss.</li>
+      <li><span class="badge-fix">FIX</span> <strong>iBeacon-Automatik beendete Fahrt fälschlich an der Ampel:</strong> Nach Verlassen der Beacon-Reichweite wurde bisher nach einer festen Gnadenfrist von 25 Sekunden gestoppt. iOS drosselt das Bluetooth-Scannen im Hintergrund aber gerade dann stärker, wenn das Gerät als stillstehend erkannt wird, also ausgerechnet im Stand an einer Ampel. Jetzt wird nach Verlassen der Region zunächst anhand eines echten Standort-Fixes geprüft, ob tatsächlich mehr als 100 Meter Abstand zum Fahrzeug besteht, bevor gestoppt wird. Erst wenn auch nach 3 Minuten kein größerer Abstand festgestellt werden kann, wird als Sicherheitsnetz trotzdem gestoppt.</li>
       <li><span class="badge-fix">FIX</span> <strong>Zeitnähe-Prüfung erkannte spät nachgetragenen Fahrtzweck nicht:</strong> Bei automatisch erfassten Fahrten wird der Datensatz selbst sofort bei Fahrtende angelegt, nur der Fahrtzweck darf bis zu 7 Tage nachträglich eingetragen werden. Die Zeitnähe-Prüfung verglich bisher nur den Anlage-Zeitpunkt mit der Frist, nicht wann der Zweck selbst nachgetragen wurde. Das wird jetzt zusätzlich erkannt und vermerkt.</li>
       <li><span class="badge-change">ÄNDERUNG</span> <strong>Hinweis zu Verpflegungspauschale:</strong> Beim Schalter für Abfahrt-/Ankunftszeiten im Fahrtenbuchmodus wird jetzt erklärt, dass diese Uhrzeiten zwar fürs Fahrtenbuch nicht vorgeschrieben sind, aber für eine zusätzlich geltend gemachte Verpflegungspauschale gebraucht werden.</li>
       <li><span class="badge-new">NEU</span> <strong>Kurze Zwischenstopps werden automatisch zusammengeführt:</strong> Bei automatisch erfassten Fahrten (CarPlay, Kurzbefehl, iBeacon, GPS-light, Apple Watch) wurde bisher für jede Unterbrechung eine eigene Mini-Fahrt gespeichert, etwa bei mehreren kurzen Halten hintereinander. Beginnt eine neue automatische Fahrt innerhalb von 5 Minuten nach dem Ende der vorherigen, werden beide jetzt automatisch zu einer Fahrt zusammengeführt, solange die vorherige noch nicht überprüft wurde.</li>
