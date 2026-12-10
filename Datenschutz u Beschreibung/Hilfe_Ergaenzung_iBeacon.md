@@ -39,8 +39,8 @@ kein Batteriewechsel nötig). Beide Varianten senden ab Werk zunächst in einem
 herstellereigenen Format und müssen einmalig über die zugehörige LinTech-App in den
 „iBeacon"-Modus umgeschaltet werden, eine kurze Anleitung dazu liegt dem Beacon bei.
 
-<!-- Amazon-Partnerlinks einfügen, sobald im Partnerprogramm angelegt: -->
-- LinTech Bluetooth Smart Beacon, Batterie-Variante: [Partnerlink einfügen]
+<!-- Amazon-Partnerlinks: -->
+- LinTech Bluetooth Smart Beacon, Batterie-Variante: https://link.amazon/B0h9QTo26
 - LinTech Bluetooth Smart Beacon, USB-Variante: [Partnerlink einfügen]
 
 *(Partnerlinks, kein eigener Verkauf: Fahrtkosten erhält bei einem Kauf über diese Links eine
