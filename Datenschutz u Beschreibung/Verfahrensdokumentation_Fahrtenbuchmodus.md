@@ -12,7 +12,7 @@ ersetzt keine rechtliche Bewertung durch das zuständige Finanzamt im Einzelfall
 ## 1. Geltungsbereich
 
 Die hier beschriebenen Mechanismen greifen ausschließlich, wenn der **Fahrtenbuchmodus**
-(Einstellungen → Fahrtenbuchmodus, Fahrtkosten Pro) aktiviert ist. Ohne diesen Modus
+(Einstellungen → Fahrtenbuchmodus, Abo „Fahrtenbuch Plus") aktiviert ist. Ohne diesen Modus
 funktioniert die App als einfache Kilometer- und Spesenerfassung ohne die unten
 beschriebene Protokollierung.
 
