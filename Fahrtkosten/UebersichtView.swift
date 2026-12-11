@@ -46,6 +46,7 @@ struct UebersichtView: View {
     @AppStorage("uebersicht.zeitFilter") private var zeitFilter: ZeitFilter = .monat
     @State private var showExport         = false
     @State private var showProUpgrade     = false
+    @State private var showFahrtenbuchPlusUpgrade = false
     @State private var pdfPreviewItem    : PDFPreviewItem? = nil
     @State private var csvPreviewItem    : CSVPreviewItem? = nil
     @State private var showPDFDatePicker = false
@@ -109,18 +110,18 @@ struct UebersichtView: View {
                         }
                         if store.fahrtenbuchModusEnabled {
                             Button {
-                                guard proMgr.isPro else { showProUpgrade = true; return }
+                                guard proMgr.fahrtenbuchAccessGranted else { showFahrtenbuchPlusUpgrade = true; return }
                                 pdfExportDate = Date()
                                 showFahrtenbuchCSVDatePicker = true
                             } label: {
-                                Label(proMgr.isPro ? "Fahrtenbuch exportieren (CSV)" : "Fahrtenbuch exportieren (CSV) 🔒", systemImage: "tablecells")
+                                Label(proMgr.fahrtenbuchAccessGranted ? "Fahrtenbuch exportieren (CSV)" : "Fahrtenbuch exportieren (CSV) 🔒", systemImage: "tablecells")
                             }
                             Button {
-                                guard proMgr.isPro else { showProUpgrade = true; return }
+                                guard proMgr.fahrtenbuchAccessGranted else { showFahrtenbuchPlusUpgrade = true; return }
                                 pdfExportDate = Date()
                                 showFahrtenbuchPDFDatePicker = true
                             } label: {
-                                Label(proMgr.isPro ? "Fahrtenbuch exportieren (PDF)" : "Fahrtenbuch exportieren (PDF) 🔒", systemImage: "book.closed.fill")
+                                Label(proMgr.fahrtenbuchAccessGranted ? "Fahrtenbuch exportieren (PDF)" : "Fahrtenbuch exportieren (PDF) 🔒", systemImage: "book.closed.fill")
                             }
                         }
                     } label: {
@@ -139,6 +140,9 @@ struct UebersichtView: View {
             }
             .sheet(isPresented: $showProUpgrade) {
                 ProUpgradeView().environmentObject(proMgr)
+            }
+            .sheet(isPresented: $showFahrtenbuchPlusUpgrade) {
+                FahrtenbuchPlusUpgradeView().environmentObject(proMgr)
             }
             .sheet(isPresented: $showAddVerpflegungSpese) {
                 KFZKostenFormView(mode: .add, defaultKategorie: .verpflegung)

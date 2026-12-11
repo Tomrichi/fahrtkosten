@@ -130,9 +130,20 @@ struct ContentView: View {
             if isPro { store.enableSync() }
         }
         .onChange(of: proMgr.fahrtenbuchAccessGranted) { _, granted in
-            if !granted && store.fahrtenbuchModusEnabled {
+            guard !granted else { return }
+            if store.fahrtenbuchModusEnabled {
                 AppLogger.shared.logData("Fahrtenbuch-Plus-Zugriff verloren, Fahrtenbuchmodus deaktiviert")
                 store.fahrtenbuchModusEnabled = false
+            }
+            let ud = UserDefaults.standard
+            if ud.bool(forKey: "gpsLightModeEnabled") {
+                AppLogger.shared.logData("Fahrtenbuch-Plus-Zugriff verloren, GPS-light deaktiviert")
+                ud.set(false, forKey: "gpsLightModeEnabled")
+            }
+            if ud.bool(forKey: "ibeaconAutomatikEnabled") {
+                AppLogger.shared.logData("Fahrtenbuch-Plus-Zugriff verloren, iBeacon-Automatik deaktiviert")
+                ud.set(false, forKey: "ibeaconAutomatikEnabled")
+                LocationTracker.shared.updateBeaconMonitoring()
             }
         }
         .alert("Kilometerpauschale angehoben", isPresented: $showKmRateHinweis) {

@@ -56,10 +56,18 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             isRecording = false
         }
         if autoStart && !isRecording && !LocationTracker.shared.isLightSessionActive {
-            if UserDefaults.standard.bool(forKey: "gpsLightModeEnabled") {
-                startLightGPSFromCarPlay()
-            } else {
-                startGPSFromCarPlay()
+            // Automatischer GPS-Start per CarPlay ist Teil von Pro, wie der manuelle Start über
+            // die Fahrten-Liste. Lauscht asynchron, weil didConnect selbst nicht async ist.
+            Task {
+                guard await ProManager.proAccessGrantedStandalone() else {
+                    AppLogger.shared.log("CarPlay: automatischer GPS-Start übersprungen, kein Pro", level: .gps)
+                    return
+                }
+                if UserDefaults.standard.bool(forKey: "gpsLightModeEnabled") {
+                    startLightGPSFromCarPlay()
+                } else {
+                    startGPSFromCarPlay()
+                }
             }
         }
     }
@@ -258,8 +266,17 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
             let startItem = CPListItem(text: "GPS starten", detailText: nil, image: coloredSymbol("play.circle.fill", .systemGreen))
             startItem.handler = { [weak self] _, completion in
-                self?.startGPSFromCarPlay()
-                completion()
+                // Manueller Start am CarPlay-Display ist dieselbe Funktion wie die GPS-Kachel
+                // in der App – gleiche Pro-Pflicht, sonst wäre der Schalter in der App umgehbar.
+                Task {
+                    guard await ProManager.proAccessGrantedStandalone() else {
+                        AppLogger.shared.log("CarPlay: manueller GPS-Start übersprungen, kein Pro", level: .gps)
+                        completion()
+                        return
+                    }
+                    self?.startGPSFromCarPlay()
+                    completion()
+                }
             }
             listItems.append(startItem)
         }

@@ -238,7 +238,13 @@ struct EinstellungenView: View {
             Toggle(isOn: $carPlayAutoStartGPS) {
                 Label(lm.t("settings.gps.carplay"), systemImage: "car.fill")
             }
-            Toggle(isOn: $gpsLightModeEnabled) {
+            Toggle(isOn: Binding(
+                get: { gpsLightModeEnabled },
+                set: { newValue in
+                    guard !newValue || proMgr.fahrtenbuchAccessGranted else { showFahrtenbuchPlusUpgrade = true; return }
+                    gpsLightModeEnabled = newValue
+                }
+            )) {
                 Label("GPS-light für automatische Fahrten", systemImage: "bolt.fill")
             }
         } header: {
@@ -260,6 +266,7 @@ struct EinstellungenView: View {
                 Toggle(isOn: Binding(
                     get: { ibeaconAutomatikEnabled },
                     set: { newValue in
+                        guard !newValue || proMgr.fahrtenbuchAccessGranted else { showFahrtenbuchPlusUpgrade = true; return }
                         ibeaconAutomatikEnabled = newValue
                         if newValue { LocationTracker.shared.requestAlwaysAuthorizationIfNeeded() }
                         LocationTracker.shared.updateBeaconMonitoring()

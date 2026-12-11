@@ -187,6 +187,13 @@ struct GPSFahrtStartenIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         AppLogger.shared.log("Kurzbefehl: GPS-Fahrt starten aufgerufen", level: .gps)
 
+        // Automatischer Start per Kurzbefehl/Siri ist Teil von Fahrtenbuch Plus. Der normale
+        // manuelle Start über die Fahrten-Liste bleibt davon unberührt (eigene Pro-Prüfung dort).
+        guard await ProManager.fahrtenbuchPlusAccessGrantedStandalone() else {
+            AppLogger.shared.log("Kurzbefehl: GPS-Fahrt starten übersprungen, Fahrtenbuch Plus nicht aktiv", level: .gps)
+            return .result()
+        }
+
         if UserDefaults.standard.bool(forKey: "gpsLightModeEnabled") {
             let alreadyLight: Bool = await MainActor.run { LocationTracker.shared.isLightSessionActive }
             guard !alreadyLight else {

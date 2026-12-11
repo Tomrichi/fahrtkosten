@@ -56,8 +56,45 @@ class ProManager: ObservableObject {
         Self.fahrtenbuchAccessGranted(hasSubscription: hasFahrtenbuchSubscription, proPurchaseDate: proPurchaseDate)
     }
 
-    private static let legacyKey = "legacyPurchaser"
-    private static let legacyPurchaseDateKey = "legacyPurchaseDate"
+    // Nicht `private`, damit Kontexte außerhalb der View-Hierarchie (z. B. App-Intents, die
+    // ohne eine laufende ProManager-Instanz auskommen müssen) denselben Legacy-Status ohne
+    // doppelte String-Literale lesen können (siehe FahrtkostenIntents.swift).
+    nonisolated static let legacyKey = "legacyPurchaser"
+    nonisolated static let legacyPurchaseDateKey = "legacyPurchaseDate"
+
+    // ── Standalone-Zugriffsprüfungen ohne laufende Instanz ───────────────────
+    // App-Intents (Kurzbefehl-Automation) und CarPlaySceneDelegate laufen außerhalb der
+    // View-Hierarchie und haben keinen @EnvironmentObject-Zugriff auf eine ProManager-Instanz.
+    // `Transaction.currentEntitlements` lässt sich aber auch ohne laufende Instanz direkt
+    // abfragen (liest lokal, kein Netzwerk nötig) – gleiche Logik wie `refreshStatus()`, nur
+    // als reine, zustandslose Abfrage für solche Kontexte.
+    nonisolated static func proAccessGrantedStandalone() async -> Bool {
+        if UserDefaults.standard.bool(forKey: legacyKey) { return true }
+        for await result in StoreKit.Transaction.currentEntitlements {
+            guard case .verified(let tx) = result, tx.productID == productID else { continue }
+            return true
+        }
+        return false
+    }
+
+    nonisolated static func fahrtenbuchPlusAccessGrantedStandalone() async -> Bool {
+        if UserDefaults.standard.bool(forKey: legacyKey) {
+            let date = UserDefaults.standard.object(forKey: legacyPurchaseDateKey) as? Date
+            if fahrtenbuchAccessGranted(hasSubscription: false, proPurchaseDate: date) { return true }
+        }
+        var hasSubscription = false
+        var proPurchaseDate: Date? = nil
+        for await result in StoreKit.Transaction.currentEntitlements {
+            guard case .verified(let tx) = result else { continue }
+            switch tx.productID {
+            case productID: proPurchaseDate = tx.originalPurchaseDate
+            case monthlyProductID, yearlyProductID: hasSubscription = true
+            default: break
+            }
+        }
+        return fahrtenbuchAccessGranted(hasSubscription: hasSubscription, proPurchaseDate: proPurchaseDate)
+    }
+
     private var updates: Task<Void, Never>? = nil
 
     init() {
