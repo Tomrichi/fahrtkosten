@@ -2,6 +2,13 @@
 
 ---
 
+## Version 1.17.55 Build 138 (Dezember 2026)
+
+- **Geändert: Fahrtenbuch Plus statt Pro für GPS-light, Kurzbefehl- und iBeacon-Automatik** – GPS-light, die Kurzbefehl-Bluetooth-Automation, die iBeacon-Automatik sowie der eigenständige Fahrtenbuch-Export (CSV/PDF) benötigen jetzt Fahrtenbuch Plus statt Pro, passend zur Fahrtenbuchmodus-Monetarisierung. Der bisher komplett ungeprüfte automatische und manuelle GPS-Start über CarPlay ist jetzt wie der manuelle Start in der App an Pro gebunden.
+- **Fix: Verpflegungspauschale ab 24 Std. ohne Hoteleintrag** – Ohne passenden Übernachtungseintrag hat die App bei einer Abwesenheit über 24 Stunden unabhängig von der Stundenzahl immer nur den einfachen Tagessatz angesetzt, statt volle Tage mit dem vollen Tagessatz zu berücksichtigen. Jetzt korrekt mit vollen Tagessätzen plus angebrochenem Rest gerechnet.
+- **Fix: Über "Gesamtzeit manuell eingeben" erfasste Verpflegungseinträge verloren beim Bearbeiten ihre Dauer** – Öffnete man einen so erfassten Eintrag erneut, sprang die App in den normalen Beginn-Ende-Modus zurück, der nur mit Uhrzeiten ohne Datum rechnet – beim erneuten Speichern wurde die tatsächliche Dauer dadurch unbemerkt auf die reine Uhrzeitdifferenz zusammengestutzt. Der manuelle Modus wird jetzt beim Öffnen automatisch erkannt und wiederhergestellt.
+- **Neu: Nachträgliche Bearbeitung von Verpflegungseinträgen sichtbar markiert** – Einträge lassen sich weiterhin jederzeit nachträglich bearbeiten, zeigen danach aber ein "bearbeitet am" mit Datum in der Liste an.
+
 ## Version 1.17.55 Build 137 (Dezember 2026)
 
 - **Fix: GPS-Fahrt im Stau fälschlich unterbrochen** – Dauerte ein Stillstand (z. B. im Stau) länger als 5 Minuten, konnte eine automatische Automation (CarPlay/Kurzbefehl/iBeacon) die Fahrt zwischenzeitlich fälschlich beenden und neu starten, obwohl sich das Fahrzeug nicht bewegt hatte – es entstand eine zusätzliche 0-km-Fahrt mit Platzhaltern statt echter Adresse. Zwei getrennte Ursachen behoben: automatisch erfasste Fahrten werden jetzt auch über eine Lücke von bis zu einer Stunde hinweg zu einer Fahrt zusammengeführt, wenn Start- und Endposition eng beieinanderliegen; und bei Stillstand wird jetzt die tatsächlich ermittelte Adresse für Start und Ziel eingetragen, statt das Ziel als Platzhalter leer zu lassen.
