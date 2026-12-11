@@ -775,7 +775,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.17.54;
+				MARKETING_VERSION = 1.17.55;
 				PRODUCT_BUNDLE_IDENTIFIER = Thomas.Fahrtkosten.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -810,7 +810,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.17.54;
+				MARKETING_VERSION = 1.17.55;
 				PRODUCT_BUNDLE_IDENTIFIER = Thomas.Fahrtkosten.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -843,7 +843,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.17.54;
+				MARKETING_VERSION = 1.17.55;
 				PRODUCT_BUNDLE_IDENTIFIER = Thomas.Fahrtkosten.FahrtkostenShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -873,7 +873,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.17.54;
+				MARKETING_VERSION = 1.17.55;
 				PRODUCT_BUNDLE_IDENTIFIER = Thomas.Fahrtkosten.FahrtkostenShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1036,7 +1036,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.17.54;
+				MARKETING_VERSION = 1.17.55;
 				PRODUCT_BUNDLE_IDENTIFIER = Thomas.Fahrtkosten;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -1075,7 +1075,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.17.54;
+				MARKETING_VERSION = 1.17.55;
 				PRODUCT_BUNDLE_IDENTIFIER = Thomas.Fahrtkosten;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -1108,7 +1108,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.17.54;
+				MARKETING_VERSION = 1.17.55;
 				PRODUCT_BUNDLE_IDENTIFIER = Thomas.Fahrtkosten.FahrtkostenWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1141,7 +1141,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.17.54;
+				MARKETING_VERSION = 1.17.55;
 				PRODUCT_BUNDLE_IDENTIFIER = Thomas.Fahrtkosten.FahrtkostenWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

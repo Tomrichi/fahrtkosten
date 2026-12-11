@@ -988,7 +988,7 @@ let hilfeHTML = #"""
 
 <h1>Fahrtkosten</h1>
 <p class="subtitle">Dienstreisen professionell, korrekt &amp; steuerkonform abrechnen.</p>
-<p><span class="version">Version 1.17.54</span></p>
+<p><span class="version">Version 1.17.55</span></p>
 
 <p>Fahrtkosten ist dein digitaler Reisekostenassistent für iPhone, iPad und Mac. Die App erfasst alle erstattungsfähigen Kosten einer Dienstreise – Fahrten, Verpflegung, Übernachtungen und Fahrzeugkosten – an einem Ort, berechnet alles automatisch nach den aktuellen gesetzlichen Pauschalsätzen und erstellt auf Knopfdruck eine fertige Abrechnung.</p>
 
@@ -1182,7 +1182,7 @@ let hilfeHTML = #"""
   </div>
 </details>
 
-<p class="meta" style="margin-top:32px;">Fahrtkosten · Version 1.17.54 · Thomas Wagner · Dezember 2026<br>
+<p class="meta" style="margin-top:32px;">Fahrtkosten · Version 1.17.55 · Thomas Wagner · Dezember 2026<br>
 Kontakt: <a href="mailto:info@wagner-fahrtkosten.de">info@wagner-fahrtkosten.de</a></p>
 
 </body>
@@ -1268,12 +1268,12 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 137 – aktuell -->
+<!-- 1.17.55 Build 137 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.54
+        Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
       <div class="preview-text">Fix: GPS-Fahrt im Stau fälschlich unterbrochen</div>
