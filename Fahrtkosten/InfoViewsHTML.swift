@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.54 Build 136 – aktuell -->
+<!-- 1.17.54 Build 137 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,13 +1276,14 @@ let versionHistoryHTML_de = #"""
         Version 1.17.54
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Neu: Fahrtenbuch Plus als eigenes Abo</div>
+      <div class="preview-text">Fix: GPS-Fahrt im Stau fälschlich unterbrochen</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 136</span>
+    <span class="build-info">Dezember 2026 · Build 137</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-fix">FIX</span> <strong>GPS-Fahrt im Stau fälschlich unterbrochen:</strong> Dauerte ein Stillstand (z. B. im Stau) länger als 5 Minuten, konnte eine automatische Automation (CarPlay/Kurzbefehl/iBeacon) die Fahrt zwischenzeitlich fälschlich beenden und neu starten, obwohl sich das Fahrzeug nicht bewegt hatte – es entstand eine zusätzliche 0-km-Fahrt mit Platzhaltern statt echter Adresse. Automatisch erfasste Fahrten werden jetzt auch über eine Lücke von bis zu einer Stunde hinweg zusammengeführt, wenn Start- und Endposition eng beieinanderliegen, und bei Stillstand wird die tatsächlich ermittelte Adresse jetzt für Start und Ziel eingetragen statt als Platzhalter leer zu bleiben.</li>
       <li><span class="badge-new">NEU</span> <strong>Fahrtenbuch Plus als eigenes Abo:</strong> Der Fahrtenbuchmodus (Kilometerstand, Änderungsprotokoll, Hashkette) ist jetzt ein eigenes Abo "Fahrtenbuch Plus" (1,99 €/Monat oder 19,99 €/Jahr), unabhängig vom einmaligen Pro-Kauf. Pro deckt weiterhin GPS-Aufzeichnung, Export, Backup und CarPlay ab, aber nicht mehr den Fahrtenbuchmodus. Wer Pro bereits vor dem 21. Dezember 2026 gekauft hat, behält den Fahrtenbuchmodus unverändert und braucht kein zusätzliches Abo.</li>
       <li><span class="badge-new">NEU</span> <strong>Geschäftsfahrt mit privater Unterbrechung korrekt erfassen:</strong> Eine Geschäftsfahrt, die durch einen privaten Abstecher unterbrochen wird, muss laut Rechtslage als drei getrennte Fahrtenbuch-Einträge mit jeweils eigenem Kilometerstand erfasst werden, nicht als eine Zeile mit geschätztem Privatanteil. Neuer geführter Dialog „Fahrt mit privater Unterbrechung" (über das Menü in der Fahrten-Liste) führt durch alle drei Etappen und legt am Ende automatisch drei zusammenhängende Fahrten mit fortlaufendem Kilometerstand an. Die alte „Gemischt"-Auswahl im normalen Fahrt-Formular ist für neue Fahrten entfernt, bestehende Gemischt-Fahrten bleiben unverändert erhalten.</li>
       <li><span class="badge-fix">FIX</span> <strong>Betragsanzeige in der Fahrten-Liste bei Privat-/Gemischt-Fahrten überhöht:</strong> Zeilenbetrag und Kopfkarte rechneten mit der vollen Fahrtstrecke statt nur mit dem geschäftlichen Anteil. Export, Statistik und die eigentliche Erstattungssumme waren davon nicht betroffen.</li>

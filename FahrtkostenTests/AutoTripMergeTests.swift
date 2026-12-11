@@ -44,6 +44,46 @@ final class AutoTripMergeTests: XCTestCase {
         XCTAssertEqual(trips.count, 2)
     }
 
+    /// Stau/Stillstand: Automation stoppt und startet zwischenzeitlich fälschlich neu, obwohl
+    /// sich das Fahrzeug nicht von der Stelle bewegt hat – Lücke liegt über `gapThreshold`
+    /// (5 Min.), aber Start- und Endposition sind praktisch identisch. Kundenfeedback Tom,
+    /// 2026-12-11.
+    func testMergesAcrossLongGapWhenSameLocation() {
+        var trips = [Trip(
+            from: "A", to: "Stau", km: 1, note: "GPS via Kurzbefehl",
+            startTime: date(17, 0), endTime: date(17, 5),
+            routeCoordinatesEncoded: "48.00000,10.00000;48.00010,10.00010"
+        )]
+        let next = Trip(
+            from: "Stau", to: "C", km: 0, note: "GPS via Kurzbefehl",
+            startTime: date(17, 35), endTime: date(17, 36),
+            routeCoordinatesEncoded: "48.00011,10.00011;48.00012,10.00012"
+        )
+        AutoTripMerge.appendOrMerge(next, into: &trips)
+
+        XCTAssertEqual(trips.count, 1)
+        XCTAssertEqual(trips[0].to, "C")
+        XCTAssertEqual(trips[0].endTime, date(17, 36))
+    }
+
+    /// Großer Zeitabstand UND unterschiedlicher Ort (z. B. morgens und abends am selben
+    /// Wochentag, aber andere Strecke) darf weiterhin nicht zusammengeführt werden.
+    func testDoesNotMergeAcrossLongGapAtDifferentLocation() {
+        var trips = [Trip(
+            from: "A", to: "B", km: 1, note: "GPS via Kurzbefehl",
+            startTime: date(17, 0), endTime: date(17, 5),
+            routeCoordinatesEncoded: "48.00000,10.00000;48.00010,10.00010"
+        )]
+        let next = Trip(
+            from: "D", to: "E", km: 2, note: "GPS via Kurzbefehl",
+            startTime: date(17, 35), endTime: date(17, 45),
+            routeCoordinatesEncoded: "49.50000,11.50000;49.50010,11.50010"
+        )
+        AutoTripMerge.appendOrMerge(next, into: &trips)
+
+        XCTAssertEqual(trips.count, 2)
+    }
+
     func testDoesNotMergeIntoAlreadyReviewedTrip() {
         var reviewed = Trip(
             from: "A", to: "B", km: 1, note: "GPS via Kurzbefehl",

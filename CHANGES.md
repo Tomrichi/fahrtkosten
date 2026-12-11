@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.54 Build 137 (Dezember 2026)
+
+- **Fix: GPS-Fahrt im Stau fälschlich unterbrochen** – Dauerte ein Stillstand (z. B. im Stau) länger als 5 Minuten, konnte eine automatische Automation (CarPlay/Kurzbefehl/iBeacon) die Fahrt zwischenzeitlich fälschlich beenden und neu starten, obwohl sich das Fahrzeug nicht bewegt hatte – es entstand eine zusätzliche 0-km-Fahrt mit Platzhaltern statt echter Adresse. Zwei getrennte Ursachen behoben: automatisch erfasste Fahrten werden jetzt auch über eine Lücke von bis zu einer Stunde hinweg zu einer Fahrt zusammengeführt, wenn Start- und Endposition eng beieinanderliegen; und bei Stillstand wird jetzt die tatsächlich ermittelte Adresse für Start und Ziel eingetragen, statt das Ziel als Platzhalter leer zu lassen.
+
 ## Version 1.17.54 Build 136 (Dezember 2026)
 
 - **Neu: Fahrtenbuch Plus als eigenes Abo** – Der Fahrtenbuchmodus (Kilometerstand, Änderungsprotokoll, Hashkette) ist jetzt ein eigenes Abo "Fahrtenbuch Plus" (1,99 €/Monat oder 19,99 €/Jahr), unabhängig vom einmaligen Pro-Kauf. Pro deckt weiterhin GPS-Aufzeichnung, Export, Backup und CarPlay ab, aber nicht mehr den Fahrtenbuchmodus. Wer Pro bereits vor dem 21. Dezember 2026 gekauft hat, behält den Fahrtenbuchmodus unverändert und braucht kein zusätzliches Abo.

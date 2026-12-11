@@ -288,10 +288,14 @@ final class LocationTracker: NSObject, ObservableObject {
     private func geocodeSequential(start: CLLocation?, end: CLLocation?) async -> (String, String) {
         guard let startLoc = start else { return ("", "") }
         let fromAddr = await reverseGeocode(location: startLoc)
+        // Fahrzeug nicht bewegt (z. B. Stillstand im Stau) → Zielort ist derselbe Ort wie der
+        // Startort. Das muss trotzdem als Adresse eingetragen werden, statt leer zu bleiben
+        // (sonst bleibt "Zielort" als Platzhalter stehen, obwohl der Startort korrekt ermittelt
+        // werden konnte).
         guard let endLoc = end,
               abs(endLoc.coordinate.latitude  - startLoc.coordinate.latitude)  > 0.0001 ||
               abs(endLoc.coordinate.longitude - startLoc.coordinate.longitude) > 0.0001
-        else { return (fromAddr, "") }
+        else { return (fromAddr, fromAddr) }
         return (fromAddr, await reverseGeocode(location: endLoc))
     }
 
