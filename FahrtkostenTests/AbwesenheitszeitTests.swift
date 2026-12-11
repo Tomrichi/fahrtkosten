@@ -88,4 +88,54 @@ final class AbwesenheitszeitTests: XCTestCase {
         let end = date(2026, 11, 10, 17)
         XCTAssertEqual(rolledOverIfNeeded(end, after: start), end)
     }
+
+    // MARK: - Gesetzliche Pauschale ab 24 Std. ohne Hoteleintrag (Bug-Fix)
+    // Ohne passenden Hoteleintrag bleibt resolvedDayType bei .automatisch/.eintaegig – vor dem
+    // Fix blieb die Pauschale dort unabhängig von der Stundenzahl beim einfachen Tagessatz
+    // hängen, selbst bei einer über "Gesamtzeit manuell eingeben" erfassten, mehrtägigen
+    // Abwesenheit (z. B. 25,5 Std.).
+
+    func testLegalAllowanceAtOver24HoursAddsFullDayPlusRemainder() {
+        let meal = MealEntry(date: date(2026, 12, 10, 0), startTime: date(2026, 12, 10, 0),
+                              endTime: date(2026, 12, 11, 1, 30), note: "", region: .inland, excludeTrips: true)
+        // 25,5 Std.: 1 voller Tag (28 €) + angebrochener Rest (14 €) = 42 €, nicht nur 14 €.
+        let result = meal.legalAllowance(resolvedDayType: .automatisch, dayRate: 14, fullDayRate: 28, totalHours: 25.5)
+        XCTAssertEqual(result, 42.0, accuracy: 0.001)
+    }
+
+    func testLegalAllowanceAtExactly24HoursIsExactlyOneFullDay() {
+        let meal = MealEntry(date: date(2026, 12, 10, 0), startTime: date(2026, 12, 10, 0),
+                              endTime: date(2026, 12, 11, 0), note: "", region: .inland, excludeTrips: true)
+        let result = meal.legalAllowance(resolvedDayType: .automatisch, dayRate: 14, fullDayRate: 28, totalHours: 24.0)
+        XCTAssertEqual(result, 28.0, accuracy: 0.001)
+    }
+
+    func testLegalAllowanceUnder24HoursUnchanged() {
+        let meal = MealEntry(date: date(2026, 12, 10, 0), startTime: date(2026, 12, 10, 0),
+                              endTime: date(2026, 12, 10, 9), note: "", region: .inland, excludeTrips: true)
+        let result = meal.legalAllowance(resolvedDayType: .automatisch, dayRate: 14, fullDayRate: 28, totalHours: 9.0)
+        XCTAssertEqual(result, 14.0, accuracy: 0.001)
+    }
+
+    // MARK: - editedAt (Nachvollziehbarkeit nachträglicher Bearbeitung)
+
+    func testMealEntryEditedAtRoundTripsThroughCodable() throws {
+        var meal = MealEntry(date: date(2026, 12, 10, 0), startTime: date(2026, 12, 10, 0),
+                              endTime: date(2026, 12, 10, 9), note: "", region: .inland)
+        meal.editedAt = date(2026, 12, 11, 8)
+        let data = try JSONEncoder().encode(meal)
+        let decoded = try JSONDecoder().decode(MealEntry.self, from: data)
+        XCTAssertEqual(decoded.editedAt, meal.editedAt)
+    }
+
+    func testMealEntryDecodesOldDataWithoutEditedAtKey() throws {
+        let meal = MealEntry(date: date(2026, 12, 10, 0), startTime: date(2026, 12, 10, 0),
+                              endTime: date(2026, 12, 10, 9), note: "", region: .inland)
+        let data = try JSONEncoder().encode(meal)
+        var obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        obj.removeValue(forKey: "editedAt")
+        let strippedData = try JSONSerialization.data(withJSONObject: obj)
+        let decoded = try JSONDecoder().decode(MealEntry.self, from: strippedData)
+        XCTAssertNil(decoded.editedAt)
+    }
 }

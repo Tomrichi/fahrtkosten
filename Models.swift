@@ -371,11 +371,15 @@ struct MealEntry: Identifiable, Codable {
     var providedBreakfast: Bool = false
     var providedLunch:     Bool = false
     var providedDinner:    Bool = false
+    /// Zeitpunkt der letzten nachträglichen Bearbeitung (nicht der Ersterfassung) – rein
+    /// informativ zur Nachvollziehbarkeit, kein kryptografisches Änderungsprotokoll wie im
+    /// Fahrtenbuchmodus (das gilt nur für Trips/changeReason, nicht für Verpflegungseinträge).
+    var editedAt: Date? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, date, startTime, endTime, note, region, breakfastAmount, ownBreakfastAmount
         case pauseMinutes, excludeTrips, workedAtPlant, isHoliday, isTraining, weekendAwayOnly
-        case dayType, providedBreakfast, providedLunch, providedDinner
+        case dayType, providedBreakfast, providedLunch, providedDinner, editedAt
     }
     init(id: UUID = UUID(), date: Date, startTime: Date, endTime: Date, note: String,
          region: TravelRegion = .inland, breakfastAmount: Double = 0.0,
@@ -383,7 +387,8 @@ struct MealEntry: Identifiable, Codable {
          workedAtPlant: Bool = false, isHoliday: Bool = false, isTraining: Bool = false,
          weekendAwayOnly: Bool = false,
          dayType: DayType = .automatisch,
-         providedBreakfast: Bool = false, providedLunch: Bool = false, providedDinner: Bool = false) {
+         providedBreakfast: Bool = false, providedLunch: Bool = false, providedDinner: Bool = false,
+         editedAt: Date? = nil) {
         self.id = id; self.date = date; self.startTime = startTime; self.endTime = endTime
         self.note = note; self.region = region; self.breakfastAmount = breakfastAmount
         self.ownBreakfastAmount = ownBreakfastAmount; self.pauseMinutes = pauseMinutes
@@ -393,6 +398,7 @@ struct MealEntry: Identifiable, Codable {
         self.dayType = dayType
         self.providedBreakfast = providedBreakfast; self.providedLunch = providedLunch
         self.providedDinner = providedDinner
+        self.editedAt = editedAt
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -414,6 +420,7 @@ struct MealEntry: Identifiable, Codable {
         providedBreakfast = try c.decodeIfPresent(Bool.self, forKey: .providedBreakfast) ?? false
         providedLunch     = try c.decodeIfPresent(Bool.self, forKey: .providedLunch)     ?? false
         providedDinner    = try c.decodeIfPresent(Bool.self, forKey: .providedDinner)    ?? false
+        editedAt          = try c.decodeIfPresent(Date.self, forKey: .editedAt)
     }
 
     // Stunden ohne Pausenabzug (gesetzlicher Modus: Pausen zählen zur Abwesenheit)
@@ -451,7 +458,20 @@ struct MealEntry: Identifiable, Codable {
             switch resolvedDayType {
             case .anreisetag, .abreisetag: base = dayRate
             case .vollerTag:               base = fullDayRate
-            case .eintaegig, .automatisch: base = h > 8 ? dayRate : 0
+            case .eintaegig, .automatisch:
+                // Ohne passenden Hoteleintrag lässt sich eine einzelne Tagesart nicht auflösen
+                // (siehe resolvedDayType). Ab 24 Std. ist die Abwesenheit aber zwangsläufig
+                // keine eintägige Reise mehr, auch ohne Übernachtungseintrag – jede volle
+                // 24-Std.-Spanne zählt als voller Tag, der angebrochene Rest wie ein An-/
+                // Abreisetag (14 €, unabhängig von dessen Stundenzahl), statt weiterhin nur
+                // den einfachen Satz für die gesamte Abwesenheit anzusetzen.
+                if h >= 24 {
+                    let wholeDays = Int(h / 24)
+                    let remainder = h - Double(wholeDays) * 24
+                    base = Double(wholeDays) * fullDayRate + (remainder > 0 ? dayRate : 0)
+                } else {
+                    base = h > 8 ? dayRate : 0
+                }
             }
         }
         let deduction = (providedBreakfast ? fullDayRate * 0.20 : 0)
@@ -467,6 +487,7 @@ struct MealEntry: Identifiable, Codable {
         case .abreisetag:  return "Abreisetag"
         case .vollerTag:   return "Voller Tag"
         case .eintaegig, .automatisch:
+            if h >= 24 { return "> 24 h" }
             return h > 8 ? "> 8 h" : "bis 8 h"
         }
     }

@@ -974,6 +974,21 @@ struct MealFormView: View {
             breakfastChecked    = m.breakfastAmount > 0
             pauseMinutes        = m.pauseMinutes
             includeTodaysTrips  = !m.excludeTrips
+            // Die Beginn-/Ende-Picker zeigen nur Uhrzeiten ohne Datum und können über
+            // anchoredToFormDate/rolledOverIfNeeded höchstens einen einmaligen Tagessprung
+            // abbilden. Lässt sich die real gespeicherte Dauer damit nicht mehr exakt
+            // rekonstruieren (z. B. eine über "Gesamtzeit manuell eingeben" erfasste, mehr als
+            // 24-stündige Abwesenheit), würde ein erneutes Öffnen zum Bearbeiten die Dauer sonst
+            // unbemerkt auf die Differenz der reinen Uhrzeiten zusammenstutzen. Der manuelle
+            // Modus wird deshalb automatisch wiederhergestellt, sobald das passiert.
+            let realDuration = m.endTime.timeIntervalSince(m.startTime)
+            let anchoredStart = anchoredToFormDate(m.startTime)
+            let reconstructedEnd = rolledOverIfNeeded(anchoredToFormDate(m.endTime), after: anchoredStart)
+            let reconstructedDuration = reconstructedEnd.timeIntervalSince(anchoredStart)
+            if abs(realDuration - reconstructedDuration) > 60 {
+                useManualHours = true
+                manualHoursStr = String(format: "%.2f", realDuration / 3600).replacingOccurrences(of: ".", with: ",")
+            }
             workedAtPlant       = m.workedAtPlant
             isHoliday           = m.isHoliday
             isTraining          = m.isTraining
@@ -1022,7 +1037,10 @@ struct MealFormView: View {
                              workedAtPlant: workedAtPlant, isHoliday: isHoliday, isTraining: isTraining,
                              weekendAwayOnly: weekendReason == .awayOnly,
                              dayType: dayType,
-                             providedBreakfast: providedBreakfast, providedLunch: providedLunch, providedDinner: providedDinner)
+                             providedBreakfast: providedBreakfast, providedLunch: providedLunch, providedDinner: providedDinner,
+                             // Nachträgliche Bearbeitung eines bestehenden Eintrags nachvollziehbar
+                             // markieren, ohne eine neue Erfassung dadurch als "bearbeitet" zu zeigen.
+                             editedAt: isEdit ? Date() : editingMeal?.editedAt)
         if isEdit {
             store.updateMeal(meal)
             AppLogger.shared.log("Verpflegung aktualisiert: \(meal.date.shortDate), \(meal.startTime.timeOnly)–\(meal.endTime.timeOnly)", level: .store)

@@ -564,6 +564,10 @@ struct ArbeitszeitRow: View {
                             Text("· 📅 Lohn +\(wochenendzulage.euroFormatted)")
                                 .foregroundColor(.blue)
                         }
+                        if let editedAt = meal.editedAt {
+                            Text("· bearbeitet \(editedAt.shortDate)")
+                                .foregroundColor(.secondary)
+                        }
                     }
                     .font(.caption)
                 }
