@@ -337,11 +337,12 @@ final class LocationTracker: NSObject, ObservableObject {
     // Direktes Speichern unabhängig von einer laufenden FahrtenView-Instanz – gleiches Prinzip
     // wie CarPlayDataAccess.saveTrip/IntentDataAccess.appendTrip, hier dupliziert, weil beide
     // dort `private` und nicht von hier aus erreichbar sind.
+    @discardableResult
     private static func saveAutoStoppedTrip(
         from: String, to: String, km: Double,
         startDate: Date?, endDate: Date, routeCoordinates: [CLLocationCoordinate2D],
         note: String = "GPS-Fahrt (automatisch nach Pause gestoppt)"
-    ) {
+    ) -> UUID {
         let start = startDate ?? endDate
         var trip = Trip(
             from: from.isEmpty ? "Startort" : from,
@@ -353,7 +354,7 @@ final class LocationTracker: NSObject, ObservableObject {
         applyDefaultFuelData(to: &trip)
         trip.routeCoordinatesEncoded = encodeRoute(routeCoordinates)
 
-        guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
+        guard let ud = UserDefaults(suiteName: Self.appGroup) else { return trip.id }
         // Gesperrt, da parallel auch die Haupt-App oder andere Automationen (CarPlay, Watch)
         // denselben App-Group-Datensatz lesen und schreiben können – ohne Sperre könnte ein
         // zwischenzeitlicher Schreibvorgang eines anderen Prozesses hier verloren gehen.
@@ -375,6 +376,28 @@ final class LocationTracker: NSObject, ObservableObject {
         // Bearbeiten-Sheet zeigt (gleicher Mechanismus wie beim CarPlay-/Kurzbefehl-Stopp).
         ud.set(trip.id.uuidString, forKey: "gpsReviewTripID")
         NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+        return trip.id
+    }
+
+    /// Trägt Start-/Zielort nachträglich ein – nur, solange sie noch auf den Platzhaltern
+    /// stehen. Eigenständig statt über IntentDataAccess.updateTripAddress (FahrtkostenIntents.swift),
+    /// da jene Struct dort `private` ist und von hier aus nicht erreichbar – gleiches Prinzip
+    /// wie bei saveAutoStoppedTrip oben, das aus demselben Grund dupliziert.
+    private static func updateAutoStoppedTripAddress(id: UUID, from: String, to: String) {
+        guard !(from.isEmpty && to.isEmpty), let ud = UserDefaults(suiteName: Self.appGroup) else { return }
+        AppGroupTripsLock.withLock {
+            guard let data = ud.data(forKey: "trips"),
+                  var trips = try? JSONDecoder().decode([Trip].self, from: data) else { return }
+            guard let idx = trips.firstIndex(where: { $0.id == id }),
+                  trips[idx].from == "Startort", trips[idx].to == "Zielort" else { return }
+            if !from.isEmpty { trips[idx].from = from }
+            if !to.isEmpty   { trips[idx].to   = to }
+            if let encoded = try? JSONEncoder().encode(trips) {
+                ud.set(encoded, forKey: "trips")
+                NSUbiquitousKeyValueStore.default.set(encoded, forKey: "trips")
+                NSUbiquitousKeyValueStore.default.synchronize()
+            }
+        }
     }
 
     // MARK: - GPS-light (Start-/Zielfix statt durchgehender Aufzeichnung)
@@ -471,16 +494,37 @@ final class LocationTracker: NSObject, ObservableObject {
     private static let lightSessionMinimumKm = 0.1
 
     static func stopLightSessionAndSave(note: String) async {
-        await withCheckedContinuation { continuation in
-            shared.stopLightSession { km, startDate, _, _ in
-                if let startDate, km >= lightSessionMinimumKm {
-                    saveAutoStoppedTrip(from: "", to: "", km: km, startDate: startDate, endDate: Date(), routeCoordinates: [], note: note)
-                    AppLogger.shared.log("GPS-light: Fahrt automatisch gestoppt und gespeichert, \(String(format: "%.2f", km)) km Luftlinie", level: .gps)
-                } else if let startDate {
-                    AppLogger.shared.log("GPS-light: Stopp ohne nennenswerte Strecke (\(String(format: "%.3f", km)) km) verworfen, keine Fahrt gespeichert", level: .gps)
-                }
-                continuation.resume()
+        let (km, startDate, startLoc, endLoc): (Double, Date?, CLLocation?, CLLocation?) = await withCheckedContinuation { continuation in
+            shared.stopLightSession { km, startDate, startLoc, endLoc in
+                continuation.resume(returning: (km, startDate, startLoc, endLoc))
             }
+        }
+        guard let startDate, km >= lightSessionMinimumKm else {
+            if startDate != nil {
+                AppLogger.shared.log("GPS-light: Stopp ohne nennenswerte Strecke (\(String(format: "%.3f", km)) km) verworfen, keine Fahrt gespeichert", level: .gps)
+            }
+            return
+        }
+        let tripID = saveAutoStoppedTrip(from: "", to: "", km: km, startDate: startDate, endDate: Date(), routeCoordinates: [], note: note)
+        AppLogger.shared.log("GPS-light: Fahrt automatisch gestoppt und gespeichert, \(String(format: "%.2f", km)) km Luftlinie", level: .gps)
+
+        // Start-/Zielfix liegen bereits vor (siehe stopLightSession) – Adresse als Kür
+        // nachtragen, analog zum Kurzbefehl-Stopp: mit Zeitlimit und eigener Background-Task,
+        // damit eine stille Automation ohne Bildschirm das nicht vorzeitig abbricht.
+        var geoBgTaskID: UIBackgroundTaskIdentifier = .invalid
+        geoBgTaskID = await MainActor.run {
+            UIApplication.shared.beginBackgroundTask(withName: "GPSLightAdresse") {
+                UIApplication.shared.endBackgroundTask(geoBgTaskID)
+            }
+        }
+        if let geo = await shared.geocodeWithTimeout(startLoc: startLoc, endLoc: endLoc, timeout: 8) {
+            updateAutoStoppedTripAddress(id: tripID, from: geo.from, to: geo.to)
+            AppLogger.shared.log("GPS-light: Adresse nachträglich ergänzt: \(geo.from) → \(geo.to)", level: .gps)
+        } else {
+            AppLogger.shared.log("GPS-light: Adressermittlung übersprungen/zu langsam, Platzhalter bleiben stehen", level: .gps)
+        }
+        await MainActor.run {
+            if geoBgTaskID != .invalid { UIApplication.shared.endBackgroundTask(geoBgTaskID) }
         }
     }
 
