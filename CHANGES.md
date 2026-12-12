@@ -2,12 +2,14 @@
 
 ---
 
-## Version 1.17.55 Build 138 (Dezember 2026)
+## Version 1.17.55 Build 140 (Dezember 2026)
 
 - **Geändert: Fahrtenbuch Plus statt Pro für GPS-light, Kurzbefehl- und iBeacon-Automatik** – GPS-light, die Kurzbefehl-Bluetooth-Automation, die iBeacon-Automatik sowie der eigenständige Fahrtenbuch-Export (CSV/PDF) benötigen jetzt Fahrtenbuch Plus statt Pro, passend zur Fahrtenbuchmodus-Monetarisierung. Der bisher komplett ungeprüfte automatische und manuelle GPS-Start über CarPlay ist jetzt wie der manuelle Start in der App an Pro gebunden.
 - **Fix: Verpflegungspauschale ab 24 Std. ohne Hoteleintrag** – Ohne passenden Übernachtungseintrag hat die App bei einer Abwesenheit über 24 Stunden unabhängig von der Stundenzahl immer nur den einfachen Tagessatz angesetzt, statt volle Tage mit dem vollen Tagessatz zu berücksichtigen. Jetzt korrekt mit vollen Tagessätzen plus angebrochenem Rest gerechnet.
 - **Fix: Über "Gesamtzeit manuell eingeben" erfasste Verpflegungseinträge verloren beim Bearbeiten ihre Dauer** – Öffnete man einen so erfassten Eintrag erneut, sprang die App in den normalen Beginn-Ende-Modus zurück, der nur mit Uhrzeiten ohne Datum rechnet – beim erneuten Speichern wurde die tatsächliche Dauer dadurch unbemerkt auf die reine Uhrzeitdifferenz zusammengestutzt. Der manuelle Modus wird jetzt beim Öffnen automatisch erkannt und wiederhergestellt.
 - **Neu: Nachträgliche Bearbeitung von Verpflegungseinträgen sichtbar markiert** – Einträge lassen sich weiterhin jederzeit nachträglich bearbeiten, zeigen danach aber ein "bearbeitet am" mit Datum in der Liste an.
+- **Neu: Adressermittlung für GPS-light-Fahrten** – GPS-light erfasst bei Start und Ziel bereits einen echten Standort-Fix, der bisher ungenutzt blieb – Fahrten standen deshalb immer bei "Startort"/"Zielort". Die Adresse wird jetzt nach dem Speichern als Kür nachgetragen, mit Zeitlimit und eigener Background-Task, damit eine stille Automation das nicht verhindert.
+- **Fix: Kurzbefehl-Stopp ohne Adresse bei stiller Automation** – Der normale (nicht GPS-light) Kurzbefehl-Stopp hatte im Gegensatz zu den anderen Automation-Pfaden keine Background-Task-Absicherung für den nachträglichen Adress-Nachtrag. Bei einer stillen Automation ohne Bildschirm konnte iOS den Prozess beenden, bevor das Zeitlimit für das Geocoding erreicht wurde, sodass Start-/Zielort auf den Platzhaltern stehen blieben, obwohl die Fahrt selbst korrekt gespeichert war.
 
 ## Version 1.17.55 Build 137 (Dezember 2026)
 
