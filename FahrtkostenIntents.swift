@@ -311,12 +311,24 @@ struct GPSFahrtStoppenIntent: AppIntent {
             // Jetzt, da die Fahrt bereits sicher gespeichert ist, Adresse als Kür nachtragen –
             // mit Zeitlimit, damit ein langsames/fehlendes Netzwerk nicht den ganzen Kurzbefehl
             // blockiert. Schlägt das fehl oder dauert zu lange, bleiben die Platzhalter stehen;
-            // die bereits gespeicherte Fahrt ist davon nicht betroffen.
-            if let geo = await LocationTracker.shared.geocodeWithTimeout(startLoc: startLoc, endLoc: endLoc, timeout: 4) {
+            // die bereits gespeicherte Fahrt ist davon nicht betroffen. Eigene Background-Task
+            // nötig, da eine stille Automation (ohne Bildschirm) sonst schon vor Ablauf des
+            // Zeitlimits suspendiert werden kann – gleiches Prinzip wie bei GPSFahrtStarten/
+            // GPSLightFahrtStoppen oben.
+            var geoBgTaskID: UIBackgroundTaskIdentifier = .invalid
+            geoBgTaskID = await MainActor.run {
+                UIApplication.shared.beginBackgroundTask(withName: "GPSFahrtStoppenAdresse") {
+                    UIApplication.shared.endBackgroundTask(geoBgTaskID)
+                }
+            }
+            if let geo = await LocationTracker.shared.geocodeWithTimeout(startLoc: startLoc, endLoc: endLoc, timeout: 8) {
                 await MainActor.run { IntentDataAccess.updateTripAddress(id: tripID, from: geo.from, to: geo.to) }
                 AppLogger.shared.log("Kurzbefehl: Adresse nachträglich ergänzt: \(geo.from) → \(geo.to)", level: .gps)
             } else {
                 AppLogger.shared.log("Kurzbefehl: Adressermittlung übersprungen/zu langsam, Platzhalter bleiben stehen", level: .gps)
+            }
+            await MainActor.run {
+                if geoBgTaskID != .invalid { UIApplication.shared.endBackgroundTask(geoBgTaskID) }
             }
             return .result()
         }
