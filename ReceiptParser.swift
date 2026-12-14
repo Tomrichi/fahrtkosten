@@ -301,11 +301,32 @@ struct ReceiptParser {
                         "radisson", "sheraton", "hyatt", "accor", "steigenberger",
                         "ringhotel", "ramada", "holiday inn", "best western", "nh ",
                         "dorint", "meininger", "a&o", "cocoon", "wombat"]
-        for line in lines {
+        let addressRx = try? NSRegularExpression(
+            pattern: #"(?i)(str\.|straße|strasse|weg|platz|allee|gasse|ring|damm|chaussee|avenue|boulevard)"#
+        )
+        let invoiceRx = try? NSRegularExpression(
+            pattern: #"(?i)(rechnung|invoice|datum|mwst|ust|steuer|gesamt|total|betrag|konto|iban|bic|tel\.|fax|www\.|@|mailto)"#
+        )
+        let ns = { (s: String) in NSRange(s.startIndex..., in: s) }
+        // Stilisierte Logos schreiben den Namen oft über mehrere kurze Zeilen
+        // (z.B. "Hotel" / "Sentio" untereinander) – eine einzelne sehr kurze Treffer-Zeile
+        // ist dann nur die Hälfte des Namens, die Folgezeile ergänzt ihn.
+        func isPlausibleNameContinuation(_ t: String) -> Bool {
+            guard (2...40).contains(t.count), !t.contains(where: { $0.isNumber }) else { return false }
+            if let rx = addressRx, rx.firstMatch(in: t, range: ns(t)) != nil { return false }
+            if let rx = invoiceRx, rx.firstMatch(in: t, range: ns(t)) != nil { return false }
+            return true
+        }
+        for (i, line) in lines.enumerated() {
             let lower = line.lowercased()
             for kw in keywords where lower.contains(kw) {
-                let cleaned = line.trimmingCharacters(in: .whitespacesAndNewlines)
-                if (3...80).contains(cleaned.count) { return cleaned }
+                var cleaned = line.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard (3...80).contains(cleaned.count) else { continue }
+                if cleaned.split(separator: " ").count <= 1, i + 1 < lines.count {
+                    let next = lines[i + 1].trimmingCharacters(in: .whitespacesAndNewlines)
+                    if isPlausibleNameContinuation(next) { cleaned += " " + next }
+                }
+                return cleaned
             }
         }
 
@@ -316,19 +337,12 @@ struct ReceiptParser {
         //   - typische Adress-Wörter enthält (Straße, Str., Weg, Platz, etc.)
         //   - nur ein Firmensuffix ist (GmbH, AG, KG, e.K. etc.)
         //   - typische Rechnungs-Wörter enthält
-        let addressRx = try? NSRegularExpression(
-            pattern: #"(?i)(str\.|straße|strasse|weg|platz|allee|gasse|ring|damm|chaussee|avenue|boulevard)"#
-        )
-        let invoiceRx = try? NSRegularExpression(
-            pattern: #"(?i)(rechnung|invoice|datum|mwst|ust|steuer|gesamt|total|betrag|konto|iban|bic|tel\.|fax|www\.|@|mailto)"#
-        )
         let suffixOnlyRx = try? NSRegularExpression(
             pattern: #"^(?:GmbH|AG|KG|OHG|e\.K\.|e\.V\.|mbH|Inc\.|Ltd\.|Co\.|\s)+$"#
         )
         let nameRx = try? NSRegularExpression(
             pattern: #"^[A-Za-zÄÖÜäöüß\s&\.,\'''\-]{4,60}$"#
         )
-        let ns = { (s: String) in NSRange(s.startIndex..., in: s) }
 
         for line in lines.prefix(8) {
             let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -365,8 +379,39 @@ struct ReceiptParser {
     // MARK: - Anzahl Nächte (NEU)
     private static func extractNights(from lines: [String]) -> Int? {
 
-        // ── Priorität 1: Anzahl direkt in "Übernachtung"-Zeile ──────────────────
+        // ── Priorität 1: Anreise/Abreise bzw. "vom X bis Y" ─────────────────────
+        // Das zuverlässigste Signal, weil unabhängig von der Tabellenstruktur der
+        // Positionszeilen. Zuerst geprüft, denn Priorität 3 unten verwechselt sonst
+        // bei mehreren einzeln bepreisten Übernachtungs-Zeilen (je Menge "1", z.B.
+        // weil sich der Preis pro Nacht unterscheidet) die Mengenangabe mit der
+        // Nächteanzahl – z.B. 3 Zeilen "Übernachtung ... 1 106,00 106,00" würden als
+        // "1 Nacht" statt korrekt 3 gelesen.
+        if let nights = extractNightsFromCheckinCheckout(lines: lines), nights > 0 { return nights }
+
+        // ── Priorität 2: Explizite Nächte-Angabe ────────────────────────────────
+        // "3 Nächte", "Nächte: 3", "3 nights"
+        let nightPatterns = [
+            #"\b(\d{1,2})\s*(?:nächte|nacht|übernachtungen|nights?)"#,
+            #"(?:nächte|nacht|nights?)[:\s]+(\d{1,2})\b"#,
+        ]
+        for pattern in nightPatterns {
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
+            else { continue }
+            for line in lines {
+                let lower = line.lowercased()
+                let ns = NSRange(lower.startIndex..., in: lower)
+                if let m = regex.firstMatch(in: lower, range: ns),
+                   let r = Range(m.range(at: 1), in: lower),
+                   let n = Int(String(lower[r])), (1...30).contains(n) {
+                    return n
+                }
+            }
+        }
+
+        // ── Priorität 3 (Fallback): Anzahl direkt in "Übernachtung"-Zeile ───────
         // z.B. "13.04.2026 Übernachtung 7% 3 104,20 312,60 €"  → 3
+        // Unsicher, da die erkannte Zahl auch eine Mengenangabe aus einer einzeln
+        // bepreisten Zeile sein kann (siehe Priorität 1) – daher nur letzter Ausweg.
         for line in lines {
             let lower = line.lowercased()
             guard lower.contains("übernachtung") else { continue }
@@ -392,36 +437,44 @@ struct ReceiptParser {
             }
         }
 
-        // ── Priorität 2: Explizite Nächte-Angabe ────────────────────────────────
-        // "3 Nächte", "Nächte: 3", "3 nights"
-        let nightPatterns = [
-            #"\b(\d{1,2})\s*(?:nächte|nacht|übernachtungen|nights?)"#,
-            #"(?:nächte|nacht|nights?)[:\s]+(\d{1,2})\b"#,
-        ]
-        for pattern in nightPatterns {
-            guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive)
-            else { continue }
-            for line in lines {
-                let lower = line.lowercased()
-                let ns = NSRange(lower.startIndex..., in: lower)
-                if let m = regex.firstMatch(in: lower, range: ns),
-                   let r = Range(m.range(at: 1), in: lower),
-                   let n = Int(String(lower[r])), (1...30).contains(n) {
-                    return n
-                }
-            }
-        }
-
-        // ── Priorität 3: Anreise/Abreise Zeilen – NUR diese beiden Daten ────────
-        // Suche explizit nach "Anreise DD.MM.YYYY" und "Abreise DD.MM.YYYY"
-        if let nights = extractNightsFromCheckinCheckout(lines: lines), nights > 0 { return nights }
-
         return nil
     }
 
-    /// Extrahiert Nächte NUR aus expliziten Anreise/Abreise-Zeilen
+    // MARK: - "vom X bis Y"-Format
+    // Manche Rechnungen fassen den Aufenthaltszeitraum zusätzlich in Klartext
+    // zusammen (z.B. "Name: Wagner, Thomas | Zimmer: 27 | vom 14.12.2026 bis
+    // 17.12.2026"). Beide Daten stehen dabei garantiert in derselben Zeile, daher
+    // robust gegenüber der Zeilen-Verwürfelung mehrspaltiger Tabellen, an der
+    // die Anreise/Abreise-Erkennung unten scheitern kann.
+    private static func extractVomBisPeriod(from lines: [String]) -> (checkIn: Date, checkOut: Date)? {
+        let fmt = DateFormatter()
+        fmt.locale = Locale(identifier: "de_DE")
+        fmt.dateFormat = "dd.MM.yyyy"
+        guard let regex = try? NSRegularExpression(
+            pattern: #"vom\s+(\d{1,2}[.]\d{1,2}[.]20\d{2})\s+bis\s+(\d{1,2}[.]\d{1,2}[.]20\d{2})"#,
+            options: .caseInsensitive
+        ) else { return nil }
+        for line in lines {
+            let ns = NSRange(line.startIndex..., in: line)
+            guard let m = regex.firstMatch(in: line, range: ns),
+                  let r1 = Range(m.range(at: 1), in: line),
+                  let r2 = Range(m.range(at: 2), in: line),
+                  let ci = fmt.date(from: String(line[r1])),
+                  let co = fmt.date(from: String(line[r2])),
+                  co > ci else { continue }
+            return (ci, co)
+        }
+        return nil
+    }
+
+    /// Extrahiert Nächte aus "vom X bis Y" oder expliziten Anreise/Abreise-Zeilen
     /// Unterstützt auch das Format wo Label und Datum auf getrennten Zeilen stehen
     private static func extractNightsFromCheckinCheckout(lines: [String]) -> Int? {
+        if let period = extractVomBisPeriod(from: lines) {
+            let nights = Calendar.current.dateComponents([.day], from: period.checkIn, to: period.checkOut).day
+            if let n = nights, n > 0 { return n }
+        }
+
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "de_DE")
         fmt.dateFormat = "dd.MM.yyyy"
@@ -545,8 +598,10 @@ struct ReceiptParser {
         return .sonstiges
     }
 
-    /// Gibt das Check-in Datum zurück (Anreise-Zeile oder nächste Zeile)
+    /// Gibt das Check-in Datum zurück ("vom X bis Y", sonst Anreise-Zeile oder nächste Zeile)
     static func extractCheckInDate(from lines: [String]) -> Date? {
+        if let period = extractVomBisPeriod(from: lines) { return period.checkIn }
+
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "de_DE")
         fmt.dateFormat = "dd.MM.yyyy"
