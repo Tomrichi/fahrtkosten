@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 140 – aktuell -->
+<!-- 1.17.55 Build 141 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,13 +1276,14 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Fix: Verpflegungspauschale ab 24 Std. ohne Hoteleintrag</div>
+      <div class="preview-text">Fix: Hotelrechnung-Scan erkannte Nächte und mehrzeiligen Hotelnamen falsch</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 140</span>
+    <span class="build-info">Dezember 2026 · Build 141</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Hotelrechnung-Scan erkannte Nächte und mehrzeiligen Hotelnamen falsch:</strong> Bei Rechnungen mit je einer separat bepreisten Zeile pro Nacht (Menge "1" statt "3x Übernachtung") wurde diese "1" fälschlich als Nächteanzahl übernommen statt der echten Anreise-/Abreise-Daten. Außerdem wurde ein Hotelname, der sich stilisiert über zwei kurze Zeilen erstreckt (z. B. ein Logo mit "Hotel" und dem Namen auf getrennten Zeilen), nur zur Hälfte erkannt. Beides jetzt korrekt erfasst.</li>
       <li><span class="badge-change">GEÄNDERT</span> <strong>Fahrtenbuch Plus statt Pro für GPS-light, Kurzbefehl- und iBeacon-Automatik:</strong> GPS-light, die Kurzbefehl-Bluetooth-Automation, die iBeacon-Automatik sowie der eigenständige Fahrtenbuch-Export (CSV/PDF) benötigen jetzt Fahrtenbuch Plus statt Pro. Der bisher ungeprüfte automatische und manuelle GPS-Start über CarPlay ist jetzt wie der manuelle Start in der App an Pro gebunden.</li>
       <li><span class="badge-fix">FIX</span> <strong>Verpflegungspauschale ab 24 Std. ohne Hoteleintrag:</strong> Ohne passenden Übernachtungseintrag wurde bei einer Abwesenheit über 24 Stunden unabhängig von der Stundenzahl immer nur der einfache Tagessatz angesetzt, statt volle Tage mit dem vollen Tagessatz zu berücksichtigen. Jetzt korrekt mit vollen Tagessätzen plus angebrochenem Rest gerechnet.</li>
       <li><span class="badge-fix">FIX</span> <strong>Manuell erfasste Verpflegungsdauer ging beim Bearbeiten verloren:</strong> Öffnete man einen über "Gesamtzeit manuell eingeben" erfassten Eintrag erneut, sprang die App in den normalen Beginn-Ende-Modus zurück, der nur mit Uhrzeiten ohne Datum rechnet – beim erneuten Speichern wurde die tatsächliche Dauer dadurch unbemerkt auf die reine Uhrzeitdifferenz zusammengestutzt. Der manuelle Modus wird jetzt beim Öffnen automatisch erkannt und wiederhergestellt.</li>

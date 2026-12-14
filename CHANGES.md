@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 141 (Dezember 2026)
+
+- **Fix: Hotelrechnung-Scan erkannte Nächte und mehrzeiligen Hotelnamen falsch** – Bei Rechnungen mit je einer separat bepreisten Zeile pro Nacht (Menge "1" statt "3x Übernachtung") wurde diese "1" fälschlich als Nächteanzahl übernommen statt der echten Anreise-/Abreise-Daten. Außerdem wurde ein Hotelname, der sich stilisiert über zwei kurze Zeilen erstreckt (z. B. ein Logo mit "Hotel" und dem Namen auf getrennten Zeilen), nur zur Hälfte erkannt. Beides jetzt korrekt erfasst.
+
 ## Version 1.17.55 Build 140 (Dezember 2026)
 
 - **Geändert: Fahrtenbuch Plus statt Pro für GPS-light, Kurzbefehl- und iBeacon-Automatik** – GPS-light, die Kurzbefehl-Bluetooth-Automation, die iBeacon-Automatik sowie der eigenständige Fahrtenbuch-Export (CSV/PDF) benötigen jetzt Fahrtenbuch Plus statt Pro, passend zur Fahrtenbuchmodus-Monetarisierung. Der bisher komplett ungeprüfte automatische und manuelle GPS-Start über CarPlay ist jetzt wie der manuelle Start in der App an Pro gebunden.
