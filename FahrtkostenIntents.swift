@@ -185,22 +185,22 @@ struct GPSFahrtStartenIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
-        AppLogger.shared.log("Kurzbefehl: GPS-Fahrt starten aufgerufen", level: .gps)
+        await AppLogger.shared.log("Kurzbefehl: GPS-Fahrt starten aufgerufen", level: .gps)
 
         // Automatischer Start per Kurzbefehl/Siri ist Teil von Fahrtenbuch Plus. Der normale
         // manuelle Start über die Fahrten-Liste bleibt davon unberührt (eigene Pro-Prüfung dort).
         guard await ProManager.fahrtenbuchPlusAccessGrantedStandalone() else {
-            AppLogger.shared.log("Kurzbefehl: GPS-Fahrt starten übersprungen, Fahrtenbuch Plus nicht aktiv", level: .gps)
+            await AppLogger.shared.log("Kurzbefehl: GPS-Fahrt starten übersprungen, Fahrtenbuch Plus nicht aktiv", level: .gps)
             return .result()
         }
 
         if UserDefaults.standard.bool(forKey: "gpsLightModeEnabled") {
             let alreadyLight: Bool = await MainActor.run { LocationTracker.shared.isLightSessionActive }
             guard !alreadyLight else {
-                AppLogger.shared.log("Kurzbefehl: GPS-light-Start übersprungen, Session läuft schon", level: .gps)
+                await AppLogger.shared.log("Kurzbefehl: GPS-light-Start übersprungen, Session läuft schon", level: .gps)
                 return .result()
             }
-            var lightBgTaskID: UIBackgroundTaskIdentifier = .invalid
+            nonisolated(unsafe) var lightBgTaskID: UIBackgroundTaskIdentifier = .invalid
             lightBgTaskID = await MainActor.run {
                 UIApplication.shared.beginBackgroundTask(withName: "GPSLightFahrtStarten") {
                     UIApplication.shared.endBackgroundTask(lightBgTaskID)
@@ -211,7 +211,7 @@ struct GPSFahrtStartenIntent: AppIntent {
             await MainActor.run {
                 if lightBgTaskID != .invalid { UIApplication.shared.endBackgroundTask(lightBgTaskID) }
             }
-            AppLogger.shared.log("Kurzbefehl: GPS-light-Session gestartet", level: .gps)
+            await AppLogger.shared.log("Kurzbefehl: GPS-light-Session gestartet", level: .gps)
             return .result()
         }
 
@@ -219,7 +219,7 @@ struct GPSFahrtStartenIntent: AppIntent {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
         guard !alreadyRecording else {
-            AppLogger.shared.log("Kurzbefehl: Start übersprungen, läuft schon", level: .gps)
+            await AppLogger.shared.log("Kurzbefehl: Start übersprungen, läuft schon", level: .gps)
             return .result()
         }
 
@@ -228,7 +228,7 @@ struct GPSFahrtStartenIntent: AppIntent {
         // System als aktiver Hintergrund-Standort-Verbraucher zu registrieren, bevor der
         // Prozess (der hier ggf. komplett neu für diesen Kurzbefehl gestartet wurde) wieder
         // beendet werden könnte.
-        var bgTaskID: UIBackgroundTaskIdentifier = .invalid
+        nonisolated(unsafe) var bgTaskID: UIBackgroundTaskIdentifier = .invalid
         bgTaskID = await MainActor.run {
             UIApplication.shared.beginBackgroundTask(withName: "GPSFahrtStarten") {
                 UIApplication.shared.endBackgroundTask(bgTaskID)
@@ -238,7 +238,7 @@ struct GPSFahrtStartenIntent: AppIntent {
         await MainActor.run {
             LocationTracker.shared.requestAndStart()
         }
-        AppLogger.shared.log("Kurzbefehl: requestAndStart() aufgerufen", level: .gps)
+        await AppLogger.shared.log("Kurzbefehl: requestAndStart() aufgerufen", level: .gps)
 
         // Kurze Verzögerung, damit die oben genannte Registrierung tatsächlich greift,
         // bevor das Hintergrund-Zeitfenster wieder freigegeben wird.
@@ -263,11 +263,11 @@ struct GPSFahrtStoppenIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult {
-        AppLogger.shared.log("Kurzbefehl: GPS-Fahrt stoppen aufgerufen", level: .gps)
+        await AppLogger.shared.log("Kurzbefehl: GPS-Fahrt stoppen aufgerufen", level: .gps)
 
         let isLight: Bool = await MainActor.run { LocationTracker.shared.isLightSessionActive }
         if isLight {
-            var lightBgTaskID: UIBackgroundTaskIdentifier = .invalid
+            nonisolated(unsafe) var lightBgTaskID: UIBackgroundTaskIdentifier = .invalid
             lightBgTaskID = await MainActor.run {
                 UIApplication.shared.beginBackgroundTask(withName: "GPSLightFahrtStoppen") {
                     UIApplication.shared.endBackgroundTask(lightBgTaskID)
@@ -284,7 +284,7 @@ struct GPSFahrtStoppenIntent: AppIntent {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
         guard wasRecording else {
-            AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, lief nichts (gpsIsRecording=false)", level: .gps)
+            await AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, lief nichts (gpsIsRecording=false)", level: .gps)
             return .result()
         }
 
@@ -306,7 +306,7 @@ struct GPSFahrtStoppenIntent: AppIntent {
                 let tripID = IntentDataAccess.saveGPSTrip(km: km, note: "GPS via Kurzbefehl", startDate: startDate, routeCoordinates: routeCoords)
                 return (km, startLoc, endLoc, tripID)
             }
-            AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
+            await AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
 
             // Jetzt, da die Fahrt bereits sicher gespeichert ist, Adresse als Kür nachtragen –
             // mit Zeitlimit, damit ein langsames/fehlendes Netzwerk nicht den ganzen Kurzbefehl
@@ -315,7 +315,7 @@ struct GPSFahrtStoppenIntent: AppIntent {
             // nötig, da eine stille Automation (ohne Bildschirm) sonst schon vor Ablauf des
             // Zeitlimits suspendiert werden kann – gleiches Prinzip wie bei GPSFahrtStarten/
             // GPSLightFahrtStoppen oben.
-            var geoBgTaskID: UIBackgroundTaskIdentifier = .invalid
+            nonisolated(unsafe) var geoBgTaskID: UIBackgroundTaskIdentifier = .invalid
             geoBgTaskID = await MainActor.run {
                 UIApplication.shared.beginBackgroundTask(withName: "GPSFahrtStoppenAdresse") {
                     UIApplication.shared.endBackgroundTask(geoBgTaskID)
@@ -323,9 +323,9 @@ struct GPSFahrtStoppenIntent: AppIntent {
             }
             if let geo = await LocationTracker.shared.geocodeWithTimeout(startLoc: startLoc, endLoc: endLoc, timeout: 8) {
                 await MainActor.run { IntentDataAccess.updateTripAddress(id: tripID, from: geo.from, to: geo.to) }
-                AppLogger.shared.log("Kurzbefehl: Adresse nachträglich ergänzt: \(geo.from) → \(geo.to)", level: .gps)
+                await AppLogger.shared.log("Kurzbefehl: Adresse nachträglich ergänzt: \(geo.from) → \(geo.to)", level: .gps)
             } else {
-                AppLogger.shared.log("Kurzbefehl: Adressermittlung übersprungen/zu langsam, Platzhalter bleiben stehen", level: .gps)
+                await AppLogger.shared.log("Kurzbefehl: Adressermittlung übersprungen/zu langsam, Platzhalter bleiben stehen", level: .gps)
             }
             await MainActor.run {
                 if geoBgTaskID != .invalid { UIApplication.shared.endBackgroundTask(geoBgTaskID) }
@@ -342,7 +342,7 @@ struct GPSFahrtStoppenIntent: AppIntent {
              IntentDataAccess.local.object(forKey: "gpsStartedAt") as? Double)
         }
         guard let startedAt = recovered.startedAt, recovered.km > 0 else {
-            AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, keine aktive Aufzeichnung und keine wiederherstellbaren Daten (vermutlich Prozess-Neustart seit dem Start) – veraltete Markierung zurückgesetzt", level: .gps)
+            await AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, keine aktive Aufzeichnung und keine wiederherstellbaren Daten (vermutlich Prozess-Neustart seit dem Start) – veraltete Markierung zurückgesetzt", level: .gps)
             await MainActor.run { IntentDataAccess.local.set(false, forKey: "gpsIsRecording") }
             return .result()
         }
@@ -355,7 +355,7 @@ struct GPSFahrtStoppenIntent: AppIntent {
             IntentDataAccess.local.set(false, forKey: "gpsIsRecording")
             IntentDataAccess.local.removeObject(forKey: "gpsStartedAt")
         }
-        AppLogger.shared.log("Kurzbefehl: Fahrt aus gespeichertem Zwischenstand wiederhergestellt (Prozess-Neustart), \(String(format: "%.2f", km)) km", level: .gps)
+        await AppLogger.shared.log("Kurzbefehl: Fahrt aus gespeichertem Zwischenstand wiederhergestellt (Prozess-Neustart), \(String(format: "%.2f", km)) km", level: .gps)
 
         return .result()
     }
@@ -370,7 +370,7 @@ struct GPSAutoStartUmschaltenIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         let newValue = !UserDefaults.standard.bool(forKey: "carPlayAutoStartGPS")
         UserDefaults.standard.set(newValue, forKey: "carPlayAutoStartGPS")
-        AppLogger.shared.log("Kurzbefehl: Automatischer CarPlay-GPS-Start umgeschaltet auf \(newValue ? "an" : "aus")", level: .gps)
+        await AppLogger.shared.log("Kurzbefehl: Automatischer CarPlay-GPS-Start umgeschaltet auf \(newValue ? "an" : "aus")", level: .gps)
         return .result()
     }
 }

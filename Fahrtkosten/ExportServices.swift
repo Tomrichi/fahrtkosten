@@ -213,9 +213,7 @@ struct PDFExportService {
                     rowEven.setFill()
                     UIBezierPath(rect: CGRect(x: margin, y: y, width: tableW, height: effectiveRowH)).fill()
                 }
-                let rA  = a(.systemFont(ofSize: 7.0), textPri)
                 let rAs = a(.systemFont(ofSize: 7.0), textSec)
-                let rAb = a(.systemFont(ofSize: 7.0, weight: .semibold), textPri)
 
                 let dateStr = {
                     let df = DateFormatter()

@@ -608,7 +608,7 @@ struct FahrtenView: View {
                 // oben keine Notification an, da diese View noch nicht existiert hat.
                 checkForGPSReviewTrip()
             }
-            .onChange(of: scenePhase) { newPhase in
+            .onChange(of: scenePhase) { _, newPhase in
                 // Deckt den Fall ab, dass die App schon lief (Vorder- oder Hintergrund), während
                 // CarPlay/Kurzbefehl eine Fahrt in einem anderen Prozess gespeichert haben – sonst
                 // taucht sie erst nach einem kompletten Neustart in der Liste auf.
