@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 146 – aktuell -->
+<!-- 1.17.55 Build 148 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,13 +1276,14 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Fix: Protokoll-Anhang bei Feedback-Mail kam teils nicht an</div>
+      <div class="preview-text">Fix: Protokoll-Anhang fehlte im Feedback-Mail-Entwurf komplett</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 146</span>
+    <span class="build-info">Dezember 2026 · Build 148</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Protokoll-Anhang bei "Feedback + Protokoll senden" fehlte im Mail-Entwurf komplett:</strong> Der Mail-Dialog wurde über SwiftUI eingebettet, wobei der Anhang trotz nachweislich korrekt vorbereiteter Daten nie im Entwurf ankam. Der Mail-Dialog wird jetzt klassisch direkt präsentiert statt über diese fehleranfällige Einbettung.</li>
       <li><span class="badge-fix">FIX</span> <strong>Protokoll-Anhang bei "Feedback + Protokoll senden" kam teils nicht an:</strong> Der Anhang wird jetzt zuverlässig im Moment des Tippens auf den Senden-Button erfasst statt erst beim Öffnen des Mail-Dialogs.</li>
       <li><span class="badge-fix">FIX</span> <strong>Protokoll ging bei Hintergrund-Automationen verloren:</strong> Kurzbefehl-, iBeacon- und CarPlay-Automationen können die App in einem eigenen, kurzlebigen Hintergrund-Prozess starten, der danach sofort wieder beendet wird. Das Protokoll war bisher rein im Arbeitsspeicher dieses Prozesses abgelegt und damit beim nächsten normalen App-Start bereits wieder weg. Das Protokoll wird jetzt prozessübergreifend gespeichert und übersteht App-Neustarts.</li>
       <li><span class="badge-fix">FIX</span> <strong>Hotelrechnung-Scan erkannte Nächte und mehrzeiligen Hotelnamen falsch:</strong> Bei Rechnungen mit je einer separat bepreisten Zeile pro Nacht (Menge "1" statt "3x Übernachtung") wurde diese "1" fälschlich als Nächteanzahl übernommen statt der echten Anreise-/Abreise-Daten. Außerdem wurde ein Hotelname, der sich stilisiert über zwei kurze Zeilen erstreckt (z. B. ein Logo mit "Hotel" und dem Namen auf getrennten Zeilen), nur zur Hälfte erkannt. Beides jetzt korrekt erfasst.</li>

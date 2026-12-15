@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 148 (Dezember 2026)
+
+- **Fix: Protokoll-Anhang bei "Feedback + Protokoll senden" fehlte im Mail-Entwurf komplett** – Der Mail-Dialog wurde über SwiftUI eingebettet, wobei der Anhang trotz nachweislich korrekt vorbereiteter Daten nie im Entwurf ankam. Der Mail-Dialog wird jetzt klassisch direkt präsentiert statt über diese fehleranfällige Einbettung.
+
 ## Version 1.17.55 Build 146 (Dezember 2026)
 
 - **Fix: Protokoll-Anhang bei "Feedback + Protokoll senden" kam teils nicht an** – Der Anhang wird jetzt zuverlässig im Moment des Tippens auf den Senden-Button erfasst statt erst beim Öffnen des Mail-Dialogs.

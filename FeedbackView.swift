@@ -1,42 +1,45 @@
 import SwiftUI
 import MessageUI
+import UIKit
 
-// MARK: - Mail Composer (UIKit-Bridge für MFMailComposeViewController)
+// MARK: - Mail Presenter (klassische UIKit-Präsentation statt .sheet + UIViewControllerRepresentable)
+// MFMailComposeViewController über SwiftUIs .sheet/UIViewControllerRepresentable einzubetten, hat sich
+// als unzuverlässig erwiesen: der per addAttachmentData gesetzte Anhang kam im Entwurf nie an, obwohl die
+// Daten beim Vorbereiten nachweislich vorhanden waren (per Protokoll-Log geprüft). Direktes, klassisches
+// Präsentieren über den Root-View-Controller umgeht diese SwiftUI/UIKit-Interop-Eigenheit.
+final class MailPresenter: NSObject, MFMailComposeViewControllerDelegate {
+    static let shared = MailPresenter()
+    private var onFinish: ((MFMailComposeResult) -> Void)?
 
-struct MailComposerView: UIViewControllerRepresentable {
-    var recipients:       [String]
-    var subject:          String
-    var body:             String
-    var attachmentData:   Data?
-    var attachmentMime:   String?
-    var attachmentName:   String?
-    var onFinish:         (MFMailComposeResult) -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
-
-    func makeUIViewController(context: Context) -> MFMailComposeViewController {
+    func present(recipients: [String], subject: String, body: String,
+                 attachmentData: Data?, attachmentMime: String?, attachmentName: String?,
+                 onFinish: @escaping (MFMailComposeResult) -> Void) {
+        guard MFMailComposeViewController.canSendMail() else { return }
         let vc = MFMailComposeViewController()
         vc.setToRecipients(recipients)
         vc.setSubject(subject)
         vc.setMessageBody(body, isHTML: false)
+        AppLogger.shared.log("Mail-Controller erstellt, Anhang: \(attachmentData?.count.description ?? "nil") Bytes, mime=\(attachmentMime ?? "nil"), name=\(attachmentName ?? "nil")", level: .info)
         if let data = attachmentData, let mime = attachmentMime, let name = attachmentName {
             vc.addAttachmentData(data, mimeType: mime, fileName: name)
         }
-        vc.mailComposeDelegate = context.coordinator
-        return vc
+        vc.mailComposeDelegate = self
+        self.onFinish = onFinish
+        guard let root = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .flatMap({ $0.windows })
+            .first(where: { $0.isKeyWindow })?.rootViewController else { return }
+        var top = root
+        while let presented = top.presentedViewController { top = presented }
+        top.present(vc, animated: true)
     }
 
-    func updateUIViewController(_ uiViewController: MFMailComposeViewController, context: Context) {}
-
-    class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
-        let onFinish: (MFMailComposeResult) -> Void
-        init(onFinish: @escaping (MFMailComposeResult) -> Void) { self.onFinish = onFinish }
-        func mailComposeController(_ controller: MFMailComposeViewController,
-                                   didFinishWith result: MFMailComposeResult,
-                                   error: Error?) {
-            controller.dismiss(animated: true)
-            onFinish(result)
-        }
+    func mailComposeController(_ controller: MFMailComposeViewController,
+                               didFinishWith result: MFMailComposeResult,
+                               error: Error?) {
+        controller.dismiss(animated: true)
+        onFinish?(result)
+        onFinish = nil
     }
 }
 
@@ -48,7 +51,6 @@ struct FeedbackView: View {
 
     @State private var feedbackText   = ""
     @State private var mailMode: MailMode = .feedback
-    @State private var showMail       = false
     @State private var showNoMail     = false
     @State private var showLogSection = false
     @State private var logRefresh     = UUID()   // erzwingt Aktualisierung des Logs
@@ -207,17 +209,6 @@ Diese Daten werden streng vertraulich behandelt und nicht an Dritte weitergegebe
                     Button("Schließen") { dismiss() }
                 }
             }
-            // Mail-Sheet
-            .sheet(isPresented: $showMail) {
-                MailComposerView(
-                    recipients:     [supportEmail],
-                    subject:        mailSubject,
-                    body:           mailBody,
-                    attachmentData: pendingAttachment?.data,
-                    attachmentMime: pendingAttachment?.mime,
-                    attachmentName: pendingAttachment?.name
-                ) { _ in showMail = false }
-            }
             // Kein E-Mail-Client konfiguriert
             .alert("E-Mail nicht verfügbar", isPresented: $showNoMail) {
                 Button("OK") {}
@@ -248,10 +239,17 @@ Diese Daten werden streng vertraulich behandelt und nicht an Dritte weitergegebe
     }
 
     private func openMail() {
-        if MFMailComposeViewController.canSendMail() {
-            showMail = true
-        } else {
+        guard MFMailComposeViewController.canSendMail() else {
             showNoMail = true
+            return
         }
+        MailPresenter.shared.present(
+            recipients:     [supportEmail],
+            subject:        mailSubject,
+            body:           mailBody,
+            attachmentData: pendingAttachment?.data,
+            attachmentMime: pendingAttachment?.mime,
+            attachmentName: pendingAttachment?.name
+        ) { _ in }
     }
 }
