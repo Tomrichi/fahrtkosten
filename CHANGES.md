@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 150 (Dezember 2026)
+
+- **Fix: Teilen-Button beim Protokoll sendete nichts mit** – Dasselbe Problem wie beim Mail-Anhang (siehe Build 148): auch der "Teilen"-Dialog beim Protokoll und beim Backup-Export wurde über SwiftUI eingebettet und übergab den Inhalt nicht zuverlässig. Beide laufen jetzt über dieselbe klassische Präsentation; das Protokoll wird außerdem als echte benannte Datei statt als namenloser Datenblock geteilt.
+
 ## Version 1.17.55 Build 148 (Dezember 2026)
 
 - **Fix: Protokoll-Anhang bei "Feedback + Protokoll senden" fehlte im Mail-Entwurf komplett** – Der Mail-Dialog wurde über SwiftUI eingebettet, wobei der Anhang trotz nachweislich korrekt vorbereiteter Daten nie im Entwurf ankam. Der Mail-Dialog wird jetzt klassisch direkt präsentiert statt über diese fehleranfällige Einbettung.

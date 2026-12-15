@@ -1,11 +1,11 @@
 import SwiftUI
+import UIKit
 
 // MARK: - LogViewerSheet
 struct LogViewerSheet: View {
     @EnvironmentObject var lm: LocalizationManager
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var logger = AppLogger.shared
-    @State private var showShareSheet = false
     @State private var clearConfirm   = false
 
     var body: some View {
@@ -39,7 +39,7 @@ struct LogViewerSheet: View {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     // Teilen
                     Button {
-                        showShareSheet = true
+                        shareLog()
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
@@ -69,11 +69,6 @@ struct LogViewerSheet: View {
                 .background(.ultraThinMaterial)
             }
         }
-        .sheet(isPresented: $showShareSheet) {
-            if let data = logger.logData {
-                ShareSheet(items: [data as Any])
-            }
-        }
         .alert(lm.t("settings.log.delete.title"), isPresented: $clearConfirm) {
             Button(lm.t("settings.swipe.delete"), role: .destructive) { logger.clearLog() }
             Button(lm.t("action.cancel"), role: .cancel) {}
@@ -81,15 +76,41 @@ struct LogViewerSheet: View {
             Text(lm.t("settings.log.delete.msg"))
         }
     }
+
+    // Echte Datei mit Namen statt rohem Data, damit z. B. Mail aus dem Teilen-Menü
+    // einen richtigen Anhang mit Dateinamen erzeugt statt eines namenlosen Blobs.
+    private func shareLog() {
+        guard let data = logger.logData else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("fahrtkosten_log.txt")
+        if (try? data.write(to: url, options: .atomic)) != nil {
+            SharePresenter.present(items: [url])
+        } else {
+            SharePresenter.present(items: [data])
+        }
+    }
 }
 
-// MARK: - ShareSheet
-struct ShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+// MARK: - Share Presenter (klassische UIKit-Präsentation statt .sheet + UIViewControllerRepresentable)
+// Gleiche Eigenheit wie beim Mail-Compose-Dialog (siehe MailPresenter in FeedbackView.swift):
+// über SwiftUIs .sheet eingebettete System-Dialoge haben sich als unzuverlässig erwiesen
+// (Anhänge kamen nicht an). Direktes, klassisches Präsentieren über den Root-View-Controller
+// umgeht das.
+enum SharePresenter {
+    static func present(items: [Any]) {
+        guard let root = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .flatMap({ $0.windows })
+            .first(where: { $0.isKeyWindow })?.rootViewController else { return }
+        var top = root
+        while let presented = top.presentedViewController { top = presented }
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        if let popover = vc.popoverPresentationController {
+            popover.sourceView = top.view
+            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        top.present(vc, animated: true)
     }
-    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }
 
 struct SavedBackupListView: View {

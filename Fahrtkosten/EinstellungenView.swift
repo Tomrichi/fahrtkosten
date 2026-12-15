@@ -40,14 +40,12 @@ struct EinstellungenView: View {
     @State private var showVersionHistory       = false
     @State private var showBedienungshilfen     = false
     @State private var showBackupPicker     = false
-    @State private var showBackupShareSheet = false
     @State private var showProUpgrade       = false
     @State private var showFahrtenbuchPlusUpgrade = false
     @State private var showFeedback         = false
     @State private var showLogViewer        = false
     @State private var logClearConfirm      = false
 
-    @State private var backupFileURL: URL?
     @State private var bannerMessage: String?
     @State private var bannerIsError = false
 
@@ -182,9 +180,6 @@ struct EinstellungenView: View {
                 Button(lm.t("action.cancel"), role: .cancel) {}
             } message: {
                 Text(lm.t("settings.restore.confirm"))
-            }
-            .sheet(isPresented: $showBackupShareSheet) {
-                if let url = backupFileURL { ShareSheet(items: [url]) }
             }
             .sheet(isPresented: $showProUpgrade) {
                 ProUpgradeView().environmentObject(proMgr)
@@ -866,8 +861,7 @@ struct EinstellungenView: View {
                     saveAndApply()
                     AppLogger.shared.logTap("Backup: Teilen / Cloud-Export")
                     if let url = backupMgr.backupFileURL(from: store) {
-                        backupFileURL = url
-                        showBackupShareSheet = true
+                        SharePresenter.present(items: [url])
                     } else {
                         bannerMessage = backupMgr.lastError ?? "Backup fehlgeschlagen"
                         bannerIsError = true
