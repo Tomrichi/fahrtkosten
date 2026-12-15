@@ -52,6 +52,10 @@ struct FeedbackView: View {
     @State private var showNoMail     = false
     @State private var showLogSection = false
     @State private var logRefresh     = UUID()   // erzwingt Aktualisierung des Logs
+    // Beim Tippen auf einen Senden-Button fest eingefroren, statt im .sheet-Inhalts-
+    // Closure lazy über eine computed Property gelesen zu werden – damit das Mail-Sheet
+    // garantiert den Anhangsstand vom Zeitpunkt des Tastendrucks bekommt.
+    @State private var pendingAttachment: (data: Data, mime: String, name: String)? = nil
     @Environment(\.dismiss) private var dismiss
 
     private let supportEmail = "info@wagner-fahrtkosten.de"
@@ -86,13 +90,6 @@ struct FeedbackView: View {
         case .support:
             return "Support-Anfrage\n\nGeräteinformation:\n\(deviceInfo)\n\n---\nZusatzinformationen:\n\(text)"
         }
-    }
-
-    private var mailAttachment: (data: Data, mime: String, name: String)? {
-        guard mailMode != .feedback else { return nil }
-        let content = AppLogger.shared.logFileContents
-        guard let data = content.data(using: .utf8) else { return nil }
-        return (data, "text/plain", "fahrtkosten_log.txt")
     }
 
     // MARK: Body
@@ -130,22 +127,19 @@ Diese Daten werden streng vertraulich behandelt und nicht an Dritte weitergegebe
                 // ── Senden-Buttons ───────────────────────────────────────
                 Section(header: Text("Senden")) {
                     Button {
-                        mailMode = .feedback
-                        openMail()
+                        prepareMail(mode: .feedback)
                     } label: {
                         Label("Feedback senden", systemImage: "paperplane.fill")
                     }
 
                     Button {
-                        mailMode = .withLog
-                        openMail()
+                        prepareMail(mode: .withLog)
                     } label: {
                         Label("Feedback + Protokoll senden", systemImage: "doc.badge.ellipsis")
                     }
 
                     Button {
-                        mailMode = .support
-                        openMail()
+                        prepareMail(mode: .support)
                     } label: {
                         Label("Support-Daten senden", systemImage: "wrench.and.screwdriver.fill")
                     }
@@ -215,14 +209,13 @@ Diese Daten werden streng vertraulich behandelt und nicht an Dritte weitergegebe
             }
             // Mail-Sheet
             .sheet(isPresented: $showMail) {
-                let att = mailAttachment
                 MailComposerView(
                     recipients:     [supportEmail],
                     subject:        mailSubject,
                     body:           mailBody,
-                    attachmentData: att?.data,
-                    attachmentMime: att?.mime,
-                    attachmentName: att?.name
+                    attachmentData: pendingAttachment?.data,
+                    attachmentMime: pendingAttachment?.mime,
+                    attachmentName: pendingAttachment?.name
                 ) { _ in showMail = false }
             }
             // Kein E-Mail-Client konfiguriert
@@ -235,6 +228,24 @@ Diese Daten werden streng vertraulich behandelt und nicht an Dritte weitergegebe
     }
 
     // MARK: Hilfsmethoden
+
+    private func prepareMail(mode: MailMode) {
+        mailMode = mode
+        if mode == .feedback {
+            pendingAttachment = nil
+        } else {
+            let content = AppLogger.shared.logFileContents
+            if let data = content.data(using: .utf8) {
+                pendingAttachment = (data, "text/plain", "fahrtkosten_log.txt")
+            } else {
+                pendingAttachment = nil
+            }
+        }
+        // Diagnose: im Protokoll selbst sichtbar, ob und wie groß der Anhang beim
+        // Vorbereiten der Mail tatsächlich war.
+        AppLogger.shared.log("Feedback-Mail vorbereitet (\(mode)), Anhang: \(pendingAttachment?.data.count.description ?? "kein Anhang") Bytes", level: .info)
+        openMail()
+    }
 
     private func openMail() {
         if MFMailComposeViewController.canSendMail() {

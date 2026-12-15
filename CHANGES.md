@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 146 (Dezember 2026)
+
+- **Fix: Protokoll-Anhang bei "Feedback + Protokoll senden" kam teils nicht an** – Der Anhang wird jetzt zuverlässig im Moment des Tippens auf den Senden-Button erfasst statt erst beim Öffnen des Mail-Dialogs.
+
 ## Version 1.17.55 Build 144 (Dezember 2026)
 
 - **Fix: Protokoll ging bei Hintergrund-Automationen verloren** – Kurzbefehl-, iBeacon- und CarPlay-Automationen können die App in einem eigenen, kurzlebigen Hintergrund-Prozess starten, der danach sofort wieder beendet wird. Das Protokoll war bisher rein im Arbeitsspeicher dieses Prozesses abgelegt und damit beim nächsten normalen App-Start bereits wieder weg – deshalb kam beim Senden von "Feedback + Protokoll" oder beim Teilen aus "Protokoll anzeigen" nie der relevante Teil an. Das Protokoll wird jetzt prozessübergreifend gespeichert und übersteht App-Neustarts.
