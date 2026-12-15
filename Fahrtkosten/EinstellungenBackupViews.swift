@@ -56,10 +56,10 @@ struct LogViewerSheet: View {
             .safeAreaInset(edge: .bottom) {
                 // Statuszeile unten
                 HStack {
-                    Image(systemName: "memorychip")
+                    Image(systemName: "externaldrive")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("In-Memory · \(logger.entryCount) Einträge · \(logger.sizeText)")
+                    Text("\(logger.totalEntries) Einträge · \(logger.sizeText)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
