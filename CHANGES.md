@@ -4,6 +4,7 @@
 
 ## Version 1.17.55 Build 150 (Dezember 2026)
 
+- **Geändert: Protokoll-Aufbewahrung erhöht** – Die automatische Kürzung griff bisher schon ab 512 KB und behielt dann nur die letzten 500 Einträge, was bei reger Nutzung die Historie für Hintergrund-Bugs zu schnell wegkürzen konnte. Grenze jetzt bei 2 MB, gekürzt auf die letzten 2000 Einträge.
 - **Fix: Teilen-Button beim Protokoll sendete nichts mit** – Dasselbe Problem wie beim Mail-Anhang (siehe Build 148): auch der "Teilen"-Dialog beim Protokoll und beim Backup-Export wurde über SwiftUI eingebettet und übergab den Inhalt nicht zuverlässig. Beide laufen jetzt über dieselbe klassische Präsentation; das Protokoll wird außerdem als echte benannte Datei statt als namenloser Datenblock geteilt.
 
 ## Version 1.17.55 Build 148 (Dezember 2026)

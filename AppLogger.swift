@@ -75,10 +75,10 @@ final class AppLogger: ObservableObject {
     // Von den nonisolated static Hilfsfunktionen weiter unten (appendToSharedLog etc.)
     // gelesen, die absichtlich auf einer Hintergrund-Queue laufen – daher nonisolated,
     // sonst erzwingt die Projekt-weite MainActor-Standardisolation einen Actor-Hop.
-    nonisolated private static let maxEntries = 500
+    nonisolated private static let maxEntries = 2000
     nonisolated private static let appGroup = "group.de.tommwagner.fahrtkosten"
     nonisolated private static let logFileName = "fahrtkosten_log.txt"
-    nonisolated private static let maxLogFileBytes = 512 * 1024
+    nonisolated private static let maxLogFileBytes = 2 * 1024 * 1024
     private static let ioQueue = DispatchQueue(label: "AppLogger.io", qos: .utility)
 
     private var entries: [LogEntry] = []
