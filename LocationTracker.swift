@@ -54,6 +54,23 @@ enum LocationTrackerPhase {
     case idle, waitingForPermission, tracking, paused, geocoding
 }
 
+// Für Diagnose-Logs bei Kurzbefehl-Automationen (FahrtkostenIntents.swift) – eine still vom
+// System zurückgestufte Berechtigung (z. B. "Immer" → "Nur bei Nutzung" nach einem iOS-Update
+// oder einem nie beantworteten Erinnerungs-Dialog) wäre sonst aus einer leeren/0-km-Fahrt
+// heraus nicht von "Standort ok, aber keine Updates angekommen" zu unterscheiden.
+extension CLAuthorizationStatus {
+    var logText: String {
+        switch self {
+        case .authorizedAlways:    return "immer erlaubt"
+        case .authorizedWhenInUse: return "nur bei Nutzung erlaubt"
+        case .denied:              return "verweigert"
+        case .restricted:          return "eingeschränkt"
+        case .notDetermined:       return "nicht entschieden"
+        @unknown default:          return "unbekannt(\(rawValue))"
+        }
+    }
+}
+
 final class LocationTracker: NSObject, ObservableObject {
 
     /// Prozessweiter Singleton: GPS-Aufzeichnung darf nicht an die Lebensdauer einer
@@ -621,10 +638,16 @@ final class LocationTracker: NSObject, ObservableObject {
     private func handleBeaconEnter() {
         beaconExitPending = false
         guard !isActive, !isLightSessionActive, !beaconAwaitingMovementConfirmation,
-              beaconRangingTimeoutWorkItem == nil else { return }
+              beaconRangingTimeoutWorkItem == nil else {
+            // Bisher stillschweigend ignoriert – z. B. wenn eine vorherige Fahrt nie sauber
+            // gestoppt wurde (hängengebliebener Zustand), würde jeder weitere Region-Eintritt
+            // sonst spurlos verpuffen und wie eine nicht erkannte Automation aussehen.
+            AppLogger.shared.log("iBeacon: Region-Eintritt ignoriert (isActive=\(isActive), GPS-light aktiv=\(isLightSessionActive), wartet schon auf Bewegung=\(beaconAwaitingMovementConfirmation), Ranging läuft=\(beaconRangingTimeoutWorkItem != nil)), Berechtigung: \(authStatus.logText)", level: .gps)
+            return
+        }
         if UserDefaults.standard.bool(forKey: "ibeaconProximityCheckEnabled"),
            let constraint = monitoredBeaconConstraint {
-            AppLogger.shared.log("iBeacon: Region betreten, prüfe Nähe (.immediate)", level: .gps)
+            AppLogger.shared.log("iBeacon: Region betreten, prüfe Nähe (.immediate), Berechtigung: \(authStatus.logText)", level: .gps)
             manager.startRangingBeacons(satisfying: constraint)
             let timeout = DispatchWorkItem { [weak self] in
                 guard let self, self.beaconRangingTimeoutWorkItem != nil else { return }
@@ -641,7 +664,7 @@ final class LocationTracker: NSObject, ObservableObject {
 
     private func beginBeaconMovementConfirmation() {
         guard !beaconAwaitingMovementConfirmation else { return }
-        AppLogger.shared.log("iBeacon: warte auf Bewegungsbestätigung", level: .gps)
+        AppLogger.shared.log("iBeacon: warte auf Bewegungsbestätigung, Berechtigung: \(authStatus.logText)", level: .gps)
         beaconAwaitingMovementConfirmation = true
         manager.startUpdatingLocation()
         let timeout = DispatchWorkItem { [weak self] in

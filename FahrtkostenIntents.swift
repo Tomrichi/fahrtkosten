@@ -238,7 +238,10 @@ struct GPSFahrtStartenIntent: AppIntent {
         await MainActor.run {
             LocationTracker.shared.requestAndStart()
         }
-        await AppLogger.shared.log("Kurzbefehl: requestAndStart() aufgerufen", level: .gps)
+        let (status, err): (CLAuthorizationStatus, String?) = await MainActor.run {
+            (LocationTracker.shared.authStatus, LocationTracker.shared.errorMessage)
+        }
+        await AppLogger.shared.log("Kurzbefehl: requestAndStart() aufgerufen, Berechtigung: \(status.logText)\(err.map { ", Fehler: \($0)" } ?? "")", level: .gps)
 
         // Kurze Verzögerung, damit die oben genannte Registrierung tatsächlich greift,
         // bevor das Hintergrund-Zeitfenster wieder freigegeben wird.
@@ -284,7 +287,8 @@ struct GPSFahrtStoppenIntent: AppIntent {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
         guard wasRecording else {
-            await AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, lief nichts (gpsIsRecording=false)", level: .gps)
+            let status: CLAuthorizationStatus = await MainActor.run { LocationTracker.shared.authStatus }
+            await AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, lief nichts (gpsIsRecording=false), Berechtigung: \(status.logText)", level: .gps)
             return .result()
         }
 
@@ -299,14 +303,18 @@ struct GPSFahrtStoppenIntent: AppIntent {
             // Geocoding speichern (kein Netzwerk-Umweg vor dem Speichern – genau der ließ
             // zuvor Fahrten verloren gehen, wenn der Prozess währenddessen beendet wurde).
             // Start-/Zielort bleiben zunächst Platzhalter.
-            let (km, startLoc, endLoc, tripID): (Double, CLLocation?, CLLocation?, UUID) = await MainActor.run {
+            let (km, startLoc, endLoc, tripID, pointCount, status): (Double, CLLocation?, CLLocation?, UUID, Int, CLAuthorizationStatus) = await MainActor.run {
                 let startDate   = LocationTracker.shared.tripStartDate
                 let routeCoords = LocationTracker.shared.routeCoordinates
+                let status      = LocationTracker.shared.authStatus
                 let (km, startLoc, endLoc) = LocationTracker.shared.stopImmediately()
                 let tripID = IntentDataAccess.saveGPSTrip(km: km, note: "GPS via Kurzbefehl", startDate: startDate, routeCoordinates: routeCoords)
-                return (km, startLoc, endLoc, tripID)
+                return (km, startLoc, endLoc, tripID, routeCoords.count, status)
             }
-            await AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
+            // Punkte-Anzahl + Berechtigung mitloggen: bei 0 km/0 Punkten zeigt das, ob die
+            // Berechtigung still zurückgestuft wurde oder ob einfach keine Standort-Updates
+            // angekommen sind (z. B. CoreLocation hat den Hintergrund-Prozess nicht aufgeweckt).
+            await AppLogger.shared.log("Kurzbefehl: Fahrt gespeichert, \(String(format: "%.2f", km)) km, \(pointCount) Standort-Punkte, Berechtigung: \(status.logText)", level: .gps)
 
             // Jetzt, da die Fahrt bereits sicher gespeichert ist, Adresse als Kür nachtragen –
             // mit Zeitlimit, damit ein langsames/fehlendes Netzwerk nicht den ganzen Kurzbefehl

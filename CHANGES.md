@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 151 (Dezember 2026)
+
+- **Geändert: Mehr Diagnose-Protokoll bei GPS-Automationen** – Bluetooth- und iBeacon-Automationen protokollieren jetzt zusätzlich die aktuelle Standortberechtigung und die Anzahl erhaltener Standort-Punkte. Ein stillschweigend ignorierter iBeacon-Region-Eintritt (z. B. bei einer hängengebliebenen vorherigen Aufzeichnung) wird jetzt mit Begründung protokolliert statt spurlos zu verschwinden.
+
 ## Version 1.17.55 Build 150 (Dezember 2026)
 
 - **Geändert: Protokoll-Aufbewahrung erhöht** – Die automatische Kürzung griff bisher schon ab 512 KB und behielt dann nur die letzten 500 Einträge, was bei reger Nutzung die Historie für Hintergrund-Bugs zu schnell wegkürzen konnte. Grenze jetzt bei 2 MB, gekürzt auf die letzten 2000 Einträge.

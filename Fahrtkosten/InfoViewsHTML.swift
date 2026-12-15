@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 150 – aktuell -->
+<!-- 1.17.55 Build 151 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,13 +1276,14 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">Fix: Teilen-Button beim Protokoll sendete nichts mit</div>
+      <div class="preview-text">Geändert: Mehr Diagnose-Protokoll bei GPS-Automationen</div>
     </div>
-    <span class="build-info">Dezember 2026 · Build 150</span>
+    <span class="build-info">Dezember 2026 · Build 151</span>
     <span class="chevron">›</span>
   </summary>
   <div class="detail-content">
     <ul>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Mehr Diagnose-Protokoll bei GPS-Automationen:</strong> Bluetooth- und iBeacon-Automationen protokollieren jetzt zusätzlich die aktuelle Standortberechtigung und die Anzahl erhaltener Standort-Punkte. Ein stillschweigend ignorierter iBeacon-Region-Eintritt (z. B. bei einer hängengebliebenen vorherigen Aufzeichnung) wird jetzt mit Begründung protokolliert statt spurlos zu verschwinden.</li>
       <li><span class="badge-change">GEÄNDERT</span> <strong>Protokoll-Aufbewahrung erhöht:</strong> Die automatische Kürzung griff bisher schon ab 512 KB und behielt dann nur die letzten 500 Einträge, was bei reger Nutzung die Historie für Hintergrund-Bugs zu schnell wegkürzen konnte. Grenze jetzt bei 2 MB, gekürzt auf die letzten 2000 Einträge.</li>
       <li><span class="badge-fix">FIX</span> <strong>Teilen-Button beim Protokoll sendete nichts mit:</strong> Dasselbe Problem wie beim Mail-Anhang (siehe vorheriger Eintrag): auch der "Teilen"-Dialog beim Protokoll und beim Backup-Export wurde über SwiftUI eingebettet und übergab den Inhalt nicht zuverlässig. Beide laufen jetzt über dieselbe klassische Präsentation; das Protokoll wird außerdem als echte benannte Datei statt als namenloser Datenblock geteilt.</li>
       <li><span class="badge-fix">FIX</span> <strong>Protokoll-Anhang bei "Feedback + Protokoll senden" fehlte im Mail-Entwurf komplett:</strong> Der Mail-Dialog wurde über SwiftUI eingebettet, wobei der Anhang trotz nachweislich korrekt vorbereiteter Daten nie im Entwurf ankam. Der Mail-Dialog wird jetzt klassisch direkt präsentiert statt über diese fehleranfällige Einbettung.</li>
