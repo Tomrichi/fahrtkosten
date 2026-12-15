@@ -42,7 +42,7 @@ struct LogEntry: Identifiable {
 // geschriebenen Stand eines anderen verlieren. Gleiches Muster wie AppGroupTripsLock,
 // aber mit eigener Sperrdatei, damit häufige Log-Schreibzugriffe nicht mit den
 // selteneren Fahrten-Schreibzugriffen um dieselbe Sperre konkurrieren.
-private enum AppLogFileLock {
+nonisolated private enum AppLogFileLock {
     private static let appGroup = "group.de.tommwagner.fahrtkosten"
 
     @discardableResult
@@ -72,10 +72,13 @@ private enum AppLogFileLock {
 final class AppLogger: ObservableObject {
     static let shared = AppLogger()
 
-    private static let maxEntries = 500
-    private static let appGroup = "group.de.tommwagner.fahrtkosten"
-    private static let logFileName = "fahrtkosten_log.txt"
-    private static let maxLogFileBytes = 512 * 1024
+    // Von den nonisolated static Hilfsfunktionen weiter unten (appendToSharedLog etc.)
+    // gelesen, die absichtlich auf einer Hintergrund-Queue laufen – daher nonisolated,
+    // sonst erzwingt die Projekt-weite MainActor-Standardisolation einen Actor-Hop.
+    nonisolated private static let maxEntries = 500
+    nonisolated private static let appGroup = "group.de.tommwagner.fahrtkosten"
+    nonisolated private static let logFileName = "fahrtkosten_log.txt"
+    nonisolated private static let maxLogFileBytes = 512 * 1024
     private static let ioQueue = DispatchQueue(label: "AppLogger.io", qos: .utility)
 
     private var entries: [LogEntry] = []
