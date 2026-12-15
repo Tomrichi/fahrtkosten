@@ -734,9 +734,20 @@ class DataStore: ObservableObject {
     var grandTotal: Double { totalKmAmount + totalMeal + totalHotel }
 
     // MARK: - Änderungsprotokoll (Fahrtenbuchmodus)
-    /// Hängt bei aktivem Fahrtenbuchmodus einen unveränderlichen, mit dem vorherigen Eintrag
+    /// true, wenn für diese Entität bereits mindestens ein Protokolleintrag existiert. Einmal
+    /// protokollierte Einträge bleiben dauerhaft an die Kette gebunden, auch wenn der
+    /// Fahrtenbuchmodus später ausgeschaltet wird (z. B. durch ein abgelaufenes Abo) – sonst
+    /// ließe sich eine bereits lückenlos dokumentierte Fahrt durch Aus-/Wiedereinschalten des
+    /// Modus unprotokolliert verändern oder sogar endgültig statt nur stornierend löschen.
+    private func hasChangeLogHistory(_ entityType: LoggedEntityType, id: UUID) -> Bool {
+        changeLog.contains { $0.entityType == entityType && $0.entityID == id }
+    }
+
+    /// Hängt bei aktivem Fahrtenbuchmodus (oder für eine bereits protokollierte Entität,
+    /// siehe `hasChangeLogHistory`) einen unveränderlichen, mit dem vorherigen Eintrag
     /// verketteten Änderungseintrag an (siehe ChangeLogEntry). `before`/`after` sind nil, wenn
-    /// der Eintrag neu angelegt bzw. gelöscht wurde. Kein Logging, solange der Modus aus ist.
+    /// der Eintrag neu angelegt bzw. gelöscht wurde. Kein Logging für neue, bisher nie
+    /// protokollierte Einträge, solange der Modus aus ist.
     /// Berechnet den Hash eines regulären (nicht .rollbackDetected) Änderungseintrags – exakt
     /// dieselbe Bildungsregel wie beim ursprünglichen Anlegen. Wird sowohl beim Anhängen neuer
     /// Einträge (hier) als auch bei der nachträglichen Kettenprüfung (verifyChangeLogIntegrity)
@@ -766,7 +777,7 @@ class DataStore: ObservableObject {
     }
 
     private func logChange<E: Codable>(_ entityType: LoggedEntityType, id: UUID, before: E?, after: E?, changeReason: String? = nil) {
-        guard fahrtenbuchModusEnabled else { return }
+        guard fahrtenbuchModusEnabled || hasChangeLogHistory(entityType, id: id) else { return }
 
         // Rollback-Schutz: wurde ein älteres Backup eingespielt, "weiß" die Keychain
         // (geräte­gebunden, backup-ausgeschlossen) noch vom späteren Stand. Vermerk VOR dem
@@ -981,12 +992,15 @@ class DataStore: ObservableObject {
     }
     /// Fahrtenbuchmodus: Fahrten werden nie physisch gelöscht (die Hash-Kette darf nie
     /// reißen) – stattdessen als storniert markiert, bleiben sichtbar (durchgestrichen),
-    /// fließen aber nicht mehr in Erstattung/Statistik ein. Außerhalb des Modus unverändert
-    /// ein echtes Löschen.
+    /// fließen aber nicht mehr in Erstattung/Statistik ein. Das gilt auch dann noch, wenn der
+    /// Modus nachträglich ausgeschaltet wurde, sofern diese Fahrt bereits protokolliert war
+    /// (siehe `hasChangeLogHistory`) – sonst ließe sich eine bereits dokumentierte Fahrt durch
+    /// Ausschalten des Modus doch noch endgültig und unprotokolliert löschen. Nur für Fahrten,
+    /// die nie Teil der Kette waren, bleibt es außerhalb des Modus ein echtes Löschen.
     func deleteTrip(_ id: UUID) {
         guard let i = trips.firstIndex(where: { $0.id == id }) else { return }
         let old = trips[i]
-        if fahrtenbuchModusEnabled {
+        if fahrtenbuchModusEnabled || hasChangeLogHistory(.trip, id: id) {
             trips[i].isStorno = true
             logChange(.trip, id: id, before: old, after: Optional<Trip>.none)
             AppLogger.shared.logData("Fahrt storniert")

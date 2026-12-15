@@ -42,6 +42,7 @@ struct EinstellungenView: View {
     @State private var showBackupPicker     = false
     @State private var showProUpgrade       = false
     @State private var showFahrtenbuchPlusUpgrade = false
+    @State private var showFahrtenbuchDisableWarning = false
     @State private var showFeedback         = false
     @State private var showLogViewer        = false
     @State private var logClearConfirm      = false
@@ -180,6 +181,12 @@ struct EinstellungenView: View {
                 Button(lm.t("action.cancel"), role: .cancel) {}
             } message: {
                 Text(lm.t("settings.restore.confirm"))
+            }
+            .alert("Fahrtenbuchmodus deaktivieren?", isPresented: $showFahrtenbuchDisableWarning) {
+                Button("Deaktivieren", role: .destructive) { store.fahrtenbuchModusEnabled = false }
+                Button(lm.t("action.cancel"), role: .cancel) {}
+            } message: {
+                Text("Neue Fahrten werden dann nicht mehr protokolliert. Bereits protokollierte Fahrten bleiben weiterhin geschützt: Änderungen oder Löschungen daran werden auch bei deaktiviertem Modus automatisch weiter im Änderungsprotokoll festgehalten.")
             }
             .sheet(isPresented: $showProUpgrade) {
                 ProUpgradeView().environmentObject(proMgr)
@@ -602,7 +609,7 @@ struct EinstellungenView: View {
                 Toggle(isOn: Binding(
                     get: { store.fahrtenbuchModusEnabled },
                     set: { newValue in
-                        guard newValue else { store.fahrtenbuchModusEnabled = false; return }
+                        guard newValue else { showFahrtenbuchDisableWarning = true; return }
                         guard proMgr.fahrtenbuchAccessGranted else { showFahrtenbuchPlusUpgrade = true; return }
                         store.fahrtenbuchModusEnabled = true
                     }

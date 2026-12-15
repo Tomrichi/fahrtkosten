@@ -639,9 +639,19 @@ class BackupManager: ObservableObject {
     }
 
     // MARK: - Alle Einträge löschen
+    /// Läuft bewusst über die einzelnen delete-Methoden statt die Arrays direkt zu leeren:
+    /// Fahrten mit bestehender Änderungsprotokoll-Historie werden dadurch wie bei einer
+    /// Einzellöschung storniert statt endgültig entfernt, und auch für Mahlzeiten/Hotels/etc.
+    /// entsteht korrekt ein Löschungs-Eintrag im Protokoll, statt sie spurlos verschwinden zu
+    /// lassen. Ein direktes Leeren der Arrays würde die gesamte Fahrtenbuch-Protokollierung
+    /// umgehen, obwohl die Hash-Kette selbst unangetastet (und damit scheinbar "intakt") bliebe.
     func deleteAllEntries(in store: DataStore) {
-        store.trips = []; store.meals = []; store.hotels = []
-        store.vehicleCosts = []; store.reiseSpesen = []; store.privateExpenses = []
+        for trip in store.trips { store.deleteTrip(trip.id) }
+        for meal in store.meals { store.deleteMeal(meal.id) }
+        for hotel in store.hotels { store.deleteHotel(hotel.id) }
+        for cost in store.vehicleCosts { store.deleteVehicleCost(cost.id) }
+        for spese in store.reiseSpesen { store.deleteReiseSpese(spese.id) }
+        for expense in store.privateExpenses { store.deletePrivateExpense(expense.id) }
     }
 }
 

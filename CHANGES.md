@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 152 (Dezember 2026)
+
+- **Fix: Fahrtenbuchmodus-Schutz griff nicht mehr, sobald der Modus ausgeschaltet wurde** – Eine bereits protokollierte Fahrt ließ sich nach Ausschalten des Fahrtenbuchmodus (z. B. durch ein abgelaufenes Abo) unprotokolliert verändern oder sogar endgültig statt nur storniert löschen, ohne dass die Hash-Kette das bemerkt hätte. Bereits protokollierte Fahrten bleiben jetzt dauerhaft geschützt, unabhängig vom aktuellen Zustand des Schalters. "Alle Einträge löschen" in den Einstellungen lief bisher komplett am Änderungsprotokoll vorbei und ist jetzt ebenfalls daran gebunden. Zusätzlich Warnhinweis beim Ausschalten des Fahrtenbuchmodus.
+
 ## Version 1.17.55 Build 151 (Dezember 2026)
 
 - **Geändert: Mehr Diagnose-Protokoll bei GPS-Automationen** – Bluetooth- und iBeacon-Automationen protokollieren jetzt zusätzlich die aktuelle Standortberechtigung und die Anzahl erhaltener Standort-Punkte. Ein stillschweigend ignorierter iBeacon-Region-Eintritt (z. B. bei einer hängengebliebenen vorherigen Aufzeichnung) wird jetzt mit Begründung protokolliert statt spurlos zu verschwinden.

@@ -100,4 +100,50 @@ final class ChangeLogTests: XCTestCase {
         // Zweiter Eintrag verkettet trotz unterschiedlichen Entitätstyps mit dem ersten.
         XCTAssertEqual(store.changeLog[1].previousHash, store.changeLog[0].hash)
     }
+
+    // MARK: - Protokollierung bleibt an bereits erfasste Einträge gebunden, auch nach dem
+    // Ausschalten des Fahrtenbuchmodus (z. B. durch ein abgelaufenes Abo) – sonst ließe sich
+    // eine bereits dokumentierte Fahrt doch noch unprotokolliert verändern oder löschen.
+
+    func testEditOfAlreadyLoggedTripIsStillLoggedAfterModeDisabled() {
+        store.fahrtenbuchModusEnabled = true
+        var trip = sampleTrip()
+        store.addTrip(trip)
+        XCTAssertEqual(store.changeLog.count, 1)
+
+        store.fahrtenbuchModusEnabled = false
+        trip.purpose = "Kundenbesuch"
+        store.updateTrip(trip)
+
+        XCTAssertEqual(store.changeLog.count, 2)
+        XCTAssertEqual(store.changeLog.last?.changeType, .updated)
+    }
+
+    func testDeleteOfAlreadyLoggedTripStornoesInsteadOfRemovingAfterModeDisabled() {
+        store.fahrtenbuchModusEnabled = true
+        let trip = sampleTrip()
+        store.addTrip(trip)
+
+        store.fahrtenbuchModusEnabled = false
+        store.deleteTrip(trip.id)
+
+        XCTAssertEqual(store.changeLog.count, 2)
+        XCTAssertEqual(store.changeLog.last?.changeType, .deleted)
+        XCTAssertEqual(store.trips.count, 1, "Eine bereits protokollierte Fahrt darf auch bei deaktiviertem Modus nie endgültig verschwinden.")
+        XCTAssertEqual(store.trips.first?.isStorno, true)
+    }
+
+    func testNewTripAddedWhileModeDisabledIsNotLoggedAndReallyDeletable() {
+        store.fahrtenbuchModusEnabled = true
+        store.addTrip(sampleTrip())
+
+        store.fahrtenbuchModusEnabled = false
+        let newTrip = Trip(from: "C", to: "D", date: Date(), km: 5)
+        store.addTrip(newTrip)
+        XCTAssertEqual(store.changeLog.count, 1, "Eine neue, nie protokollierte Fahrt darf bei deaktiviertem Modus nicht erst jetzt in die Kette aufgenommen werden.")
+
+        store.deleteTrip(newTrip.id)
+        XCTAssertEqual(store.changeLog.count, 1)
+        XCTAssertFalse(store.trips.contains { $0.id == newTrip.id }, "Eine nie protokollierte Fahrt wird bei deaktiviertem Modus weiterhin echt gelöscht statt storniert.")
+    }
 }

@@ -1,6 +1,6 @@
 # Verfahrensdokumentation: Änderungssicherheit im Fahrtenbuchmodus der App „Fahrtkosten"
 
-Stand: 6. Dezember 2026 · Version 1.17.54 (Build 121) · Autor: Thomas Wagner
+Stand: 16. Dezember 2026 · Version 1.17.55 (Build 152) · Autor: Thomas Wagner
 
 Dieses Dokument richtet sich an Steuerberater, Betriebsprüfer und Finanzbehörden und
 beschreibt technisch, wie die App „Fahrtkosten" im Fahrtenbuchmodus Fahrtdaten erfasst,
@@ -11,10 +11,15 @@ ersetzt keine rechtliche Bewertung durch das zuständige Finanzamt im Einzelfall
 
 ## 1. Geltungsbereich
 
-Die hier beschriebenen Mechanismen greifen ausschließlich, wenn der **Fahrtenbuchmodus**
+Die hier beschriebenen Mechanismen greifen, sobald der **Fahrtenbuchmodus**
 (Einstellungen → Fahrtenbuchmodus, Abo „Fahrtenbuch Plus") aktiviert ist. Ohne diesen Modus
 funktioniert die App als einfache Kilometer- und Spesenerfassung ohne die unten
-beschriebene Protokollierung.
+beschriebene Protokollierung. Eine Fahrt, die mindestens einmal protokolliert wurde, bleibt
+dauerhaft an diese Protokollierung gebunden: Wird der Fahrtenbuchmodus später ausgeschaltet
+(z. B. bei Ablauf des Abos), werden spätere Änderungen oder Löschungen an dieser Fahrt
+weiterhin lückenlos im Änderungsprotokoll festgehalten und eine Löschung bleibt weiterhin
+eine Stornierung statt eines endgültigen Löschens. Nur für Fahrten, die nie protokolliert
+wurden, gilt bei ausgeschaltetem Modus die einfache Erfassung ohne Protokollierung.
 
 ## 2. Erfassung der Fahrtdaten
 

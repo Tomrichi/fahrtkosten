@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 151 – aktuell -->
+<!-- 1.17.55 Build 152 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Fahrtenbuchmodus-Schutz griff nicht mehr nach Ausschalten des Modus</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 152</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Fahrtenbuchmodus-Schutz griff nicht mehr, sobald der Modus ausgeschaltet wurde:</strong> Eine bereits protokollierte Fahrt ließ sich nach Ausschalten des Fahrtenbuchmodus (z. B. durch ein abgelaufenes Abo) unprotokolliert verändern oder sogar endgültig statt nur storniert löschen, ohne dass die Hash-Kette das bemerkt hätte. Bereits protokollierte Fahrten bleiben jetzt dauerhaft geschützt, unabhängig vom aktuellen Zustand des Schalters. "Alle Einträge löschen" in den Einstellungen lief bisher komplett am Änderungsprotokoll vorbei und ist jetzt ebenfalls daran gebunden. Zusätzlich Warnhinweis beim Ausschalten des Fahrtenbuchmodus.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 151 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Geändert: Mehr Diagnose-Protokoll bei GPS-Automationen</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 151</span>
