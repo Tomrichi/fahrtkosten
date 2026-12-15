@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 144 (Dezember 2026)
+
+- **Fix: Protokoll ging bei Hintergrund-Automationen verloren** – Kurzbefehl-, iBeacon- und CarPlay-Automationen können die App in einem eigenen, kurzlebigen Hintergrund-Prozess starten, der danach sofort wieder beendet wird. Das Protokoll war bisher rein im Arbeitsspeicher dieses Prozesses abgelegt und damit beim nächsten normalen App-Start bereits wieder weg – deshalb kam beim Senden von "Feedback + Protokoll" oder beim Teilen aus "Protokoll anzeigen" nie der relevante Teil an. Das Protokoll wird jetzt prozessübergreifend gespeichert und übersteht App-Neustarts.
+
 ## Version 1.17.55 Build 141 (Dezember 2026)
 
 - **Fix: Hotelrechnung-Scan erkannte Nächte und mehrzeiligen Hotelnamen falsch** – Bei Rechnungen mit je einer separat bepreisten Zeile pro Nacht (Menge "1" statt "3x Übernachtung") wurde diese "1" fälschlich als Nächteanzahl übernommen statt der echten Anreise-/Abreise-Daten. Außerdem wurde ein Hotelname, der sich stilisiert über zwei kurze Zeilen erstreckt (z. B. ein Logo mit "Hotel" und dem Namen auf getrennten Zeilen), nur zur Hälfte erkannt. Beides jetzt korrekt erfasst.
