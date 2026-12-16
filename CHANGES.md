@@ -2,6 +2,13 @@
 
 ---
 
+## Version 1.17.55 Build 153 (Dezember 2026)
+
+- **Fix: Automatisch erfasste Fahrten (Kurzbefehl, CarPlay, Apple Watch, GPS-light, iBeacon) bekamen nie einen Protokolleintrag** – diese Wege legen Fahrten oft in einem eigenen Hintergrundprozess ohne laufende App-Instanz direkt im geteilten Speicher an und übersprangen die Änderungsprotokoll-Kette dadurch komplett, obwohl die Kettenprüfung weiterhin "intakt" meldete. Diese Fahrten bekommen jetzt beim Anlegen sofort einen vollwertigen, signierten Protokolleintrag – genau wie manuell erfasste Fahrten.
+- **Fix: Zeitnähe-Flag ließ sich durch nachträgliches Ändern des Fahrtdatums entfernen** – die Prüfung verglich bisher das aktuelle, frei editierbare Datum statt des unveränderlich protokollierten Ursprungsdatums.
+- **Fix: Ein älteres eingespieltes Backup wurde erst beim nächsten Ändern einer Fahrt als Rollback erkannt** – jetzt sofort beim Wiederherstellen.
+- **Geändert: Aufbewahrungsfrist in der Verfahrensdokumentation präzisiert** – 10 Jahre nach § 147 AO statt unklarer Formulierung; bekannte Einschränkung bei gleichzeitiger Mehrgeräte-Nutzung mit Fahrtenbuchmodus ergänzt.
+
 ## Version 1.17.55 Build 152 (Dezember 2026)
 
 - **Fix: Fahrtenbuchmodus-Schutz griff nicht mehr, sobald der Modus ausgeschaltet wurde** – Eine bereits protokollierte Fahrt ließ sich nach Ausschalten des Fahrtenbuchmodus (z. B. durch ein abgelaufenes Abo) unprotokolliert verändern oder sogar endgültig statt nur storniert löschen, ohne dass die Hash-Kette das bemerkt hätte. Bereits protokollierte Fahrten bleiben jetzt dauerhaft geschützt, unabhängig vom aktuellen Zustand des Schalters. "Alle Einträge löschen" in den Einstellungen lief bisher komplett am Änderungsprotokoll vorbei und ist jetzt ebenfalls daran gebunden. Zusätzlich Warnhinweis beim Ausschalten des Fahrtenbuchmodus.

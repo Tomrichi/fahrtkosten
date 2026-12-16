@@ -73,6 +73,22 @@ final class GoBDComplianceTests: XCTestCase {
         XCTAssertTrue(store.wasCreatedLate(trip))
     }
 
+    /// Das Verspätet-Flag darf sich nicht durch bloßes nachträgliches Ändern des Datumsfelds
+    /// entfernen lassen – entscheidend ist das Datum, wie es im unveränderlichen
+    /// ".created"-Snapshot festgehalten wurde, nicht der aktuelle, frei editierbare Wert.
+    func testStillLateAfterDateFieldWasEditedToLookRecent() {
+        let originalDate = Date().addingTimeInterval(-10 * 86400)
+        var trip = sampleTrip(date: originalDate)
+        store.changeLog = [ChangeLogEntry(
+            id: UUID(), entityType: .trip, entityID: trip.id, changeType: .created,
+            timestamp: Date(), snapshotBefore: nil, snapshotAfter: try? JSONEncoder().encode(trip),
+            previousHash: "genesis", hash: "abc"
+        )]
+        // Datum nachträglich "korrigiert" – der Prüfer sieht nur noch den bearbeiteten Wert.
+        trip.date = Date().addingTimeInterval(-1 * 86400)
+        XCTAssertTrue(store.wasCreatedLate(trip))
+    }
+
     // MARK: - wasPurposeAddedLate (GPS-Fahrten: Zweck darf nur 7 Tage nachträglich eingetragen werden)
 
     private func gpsTrip(id: UUID, date: Date, purpose: String) -> Trip {

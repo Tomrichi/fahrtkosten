@@ -23,22 +23,34 @@ enum AutoTripMerge {
     /// Stillstands-Zusammenführung oben.
     static let locationMergeDistance: CLLocationDistance = 150
 
+    /// Ergebnis von `appendOrMerge` – sagt dem Aufrufer, ob eine neue Fahrt entstanden ist
+    /// (für einen ".created"-Protokolleintrag) oder eine bestehende erweitert wurde (für
+    /// einen ".updated"-Eintrag mit Vorher-/Nachher-Zustand). Ohne diese Unterscheidung ließe
+    /// sich eine zusammengeführte Fahrt nicht korrekt protokollieren.
+    enum MergeResult {
+        case appended(Trip)
+        case merged(before: Trip, after: Trip)
+    }
+
     /// Hängt `trip` an `trips` an – oder führt es, falls es kurz nach einer anderen noch nicht
     /// überprüften automatisch erfassten Fahrt beginnt, stattdessen in diese vorherige Fahrt
     /// zusammen (deren Endzeit, Strecke und Route werden entsprechend erweitert, `trip` selbst
     /// wird dann verworfen statt separat gespeichert). Eine bereits vom Nutzer bearbeitete
     /// vorherige Fahrt (Zweck schon eingetragen) wird nie als Ziel herangezogen, damit keine
     /// bereits geprüften Daten unbemerkt überschrieben werden.
-    static func appendOrMerge(_ trip: Trip, into trips: inout [Trip]) {
+    @discardableResult
+    static func appendOrMerge(_ trip: Trip, into trips: inout [Trip]) -> MergeResult {
         guard trip.note.contains("GPS"), let newStart = trip.startTime,
               let idx = mostRecentMergeableIndex(in: trips, before: newStart, newRoute: trip.routeCoordinatesEncoded) else {
             trips.append(trip)
-            return
+            return .appended(trip)
         }
+        let before = trips[idx]
         trips[idx].endTime = trip.endTime
         trips[idx].km += trip.km
         trips[idx].to = trip.to
         trips[idx].routeCoordinatesEncoded = mergedRoute(trips[idx].routeCoordinatesEncoded, trip.routeCoordinatesEncoded)
+        return .merged(before: before, after: trips[idx])
     }
 
     private static func mostRecentMergeableIndex(in trips: [Trip], before newStart: Date, newRoute: String?) -> Int? {

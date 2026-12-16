@@ -409,9 +409,18 @@ class DataStore: ObservableObject {
     }
 
     // MARK: - Watch-Fahrt übernehmen (vom WatchSessionManager aufgerufen)
+    /// Lädt auch das Änderungsprotokoll neu: Kurzbefehl/CarPlay/Watch/GPS-light/iBeacon
+    /// hängen bei aktivem Fahrtenbuchmodus über FahrtenbuchChainAppender bereits eigenständig
+    /// Protokolleinträge direkt an den App-Group-Speicher an (diese Prozesse haben oft keine
+    /// laufende DataStore-Instanz). Ohne diesen Reload bliebe der in-memory-Stand von
+    /// `changeLog` bis zum nächsten Kaltstart der App hinter dem tatsächlich gespeicherten
+    /// Stand zurück.
     func reloadFromWatch() {
         if let fresh: [Trip] = loadLocal(key: "trips") {
             trips = fresh
+        }
+        if let freshLog: [ChangeLogEntry] = loadLocal(key: "changeLog") {
+            changeLog = freshLog
         }
         AppLogger.shared.logData("Watch-Fahrt importiert: \(trips.count) Fahrten gesamt")
     }
@@ -776,6 +785,27 @@ class DataStore: ObservableObject {
         return hasher.finalize().compactMap { String(format: "%02x", $0) }.joined()
     }
 
+    /// Prüft sofort auf einen Rollback (z. B. nach einem Backup-Restore), statt auf den
+    /// nächsten organischen Änderungseintrag zu warten (siehe `logChange`). Ohne diesen
+    /// expliziten Aufruf bliebe ein eingespieltes älteres Backup unbemerkt, solange niemand
+    /// danach noch etwas an einer Fahrt ändert – der Zustand sähe dann wie eine einfach
+    /// kürzere, aber lückenlos "intakte" Kette aus. Kein Effekt ohne vorherigen, weiter
+    /// fortgeschrittenen Keychain-Stand (z. B. Erstinstallation).
+    func checkForRollbackAfterRestore() {
+        guard RollbackGuard.checkForRollback(currentChainCount: changeLog.count) else { return }
+        let prevHash = changeLog.last?.hash ?? "genesis"
+        let rollbackHash = Self.rollbackHash(previousHash: prevHash)
+        let seq = changeLog.count + 1
+        changeLog.append(ChangeLogEntry(
+            id: UUID(), entityType: .trip, entityID: UUID(), changeType: .rollbackDetected,
+            timestamp: Date(), snapshotBefore: nil, snapshotAfter: nil,
+            previousHash: prevHash, hash: rollbackHash, seq: seq,
+            deviceSignature: FahrtenbuchSigner.sign(rollbackHash),
+            devicePublicKey: FahrtenbuchSigner.publicKeyHex()
+        ))
+        RollbackGuard.record(seq: seq, hash: rollbackHash)
+    }
+
     private func logChange<E: Codable>(_ entityType: LoggedEntityType, id: UUID, before: E?, after: E?, changeReason: String? = nil) {
         guard fahrtenbuchModusEnabled || hasChangeLogHistory(entityType, id: id) else { return }
 
@@ -929,6 +959,20 @@ class DataStore: ObservableObject {
             .max { $0.date < $1.date }?.odometerEnd
     }
 
+    /// Ursprüngliches Fahrtdatum aus dem unveränderlichen ".created"-Snapshot statt des frei
+    /// editierbaren `trip.date` – sonst ließe sich eine verspätet erfasste Fahrt allein durch
+    /// nachträgliches Ändern des Datumsfelds wieder als "zeitnah" erscheinen lassen, obwohl die
+    /// tatsächliche Ersterfassung nach wie vor spät war. Fällt auf `trip.date` zurück, wenn kein
+    /// Snapshot existiert (Fahrt entstand vor Einführung dieses Felds oder vor Aktivierung des
+    /// Fahrtenbuchmodus).
+    private func originalCreationDate(for trip: Trip) -> Date {
+        guard let created = changeLog.first(where: {
+            $0.entityType == .trip && $0.entityID == trip.id && $0.changeType == .created
+        }), let data = created.snapshotAfter,
+              let original = try? JSONDecoder().decode(Trip.self, from: data) else { return trip.date }
+        return original.date
+    }
+
     /// GoBD-Zeitnähe-Prüfung: eine Fahrt muss spätestens 7 Kalendertage nach Fahrtende erfasst
     /// sein. Nutzt den "angelegt"-Zeitstempel aus dem Änderungsprotokoll (unabhängig vom frei
     /// editierbaren `trip.date`) – ohne Log-Eintrag (Fahrt entstand vor Aktivierung des Modus,
@@ -941,7 +985,7 @@ class DataStore: ObservableObject {
         if let created = changeLog.first(where: {
             $0.entityType == .trip && $0.entityID == trip.id && $0.changeType == .created
         }) {
-            let days = Calendar.current.dateComponents([.day], from: trip.date, to: created.timestamp).day ?? 0
+            let days = Calendar.current.dateComponents([.day], from: originalCreationDate(for: trip), to: created.timestamp).day ?? 0
             if days > thresholdDays { return true }
         }
         return wasPurposeAddedLate(trip, thresholdDays: thresholdDays)
@@ -961,7 +1005,7 @@ class DataStore: ObservableObject {
                   let before = try? JSONDecoder().decode(Trip.self, from: beforeData),
                   let after  = try? JSONDecoder().decode(Trip.self, from: afterData) else { continue }
             if before.purpose.isEmpty && !after.purpose.isEmpty {
-                let days = Calendar.current.dateComponents([.day], from: trip.date, to: entry.timestamp).day ?? 0
+                let days = Calendar.current.dateComponents([.day], from: originalCreationDate(for: trip), to: entry.timestamp).day ?? 0
                 return days > thresholdDays
             }
         }

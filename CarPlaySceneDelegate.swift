@@ -441,7 +441,12 @@ private struct CarPlayDataAccess {
         // Kurzbefehle, Watch) denselben App-Group-Datensatz lesen und schreiben können.
         AppGroupTripsLock.withLock {
             var trips = loadTrips()
-            AutoTripMerge.appendOrMerge(trip, into: &trips)
+            switch AutoTripMerge.appendOrMerge(trip, into: &trips) {
+            case .appended(let newTrip):
+                FahrtenbuchChainAppender.logTripCreated(newTrip)
+            case .merged(let before, let after):
+                FahrtenbuchChainAppender.logTripUpdated(before: before, after: after)
+            }
             if let data = try? JSONEncoder().encode(trips) {
                 defaults.set(data, forKey: "trips")
                 NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")

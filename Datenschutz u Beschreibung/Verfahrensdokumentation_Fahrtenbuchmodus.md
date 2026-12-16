@@ -1,6 +1,6 @@
 # Verfahrensdokumentation: Änderungssicherheit im Fahrtenbuchmodus der App „Fahrtkosten"
 
-Stand: 16. Dezember 2026 · Version 1.17.55 (Build 152) · Autor: Thomas Wagner
+Stand: 16. Dezember 2026 · Version 1.17.55 (Build 153) · Autor: Thomas Wagner
 
 Dieses Dokument richtet sich an Steuerberater, Betriebsprüfer und Finanzbehörden und
 beschreibt technisch, wie die App „Fahrtkosten" im Fahrtenbuchmodus Fahrtdaten erfasst,
@@ -46,9 +46,15 @@ verpflichtend, nicht nur die gefahrene Strecke.
 ## 3. Protokollierung von Änderungen
 
 Jede Erstellung, Änderung oder Stornierung einer Fahrt erzeugt im Fahrtenbuchmodus
-automatisch einen Eintrag im Änderungsprotokoll. Eine Fahrt wird nie stillschweigend
+automatisch einen Eintrag im Änderungsprotokoll – das gilt gleichermaßen für manuell
+erfasste Fahrten wie für automatisch erfasste Fahrten über Kurzbefehle, CarPlay, die
+Apple-Watch-Verbindung sowie GPS-light/iBeacon. Diese automatischen Wege legen Fahrten
+teils in einem eigenen, kurzlebigen Hintergrundprozess ohne direkten Zugriff auf die
+laufende App an; der Protokolleintrag wird in diesem Fall technisch gleichwertig, aber
+unmittelbar beim Anlegen direkt gegen denselben gesicherten Speicher erzeugt, nicht erst
+nachträglich beim nächsten Start der Haupt-App. Eine Fahrt wird nie stillschweigend
 gelöscht: eine Löschung wird als Stornierung protokolliert, die Fahrt bleibt durchgestrichen
-in Liste und Export sichtbar.
+in Liste und Export sichtbar – auch das unabhängig vom Erfassungsweg.
 
 Jede nachträgliche Änderung einer bereits vollständig erfassten Fahrt verlangt zusätzlich
 eine Freitext-Begründung (`changeReason`), die mit im Protokolleintrag gespeichert wird.
@@ -104,9 +110,10 @@ Zeitpunkt, der nicht von der (grundsätzlich manipulierbaren) Systemuhr des Ger�
 
 Der jeweils letzte Stand der Kette (laufende Nummer und Hash) wird zusätzlich
 gerätegebunden in der Keychain gespiegelt, ausdrücklich ausgeschlossen von iCloud- und
-iTunes-Backups. Wird ein älteres Backup der App wieder eingespielt, erkennt die App beim
-nächsten Start, dass die eingespielte Kette kürzer ist als der in der Keychain hinterlegte
-Stand, und vermerkt dies als eigenen Protokolleintrag.
+iTunes-Backups. Wird ein älteres Backup der App wieder eingespielt, erkennt die App
+unmittelbar beim Wiederherstellen, dass die eingespielte Kette kürzer ist als der in der
+Keychain hinterlegte Stand, und vermerkt dies sofort als eigenen Protokolleintrag –
+unabhängig davon, ob danach noch etwas an einer Fahrt geändert wird.
 
 ## 8. Nachträgliche Prüfung
 
@@ -131,13 +138,36 @@ vollständige Änderungsprotokoll samt Hashkette, Signaturen und Zeitstempeln. N
 Wiederherstellung auf einem anderen Gerät bleibt die Nachvollziehbarkeits-Historie
 vollständig erhalten und bleibt mit demselben Mechanismus (Abschnitt 8) prüfbar.
 
+Nach § 147 Abs. 1 Nr. 1 AO sind Aufzeichnungen wie ein Fahrtenbuch grundsätzlich **10 Jahre**
+aufzubewahren; die Frist verlängert sich zudem, solange der betroffene Besteuerungszeitraum
+noch nicht bestandskräftig veranlagt ist (§ 147 Abs. 4 AO, z. B. während einer laufenden
+Prüfung). Es wird empfohlen, in diesem Zeitraum regelmäßig ein vollständiges App-Backup an
+einem von der App unabhängigen Ort zu sichern.
+
 ## 10. Einschränkungen
 
 Der Fahrtenbuchmodus macht die App nicht automatisch zu einem behördlich zertifizierten
-Fahrtenbuch. Er schließt die technischen Lücken Kilometerstand-Pflicht,
-Tachostand-Kontinuität, durchgehende Erfassung von Abwesenheitszeiten und ein
-unveränderliches, mehrfach technisch abgesichertes Änderungsprotokoll. Die steuerliche
-Anerkennung im Einzelfall entscheidet immer das zuständige Finanzamt.
+Fahrtenbuch – eine solche Zertifizierung gibt es für keine Software, die Finanzverwaltung
+prüft stets das Ergebnis im Einzelfall. Er schließt die technischen Lücken
+Kilometerstand-Pflicht, Tachostand-Kontinuität, durchgehende Erfassung von
+Abwesenheitszeiten und ein unveränderliches, mehrfach technisch abgesichertes
+Änderungsprotokoll. Die steuerliche Anerkennung im Einzelfall entscheidet immer das
+zuständige Finanzamt.
+
+Bekannte, bewusst nicht behobene Einschränkungen:
+
+- **Mehrere Geräte mit aktiviertem Fahrtenbuchmodus:** Wird dieselbe App-Group-Datenbasis von
+  zwei Geräten aus aktiv genutzt (z. B. iPhone und iPad mit Pro-Abo-Sync), ohne dass beide
+  Geräte zwischenzeitlich synchronisiert sind, kann die Kettenprüfung einen Bruch melden,
+  obwohl keine Manipulation vorliegt. Empfehlung: Fahrtenbuchmodus-relevante Eingaben nur auf
+  einem Gerät vornehmen.
+- **Kein eigenes Mehrfahrzeug-Modell:** Es wird aktuell ein gemeinsames Fahrtenbuch für alle
+  Fahrten geführt, nicht automatisch getrennt nach Fahrzeug.
+- **Änderungsgrund-Pflicht gilt je Bearbeitungsvorgang, nicht je Feld:** Werden in einer
+  Bearbeitung sowohl ein noch fehlendes Pflichtfeld nachgetragen als auch ein bereits
+  vorhandener Wert geändert, wird nur einmal nach einer Begründung gefragt. Der tatsächliche
+  Vorher-/Nachher-Wert jedes Feldes bleibt davon unberührt vollständig im Änderungsprotokoll
+  erhalten.
 
 Dieses Dokument beschreibt den Stand der oben genannten Version. Bei wesentlichen Änderungen
 an den beschriebenen Mechanismen wird eine neue Version dieses Dokuments mit aktualisiertem

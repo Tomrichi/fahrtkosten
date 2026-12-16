@@ -381,7 +381,12 @@ final class LocationTracker: NSObject, ObservableObject {
                let decoded = try? JSONDecoder().decode([Trip].self, from: data) {
                 trips = decoded
             }
-            AutoTripMerge.appendOrMerge(trip, into: &trips)
+            switch AutoTripMerge.appendOrMerge(trip, into: &trips) {
+            case .appended(let newTrip):
+                FahrtenbuchChainAppender.logTripCreated(newTrip)
+            case .merged(let before, let after):
+                FahrtenbuchChainAppender.logTripUpdated(before: before, after: after)
+            }
             if let data = try? JSONEncoder().encode(trips) {
                 ud.set(data, forKey: "trips")
                 NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")
@@ -407,8 +412,10 @@ final class LocationTracker: NSObject, ObservableObject {
                   var trips = try? JSONDecoder().decode([Trip].self, from: data) else { return }
             guard let idx = trips.firstIndex(where: { $0.id == id }),
                   trips[idx].from == "Startort", trips[idx].to == "Zielort" else { return }
+            let before = trips[idx]
             if !from.isEmpty { trips[idx].from = from }
             if !to.isEmpty   { trips[idx].to   = to }
+            FahrtenbuchChainAppender.logTripUpdated(before: before, after: trips[idx])
             if let encoded = try? JSONEncoder().encode(trips) {
                 ud.set(encoded, forKey: "trips")
                 NSUbiquitousKeyValueStore.default.set(encoded, forKey: "trips")

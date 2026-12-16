@@ -21,13 +21,21 @@ final class AutoTripMergeTests: XCTestCase {
             from: "B", to: "C", km: 2, note: "GPS via Kurzbefehl",
             startTime: date(17, 8), endTime: date(17, 15)
         )
-        AutoTripMerge.appendOrMerge(next, into: &trips)
+        let result = AutoTripMerge.appendOrMerge(next, into: &trips)
 
         XCTAssertEqual(trips.count, 1)
         XCTAssertEqual(trips[0].from, "A")
         XCTAssertEqual(trips[0].to, "C")
         XCTAssertEqual(trips[0].km, 3, accuracy: 0.001)
         XCTAssertEqual(trips[0].endTime, date(17, 15))
+
+        // Rückgabewert muss die Zusammenführung widerspiegeln (für die Fahrtenbuch-
+        // Protokollierung: ein .merged-Ergebnis wird als .updated statt .created geloggt).
+        guard case .merged(let before, let after) = result else {
+            return XCTFail("Erwartete .merged, bekam \(result)")
+        }
+        XCTAssertEqual(before.to, "B")
+        XCTAssertEqual(after.to, "C")
     }
 
     func testDoesNotMergeAcrossLongGap() {
@@ -39,9 +47,13 @@ final class AutoTripMergeTests: XCTestCase {
             from: "B", to: "C", km: 2, note: "GPS via Kurzbefehl",
             startTime: date(17, 20), endTime: date(17, 30)
         )
-        AutoTripMerge.appendOrMerge(next, into: &trips)
+        let result = AutoTripMerge.appendOrMerge(next, into: &trips)
 
         XCTAssertEqual(trips.count, 2)
+        guard case .appended(let appended) = result else {
+            return XCTFail("Erwartete .appended, bekam \(result)")
+        }
+        XCTAssertEqual(appended.id, next.id)
     }
 
     /// Stau/Stillstand: Automation stoppt und startet zwischenzeitlich fälschlich neu, obwohl

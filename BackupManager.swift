@@ -604,9 +604,13 @@ class BackupManager: ObservableObject {
             if let v = backup.favorites      { store.favorites = v }
             if let v = backup.recurringTrips { store.recurringTrips = v }
             // Version 6: Änderungsprotokoll. Bewusst direkt ersetzt statt mit dem lokalen Stand
-            // zusammengeführt – wird dabei ein älteres Backup eingespielt, soll RollbackGuard das
-            // beim nächsten Eintrag erkennen (siehe DataStore.logChange), nicht hier verschleiert werden.
-            if let v = backup.changeLog { store.changeLog = v }
+            // zusammengeführt – wird dabei ein älteres Backup eingespielt, erkennt
+            // checkForRollbackAfterRestore() das sofort, statt erst beim nächsten organischen
+            // Änderungseintrag (siehe DataStore.logChange).
+            if let v = backup.changeLog {
+                store.changeLog = v
+                store.checkForRollbackAfterRestore()
+            }
             let dateStr = backup.exportedAt.formatted(date: .abbreviated, time: .shortened)
             lastSuccess = "Backup vom \(dateStr) wiederhergestellt (\(backup.totalEntries) Einträge)"
                 + (fromAndroid ? " – aus der Android-App übernommen" : "")

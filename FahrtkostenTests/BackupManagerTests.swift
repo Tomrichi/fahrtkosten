@@ -70,4 +70,44 @@ final class BackupManagerTests: XCTestCase {
         XCTAssertTrue(manager.restore(from: url, into: store))
         XCTAssertEqual(store.changeLog.count, 1, "Ohne changeLog-Feld im Backup soll die bestehende Historie erhalten bleiben")
     }
+
+    /// Wird ein älteres Backup eingespielt (weniger Einträge, als das Gerät zuletzt kannte),
+    /// muss das sofort beim Restore erkannt werden – nicht erst beim nächsten Ändern/Anlegen
+    /// einer Fahrt, da bis dahin schon eine Betriebsprüfung stattgefunden haben könnte.
+    @MainActor
+    func testRestoringOlderBackupDetectsRollbackImmediately() {
+        let store = DataStore()
+        store.fahrtenbuchModusEnabled = true
+        store.trips = []
+        store.changeLog = []
+        RollbackGuard.resetForTesting()
+
+        store.addTrip(Trip(from: "A", to: "B", date: Date(), km: 1))
+        store.addTrip(Trip(from: "C", to: "D", date: Date(), km: 2))
+        XCTAssertEqual(store.changeLog.count, 2) // Keychain merkt sich jetzt lastSeq = 2
+
+        // "Älteres" Backup: enthält nur den ersten der beiden Einträge.
+        let olderStore = DataStore()
+        olderStore.fahrtenbuchModusEnabled = true
+        olderStore.trips = []
+        olderStore.changeLog = [store.changeLog[0]]
+
+        let manager = BackupManager()
+        guard let data = manager.createBackupData(from: olderStore) else {
+            XCTFail("Backup konnte nicht erstellt werden")
+            return
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+        try? data.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let restoreTarget = DataStore()
+        restoreTarget.fahrtenbuchModusEnabled = true
+        restoreTarget.trips = []
+        restoreTarget.changeLog = []
+
+        XCTAssertTrue(manager.restore(from: url, into: restoreTarget))
+        XCTAssertEqual(restoreTarget.changeLog.count, 2, "1 wiederhergestellter Eintrag + 1 sofort angehängter Rollback-Marker")
+        XCTAssertEqual(restoreTarget.changeLog.last?.changeType, .rollbackDetected)
+    }
 }

@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 152 – aktuell -->
+<!-- 1.17.55 Build 153 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,26 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Automatische Fahrten (Kurzbefehl/CarPlay/Watch) bekamen nie einen Protokolleintrag</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 153</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Automatisch erfasste Fahrten bekamen nie einen Protokolleintrag:</strong> Kurzbefehl, CarPlay, Apple Watch, GPS-light und iBeacon legen Fahrten teils in einem eigenen Hintergrundprozess ohne laufende App-Instanz direkt im geteilten Speicher an und übersprangen dabei die Änderungsprotokoll-Kette komplett, obwohl die Kettenprüfung weiterhin "intakt" meldete. Diese Fahrten bekommen jetzt beim Anlegen sofort einen vollwertigen, signierten Protokolleintrag.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Zeitnähe-Flag ließ sich durch nachträgliches Ändern des Fahrtdatums entfernen:</strong> Die Prüfung verglich bisher das aktuelle, frei editierbare Datum statt des unveränderlich protokollierten Ursprungsdatums.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Ein älteres eingespieltes Backup wurde erst beim nächsten Ändern einer Fahrt als Rollback erkannt:</strong> jetzt sofort beim Wiederherstellen.</li>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Aufbewahrungsfrist präzisiert:</strong> 10 Jahre nach § 147 AO in der Verfahrensdokumentation ergänzt, dazu ein Hinweis zur bekannten Einschränkung bei gleichzeitiger Mehrgeräte-Nutzung mit Fahrtenbuchmodus.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 152 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Fahrtenbuchmodus-Schutz griff nicht mehr nach Ausschalten des Modus</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 152</span>

@@ -93,6 +93,7 @@ final class WatchSessionManager: NSObject, ObservableObject {
                 )
                 applyDefaultFuelData(to: &fullTrip)
                 trips.append(fullTrip)
+                FahrtenbuchChainAppender.logTripCreated(fullTrip)
                 saveTrips(trips)
             }
             groupDefaults.removeObject(forKey: "activeTrip")
@@ -147,7 +148,12 @@ final class WatchSessionManager: NSObject, ObservableObject {
                             endTime:   Date()
                         )
                         applyDefaultFuelData(to: &trip)
-                        AutoTripMerge.appendOrMerge(trip, into: &trips)
+                        switch AutoTripMerge.appendOrMerge(trip, into: &trips) {
+                        case .appended(let newTrip):
+                            FahrtenbuchChainAppender.logTripCreated(newTrip)
+                        case .merged(let before, let after):
+                            FahrtenbuchChainAppender.logTripUpdated(before: before, after: after)
+                        }
                         saveTrips(trips)
                     }
                     groupDefaults.removeObject(forKey: "activeTrip")
