@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 153 – aktuell -->
+<!-- 1.17.55 Build 154 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Absturz beim Zusammenführen von iCloud-Daten im Hintergrund</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 154</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Absturz beim Zusammenführen von iCloud-Daten im Hintergrund:</strong> Wechselte die App genau während eines iCloud-Abgleichs (z. B. nach einer Änderung auf einem anderen Gerät) in den Hintergrund, konnte iOS sie abschießen, weil der Haupt-Thread noch in einem System-Aufruf zur iCloud-Synchronisierung steckte. Unnötige, zusätzliche Synchronisierungs-Aufrufe nach jedem einzelnen Speichern entfernt, dadurch ist der Abgleich deutlich schneller fertig.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 153 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Automatische Fahrten (Kurzbefehl/CarPlay/Watch) bekamen nie einen Protokolleintrag</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 153</span>

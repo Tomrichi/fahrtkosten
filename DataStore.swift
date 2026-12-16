@@ -526,7 +526,12 @@ class DataStore: ObservableObject {
         if let ids = try? JSONEncoder().encode(Array(deletedIDs[key] ?? [])) {
             icloud.set(ids, forKey: Self.deletedKey(key))
         }
-        icloud.synchronize()
+        // Kein zusätzliches synchronize() hier: laut Apple-Dokumentation nicht nötig nach set()
+        // und bei mehreren Listen in Folge (icloudDidChange merged ggf. 7+ Keys in einem Rutsch)
+        // vervielfacht jeder zusätzliche synchronize()-Aufruf die Zeit, die der Haupt-Thread in
+        // einem synchronen System-Aufruf zur iCloud-Sync hängt – genau das führte zum
+        // 0xdead10cc-Absturz bei Frau Rupprecht, weil die App in diesem Moment in den
+        // Hintergrund wechselte.
     }
 
     // MARK: - iCloud Observer (andere Geräte haben etwas geändert)
@@ -1269,7 +1274,7 @@ class DataStore: ObservableObject {
         guard isSyncEnabled,
               let data = try? JSONEncoder().encode(SyncedList(items: items, deleted: Array(deleted))) else { return }
         icloud.set(data, forKey: key)
-        icloud.synchronize()
+        // Kein zusätzliches synchronize() hier, siehe pushListData oben.
     }
 
     /// Führt die lokale Liste mit dem iCloud-Stand zusammen: neue Einträge beider Seiten

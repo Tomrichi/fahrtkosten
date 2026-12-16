@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 154 (Dezember 2026)
+
+- **Fix: Absturz beim Zusammenführen von iCloud-Daten im Hintergrund** – wechselte die App genau während eines iCloud-Abgleichs (z. B. nach einer Änderung auf einem anderen Gerät) in den Hintergrund, konnte iOS sie mit der Meldung "0xdead10cc" abschießen, weil der Haupt-Thread noch in einem System-Aufruf zur iCloud-Synchronisierung steckte. Unnötige, zusätzliche `synchronize()`-Aufrufe nach jedem einzelnen Speichern entfernt, dadurch ist die App beim Abgleich deutlich schneller fertig und das Zeitfenster für diesen Absturz viel kleiner.
+
 ## Version 1.17.55 Build 153 (Dezember 2026)
 
 - **Fix: Automatisch erfasste Fahrten (Kurzbefehl, CarPlay, Apple Watch, GPS-light, iBeacon) bekamen nie einen Protokolleintrag** – diese Wege legen Fahrten oft in einem eigenen Hintergrundprozess ohne laufende App-Instanz direkt im geteilten Speicher an und übersprangen die Änderungsprotokoll-Kette dadurch komplett, obwohl die Kettenprüfung weiterhin "intakt" meldete. Diese Fahrten bekommen jetzt beim Anlegen sofort einen vollwertigen, signierten Protokolleintrag – genau wie manuell erfasste Fahrten.
