@@ -1114,7 +1114,7 @@ struct EinstellungenView: View {
     @ViewBuilder private var platformSection: some View {
         Section {
             HStack(spacing: 10) {
-                Image(systemName: "devices.fill")
+                Image(systemName: "laptopcomputer.and.iphone")
                     .foregroundStyle(.secondary)
                 Text(lm.t("platform.optimized"))
                     .font(.footnote)

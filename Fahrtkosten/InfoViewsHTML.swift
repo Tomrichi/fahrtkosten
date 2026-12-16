@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 155 – aktuell -->
+<!-- 1.17.55 Build 156 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Fehlendes Symbol in den Einstellungen</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 156</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Fehlendes Symbol in den Einstellungen:</strong> In der Fußzeile "Optimiert für iPhone, iPad & Mac" wurde ein nicht existierendes Icon verwendet und blieb leer.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 155 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Fahrten mit 0 km ließen sich im Fahrtenbuchmodus nicht speichern</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 155</span>

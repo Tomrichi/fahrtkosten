@@ -1,124 +1,142 @@
 {
-  "identifier" : "F1A2B3C4-D5E6-7890-ABCD-EF1234567890",
-  "nonConsumableProducts" : [
-
-  ],
-  "nonRenewingSubscriptionProducts" : [
-
-  ],
-  "products" : [
-
-  ],
-  "settings" : {
-    "_failTransactionsEnabled" : false,
-    "_interruptedPurchaseEnabled" : false,
-    "_locale" : "de_DE",
-    "_storefront" : "DEU",
-    "_storeKitErrors" : [
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Load Products"
-      },
-      {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Purchase"
-      },
-      {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Verification"
-      },
-      {
-        "current" : null,
-        "enabled" : false,
-        "name" : "App Store Sync"
-      },
-      {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Subscription Status"
-      },
-      {
-        "current" : null,
-        "enabled" : false,
-        "name" : "App Transaction"
-      },
-      {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Send Diagnostic"
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
       }
     ]
   },
+  "identifier" : "C211FC10",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "6,99",
+      "familyShareable" : false,
+      "internalID" : "52B34241",
+      "localizations" : [
+
+      ],
+      "productID" : "Thomas.Fahrtkosten.pro",
+      "referenceName" : "Fahrtkosten Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionBundleGroups" : [
+
+  ],
   "subscriptionGroups" : [
     {
-      "id" : "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
+      "id" : "9E7C4711",
       "localizations" : [
-        {
-          "customAppName" : "Fahrtkosten",
-          "displayName" : "Fahrtkosten Pro",
-          "locale" : "de_DE"
-        }
+
       ],
-      "name" : "Fahrtkosten Pro",
-      "products" : [
+      "name" : "Fahrtenbuch Plus",
+      "subscriptions" : [
         {
           "adHocOffers" : [
 
           ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "1,99",
+              "displayPrice" : "1,99",
+              "internalID" : "10434D44",
+              "isEnabled" : true
+            }
+          ],
           "codeOffers" : [
 
           ],
-          "displayPrice" : "4.99",
+          "displayPrice" : "1,99",
           "familyShareable" : false,
           "groupNumber" : 1,
-          "internalID" : "B1C2D3E4-F5A6-7890-ABCD-EF1234567891",
-          "introductoryOffer" : null,
+          "internalID" : "B3A9B563",
+          "introductoryOffers" : [
+
+          ],
           "localizations" : [
             {
-              "description" : "Monatliches Abonnement für Fahrtkosten Pro",
-              "displayName" : "Pro Monatlich",
-              "locale" : "de_DE"
+              "description" : "",
+              "displayName" : "",
+              "locale" : "en_US"
             }
           ],
-          "productID" : "de.tommwagner.reisekosten.pro.monthly",
+          "productID" : "Thomas.Fahrtkosten.fahrtenbuchplus.monat",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "Pro Monthly",
-          "subscriptionGroupID" : "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
-          "type" : "RecurringSubscription"
+          "referenceName" : "Fahrtenbuch Plus Monatlich",
+          "subscriptionGroupID" : "9E7C4711",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
         },
         {
           "adHocOffers" : [
 
           ],
+          "billingPlans" : [
+            {
+              "billingPlanType" : "BILLED_UPFRONT",
+              "commitmentDisplayPrice" : "19,99",
+              "displayPrice" : "19,99",
+              "internalID" : "5F004EA2",
+              "isEnabled" : true
+            }
+          ],
           "codeOffers" : [
 
           ],
-          "displayPrice" : "39.99",
+          "displayPrice" : "19,99",
           "familyShareable" : false,
-          "groupNumber" : 2,
-          "internalID" : "C1D2E3F4-A5B6-7890-ABCD-EF1234567892",
-          "introductoryOffer" : null,
+          "groupNumber" : 1,
+          "internalID" : "25787D91",
+          "introductoryOffers" : [
+
+          ],
           "localizations" : [
             {
-              "description" : "Jährliches Abonnement für Fahrtkosten Pro",
-              "displayName" : "Pro Jährlich",
-              "locale" : "de_DE"
+              "description" : "",
+              "displayName" : "",
+              "locale" : "en_US"
             }
           ],
-          "productID" : "de.tommwagner.reisekosten.pro.yearly",
+          "productID" : "Thomas.Fahrtkosten.fahrtenbuchplus.jahr",
           "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "Pro Yearly",
-          "subscriptionGroupID" : "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
-          "type" : "RecurringSubscription"
+          "referenceName" : "Fahrtenbuch Plus Jährlich",
+          "subscriptionGroupID" : "9E7C4711",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
         }
       ]
     }
   ],
+  "subscriptionSuiteGroups" : [
+
+  ],
   "version" : {
-    "major" : 3,
-    "minor" : 0
+    "major" : 6,
+    "minor" : 3
   }
 }

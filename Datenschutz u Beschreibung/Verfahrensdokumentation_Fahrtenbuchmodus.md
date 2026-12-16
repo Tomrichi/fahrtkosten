@@ -1,6 +1,6 @@
 # Verfahrensdokumentation: Änderungssicherheit im Fahrtenbuchmodus der App „Fahrtkosten"
 
-Stand: 16. Dezember 2026 · Version 1.17.55 (Build 155) · Autor: Thomas Wagner
+Stand: 17. Dezember 2026 · Version 1.17.55 (Build 156) · Autor: Thomas Wagner
 
 Dieses Dokument richtet sich an Steuerberater, Betriebsprüfer und Finanzbehörden und
 beschreibt technisch, wie die App „Fahrtkosten" im Fahrtenbuchmodus Fahrtdaten erfasst,

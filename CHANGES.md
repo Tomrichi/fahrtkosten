@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 156 (Dezember 2026)
+
+- **Fix: Fehlendes Symbol in den Einstellungen** – in der Fußzeile "Optimiert für iPhone, iPad & Mac" wurde ein nicht existierendes Icon verwendet und blieb leer.
+
 ## Version 1.17.55 Build 155 (Dezember 2026)
 
 - **Fix: Fahrten mit 0 km ließen sich im Fahrtenbuchmodus nicht speichern** – stimmten Kilometerstand Start und Ende überein (z. B. bei einer sehr kurzen Fahrt, die der Tacho noch nicht als vollen Kilometer zeigt), blieb "Hinzufügen" dauerhaft ausgegraut. Jetzt lässt sich eine solche Fahrt speichern, solange Start- und Endstand bekannt sind. Außerhalb des Fahrtenbuchmodus bleibt 0 km weiterhin ungültig.
