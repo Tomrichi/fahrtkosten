@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 155 (Dezember 2026)
+
+- **Fix: Fahrten mit 0 km ließen sich im Fahrtenbuchmodus nicht speichern** – stimmten Kilometerstand Start und Ende überein (z. B. bei einer sehr kurzen Fahrt, die der Tacho noch nicht als vollen Kilometer zeigt), blieb "Hinzufügen" dauerhaft ausgegraut. Jetzt lässt sich eine solche Fahrt speichern, solange Start- und Endstand bekannt sind. Außerhalb des Fahrtenbuchmodus bleibt 0 km weiterhin ungültig.
+
 ## Version 1.17.55 Build 154 (Dezember 2026)
 
 - **Fix: Absturz beim Zusammenführen von iCloud-Daten im Hintergrund** – wechselte die App genau während eines iCloud-Abgleichs (z. B. nach einer Änderung auf einem anderen Gerät) in den Hintergrund, konnte iOS sie mit der Meldung "0xdead10cc" abschießen, weil der Haupt-Thread noch in einem System-Aufruf zur iCloud-Synchronisierung steckte. Unnötige, zusätzliche `synchronize()`-Aufrufe nach jedem einzelnen Speichern entfernt, dadurch ist die App beim Abgleich deutlich schneller fertig und das Zeitfenster für diesen Absturz viel kleiner.

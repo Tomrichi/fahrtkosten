@@ -188,7 +188,13 @@ struct TripFormView: View {
     }
 
     private var isValid: Bool {
-        guard !from.isEmpty, !to.isEmpty, kmValue > 0 else { return false }
+        guard !from.isEmpty, !to.isEmpty else { return false }
+        // 0 km ist im Fahrtenbuchmodus gültig, wenn Start- und Ende-Kilometerstand bekannt sind
+        // und übereinstimmen – manche Fahrten (z. B. zur nahen Tankstelle) sind kürzer als der
+        // volle km, den der Tacho anzeigt. Außerhalb des Fahrtenbuchmodus (km wird frei
+        // eingegeben, auch mit Dezimalstellen) bleibt 0 km ungültig, das ist dort eher ein
+        // leeres/unvollständiges Feld als eine echte sehr kurze Fahrt.
+        guard kmValue > 0 || (store.fahrtenbuchModusEnabled && odometerBothKnown) else { return false }
         guard mixedTripValid else { return false }
         guard store.fahrtenbuchModusEnabled else { return true }
         guard !odometerStartString.isEmpty, !odometerEndString.isEmpty else { return false }

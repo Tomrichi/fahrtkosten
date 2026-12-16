@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 154 – aktuell -->
+<!-- 1.17.55 Build 155 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Fahrten mit 0 km ließen sich im Fahrtenbuchmodus nicht speichern</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 155</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Fahrten mit 0 km ließen sich im Fahrtenbuchmodus nicht speichern:</strong> Stimmten Kilometerstand Start und Ende überein (z. B. bei einer sehr kurzen Fahrt, die der Tacho noch nicht als vollen Kilometer zeigt), blieb "Hinzufügen" dauerhaft ausgegraut. Jetzt lässt sich eine solche Fahrt speichern, solange Start- und Endstand bekannt sind.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 154 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Absturz beim Zusammenführen von iCloud-Daten im Hintergrund</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 154</span>
