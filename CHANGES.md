@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 158 (Dezember 2026)
+
+- **Fix: Verpflegungspauschale zeigte 0,00 € trotz korrekter Arbeitszeit** – beim Anlegen einer neuen Verpflegung ohne Fahrten am selben Tag wurde die eigene Abwesenheitszeit des gerade erfassten Eintrags bei der Stufen-Ermittlung (bis 8 h / ab 8 h / voller Tag) komplett übergangen, da sie noch nicht gespeichert war. Dadurch blieb die Stufe fälschlich bei "bis 8 h" hängen, selbst bei einer 15-Stunden-Abwesenheit. Jetzt behoben.
+
 ## Version 1.17.55 Build 157 (Dezember 2026)
 
 - **Fix: Auto-Start per iBeacon (Kurzbefehl-Automatik fürs Auto) erkannte Bewegung praktisch nie** – nach Betreten der Fahrzeug-Beacon-Region wartete die App bis zu 2 Minuten auf eine erkannte Geschwindigkeit, bevor die Fahrt offiziell gestartet wurde. Dabei fehlte eine Berechtigung für Standort-Updates im Hintergrund, wodurch die Standortaktualisierung abbrach, sobald das Gerät (z. B. gesperrtes Handy in der Tasche) in den Hintergrund-Ruhezustand fiel – praktisch bei jeder Fahrt, unabhängig von der tatsächlichen Geschwindigkeit. Jetzt behoben.

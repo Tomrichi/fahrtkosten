@@ -40,8 +40,12 @@ final class AbwesenheitszeitTests: XCTestCase {
 
     func testSumModeIgnoresGapBetweenTrips() {
         addGapTrips(on: (2026, 11, 10))
+        // Nulldauer-Probe: dient nur der Tagesverknüpfung (meal.date), nicht als eigener
+        // Arbeitszeit-Beitrag – totalWorkHours(for:) zählt seit Build 157 die eigene Spanne des
+        // übergebenen Eintrags mit (siehe Rupprecht-Fix "Pauschale 0,00 € trotz 15 Stunden"),
+        // die hier bewusst 0 ist, um ausschließlich das Lücken-Verhalten der Fahrten zu testen.
         let probe = MealEntry(
-            date: date(2026, 11, 10, 8), startTime: date(2026, 11, 10, 8), endTime: date(2026, 11, 10, 12),
+            date: date(2026, 11, 10, 8), startTime: date(2026, 11, 10, 8), endTime: date(2026, 11, 10, 8),
             note: "", region: .inland
         )
         // Summe: 1h + 1h = 2h, die 2h Lücke beim Kunden zählen nicht mit.
@@ -51,13 +55,42 @@ final class AbwesenheitszeitTests: XCTestCase {
     func testFahrtenbuchModusAlsoIgnoresGapBetweenTrips() {
         store.fahrtenbuchModusEnabled = true
         addGapTrips(on: (2026, 11, 10))
+        // Nulldauer-Probe, siehe Kommentar in testSumModeIgnoresGapBetweenTrips.
         let probe = MealEntry(
-            date: date(2026, 11, 10, 8), startTime: date(2026, 11, 10, 8), endTime: date(2026, 11, 10, 12),
+            date: date(2026, 11, 10, 8), startTime: date(2026, 11, 10, 8), endTime: date(2026, 11, 10, 8),
             note: "", region: .inland
         )
         // Summe: 1h + 1h = 2h, genau wie außerhalb des Fahrtenbuchmodus – keine durchgehende
         // Spanne mehr, die die 2h Lücke beim Kunden fälschlich mitzählen würde.
         XCTAssertEqual(store.totalWorkHours(for: probe), 2.0, accuracy: 0.001)
+    }
+
+    /// Regression für Rupprecht-Bugreport (2026-12-17): Eine brandneue, noch nicht gespeicherte
+    /// Verpflegung ohne Fahrten und ohne weitere Einträge desselben Tages zeigte "Stufe: bis 8 h"
+    /// und 0,00 € Pauschale, obwohl 15,1 Stunden Arbeitszeit eingetragen waren – weil die eigene
+    /// Spanne des (noch nicht in store.meals enthaltenen) Eintrags komplett unterging.
+    func testStandaloneNewEntryWithoutTripsCountsItsOwnHours() {
+        let probe = MealEntry(
+            date: date(2026, 12, 15, 17, 30), startTime: date(2026, 12, 15, 17, 30),
+            endTime: date(2026, 12, 16, 8, 36), note: "", region: .inland
+        )
+        XCTAssertEqual(store.totalWorkHours(for: probe), 15.1, accuracy: 0.01)
+    }
+
+    /// Zweiter Eintrag desselben Tages (z. B. zwei getrennte Verpflegungen) muss zur Summe des
+    /// bereits gespeicherten ersten Eintrags hinzukommen, nicht ihn verdrängen.
+    func testSecondEntrySameDayAddsToExistingOnesHours() {
+        let first = MealEntry(
+            date: date(2026, 11, 10, 7), startTime: date(2026, 11, 10, 7), endTime: date(2026, 11, 10, 10),
+            note: "", region: .inland
+        )
+        store.addMeal(first)
+        let second = MealEntry(
+            date: date(2026, 11, 10, 11), startTime: date(2026, 11, 10, 11), endTime: date(2026, 11, 10, 12, 30),
+            note: "", region: .inland
+        )
+        // 3h (erster, bereits gespeicherter Eintrag) + 1,5h (zweiter, gerade in Bearbeitung/neu) = 4,5h.
+        XCTAssertEqual(store.totalWorkHours(for: second), 4.5, accuracy: 0.001)
     }
 
     func testExcludeTripsShortCircuitsRegardlessOfMode() {

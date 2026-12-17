@@ -1464,8 +1464,15 @@ extension DataStore {
 
         let cal = Calendar.current
         let dayTrips = trips.filter { cal.isDate($0.date, inSameDayAs: meal.date) && $0.isBusinessRelated }
-        // Alle MealEntries des gleichen Tages einbeziehen – nicht nur den aktuellen
-        let dayMeals = meals.filter { cal.isDate($0.date, inSameDayAs: meal.date) && !$0.excludeTrips }
+        // Alle MealEntries des gleichen Tages einbeziehen – nicht nur den aktuellen. Der
+        // übergebene Eintrag selbst wird dabei durch seinen aktuellen Stand ersetzt (statt
+        // über seine id aus den gespeicherten Einträgen übernommen zu werden): Beim Anlegen
+        // einer neuen Verpflegung ist er noch gar nicht in `meals` enthalten (seine eigene
+        // Arbeitszeit würde sonst komplett fehlen, siehe Rupprecht-Meldung "Pauschale 0,00 €
+        // trotz 15 Stunden"), beim Bearbeiten einer bestehenden sonst nur mit dem alten,
+        // noch nicht gespeicherten Stand doppelt gezählt.
+        var dayMeals = meals.filter { cal.isDate($0.date, inSameDayAs: meal.date) && !$0.excludeTrips && $0.id != meal.id }
+        dayMeals.append(meal)
 
         // Früher gab es im Fahrtenbuchmodus eine abweichende Spannen-Berechnung (früheste
         // Abfahrt des Tages bis spätestes Arbeitsende), die bei mehreren, zeitlich nicht

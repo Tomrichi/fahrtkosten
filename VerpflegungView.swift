@@ -850,7 +850,11 @@ struct MealFormView: View {
                     .padding(.vertical, 4)
 
                     // Pauschale basierend auf Gesamtarbeitszeit (oder nur Arbeitszeit wenn Toggle aus)
+                    // Gleiche id wie beim Speichern (editingMeal?.id), damit totalWorkHours(for:)
+                    // diesen Entwurf korrekt erkennt statt ihn als fremden, zusätzlichen Eintrag
+                    // zu zählen oder (bei neuen Einträgen) komplett zu übersehen.
                     let effectiveMeal = MealEntry(
+                        id: editingMeal?.id ?? UUID(),
                         date: date,
                         startTime: earliestTripStart ?? anchoredToFormDate(startTime),
                         endTime: effectiveEndTime, note: note, region: region,

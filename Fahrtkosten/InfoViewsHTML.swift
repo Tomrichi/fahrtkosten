@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 157 – aktuell -->
+<!-- 1.17.55 Build 158 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Verpflegungspauschale zeigte 0,00 € trotz korrekter Arbeitszeit</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 158</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Verpflegungspauschale zeigte 0,00 € trotz korrekter Arbeitszeit:</strong> Beim Anlegen einer neuen Verpflegung ohne Fahrten am selben Tag wurde die eigene Abwesenheitszeit des gerade erfassten Eintrags bei der Stufen-Ermittlung übergangen, da sie noch nicht gespeichert war. Dadurch blieb die Stufe fälschlich bei "bis 8 h" hängen, selbst bei einer 15-Stunden-Abwesenheit. Jetzt behoben.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 157 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Auto-Start per Fahrzeug-Automatik erkannte Bewegung fast nie</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 157</span>
