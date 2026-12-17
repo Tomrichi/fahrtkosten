@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 157 (Dezember 2026)
+
+- **Fix: Auto-Start per iBeacon (Kurzbefehl-Automatik fürs Auto) erkannte Bewegung praktisch nie** – nach Betreten der Fahrzeug-Beacon-Region wartete die App bis zu 2 Minuten auf eine erkannte Geschwindigkeit, bevor die Fahrt offiziell gestartet wurde. Dabei fehlte eine Berechtigung für Standort-Updates im Hintergrund, wodurch die Standortaktualisierung abbrach, sobald das Gerät (z. B. gesperrtes Handy in der Tasche) in den Hintergrund-Ruhezustand fiel – praktisch bei jeder Fahrt, unabhängig von der tatsächlichen Geschwindigkeit. Jetzt behoben.
+
 ## Version 1.17.55 Build 156 (Dezember 2026)
 
 - **Fix: Fehlendes Symbol in den Einstellungen** – in der Fußzeile "Optimiert für iPhone, iPad & Mac" wurde ein nicht existierendes Icon verwendet und blieb leer.

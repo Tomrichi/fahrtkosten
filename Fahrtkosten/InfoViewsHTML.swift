@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 156 – aktuell -->
+<!-- 1.17.55 Build 157 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Auto-Start per Fahrzeug-Automatik erkannte Bewegung fast nie</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 157</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Auto-Start per Fahrzeug-Automatik (iBeacon) erkannte Bewegung praktisch nie:</strong> Nach dem Verbinden mit dem Auto wartete die App bis zu 2 Minuten auf eine erkannte Geschwindigkeit, bevor die Fahrt offiziell startete. Dabei fehlte eine Berechtigung für Standortaktualisierungen im Hintergrund, wodurch die Standortermittlung abbrach, sobald das Handy (z. B. gesperrt in der Tasche) in den Ruhezustand fiel – praktisch bei jeder Fahrt. Jetzt behoben.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 156 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Fehlendes Symbol in den Einstellungen</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 156</span>

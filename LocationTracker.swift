@@ -673,6 +673,11 @@ final class LocationTracker: NSObject, ObservableObject {
         guard !beaconAwaitingMovementConfirmation else { return }
         AppLogger.shared.log("iBeacon: warte auf Bewegungsbestätigung, Berechtigung: \(authStatus.logText)", level: .gps)
         beaconAwaitingMovementConfirmation = true
+        // Ohne dieses Flag liefert iOS keine weiteren Standort-Updates mehr, sobald die App nach
+        // dem kurzen Aufweck-Fenster durch den Beacon-Eintritt wieder in den Hintergrund fällt –
+        // die Bewegungsbestätigung würde dann praktisch nie eintreffen (siehe requestAndStart(),
+        // das dasselbe Flag erst NACH erfolgreicher Bestätigung setzt).
+        manager.allowsBackgroundLocationUpdates = true
         manager.startUpdatingLocation()
         let timeout = DispatchWorkItem { [weak self] in
             guard let self, self.beaconAwaitingMovementConfirmation else { return }
