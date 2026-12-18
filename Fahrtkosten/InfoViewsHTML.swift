@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 158 – aktuell -->
+<!-- 1.17.55 Build 159 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: iCloud-Sync-Schleife verursachte Ruckeln</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 159</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>iCloud-Sync-Schleife verursachte Ruckeln und zu viele Protokolleinträge:</strong> Unter bestimmten Umständen sendete die App denselben Datenstand (Fahrten, Verpflegung, Änderungsprotokoll) immer wieder an iCloud, weil der eigene Versand fälschlich als neue externe Änderung erkannt wurde. Das blockierte spürbar den Haupt-Thread (Ruckeln bei der Eingabe). Jetzt behoben: Ein Stand wird nur noch gesendet, wenn er sich lokal tatsächlich geändert hat.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 158 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Verpflegungspauschale zeigte 0,00 € trotz korrekter Arbeitszeit</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 158</span>

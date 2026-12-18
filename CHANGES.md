@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 159 (Dezember 2026)
+
+- **Fix: iCloud-Sync-Schleife verursachte Ruckeln und zu viele Protokolleinträge** – unter bestimmten Umständen sendete die App denselben Datenstand (Fahrten, Verpflegung, Änderungsprotokoll) immer wieder an iCloud, weil der eigene Versand fälschlich als neue externe Änderung erkannt wurde. Das blockierte spürbar den Haupt-Thread (Ruckeln bei der Eingabe) und erzeugte tausende Protokolleinträge in Sekunden. Jetzt behoben: Die App sendet einen Stand nur noch, wenn er sich lokal tatsächlich geändert hat.
+
 ## Version 1.17.55 Build 158 (Dezember 2026)
 
 - **Fix: Verpflegungspauschale zeigte 0,00 € trotz korrekter Arbeitszeit** – beim Anlegen einer neuen Verpflegung ohne Fahrten am selben Tag wurde die eigene Abwesenheitszeit des gerade erfassten Eintrags bei der Stufen-Ermittlung (bis 8 h / ab 8 h / voller Tag) komplett übergangen, da sie noch nicht gespeichert war. Dadurch blieb die Stufe fälschlich bei "bis 8 h" hängen, selbst bei einer 15-Stunden-Abwesenheit. Jetzt behoben.

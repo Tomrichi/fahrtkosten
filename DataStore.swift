@@ -519,7 +519,20 @@ class DataStore: ObservableObject {
 
     func isDeleted(_ id: UUID, key: String) -> Bool { deletedIDs[key]?.contains(id) ?? false }
 
+    /// Letzter tatsächlich gesendeter Stand je Key – verhindert eine Sync-Schleife: Ohne dieses
+    /// Gedächtnis würde pushListData() bei jeder iCloud-Änderungsbenachrichtigung erneut denselben
+    /// Stand senden, solange der frisch zurückgelesene "remote"-Wert die eigene letzte Übertragung
+    /// noch nicht widerspiegelt (z. B. weil eine Widget-Extension denselben App-Group-Store mit
+    /// eigenem Zeitversatz liest/schreibt). Jede Übertragung kann dann selbst wieder eine
+    /// "externe" Änderungsbenachrichtigung auslösen, die den Kreislauf von vorne beginnen lässt.
+    /// Genau das zeigte ein Protokoll mit 2.405 Einträgen / 321 changeLog-Übertragungen in nur
+    /// 21 Sekunden (Bugreports Tom + Kunde, 2026-12-17/18) und blockierte dabei spürbar den
+    /// Haupt-Thread (Ruckeln bei der Eingabe).
+    private var lastPushedData: [String: Data] = [:]
+
     private func pushListData(_ data: Data, key: String) {
+        guard lastPushedData[key] != data else { return }
+        lastPushedData[key] = data
         absorbRemoteDeletions(key: key)   // fremde Löschungen nicht überschreiben
         AppLogger.shared.logData("iCloud gesendet: \(key) (\(data.count / 1024) KB, \(deletedIDs[key]?.count ?? 0) gelöscht vermerkt)")
         icloud.set(data, forKey: key)
