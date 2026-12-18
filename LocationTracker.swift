@@ -679,6 +679,23 @@ final class LocationTracker: NSObject, ObservableObject {
         // das dasselbe Flag erst NACH erfolgreicher Bestätigung setzt).
         manager.allowsBackgroundLocationUpdates = true
         manager.startUpdatingLocation()
+        // Der Beacon-Eintritt weckt die App oft nur für ein kurzes Zeitfenster. Bekommt
+        // CoreLocation darin keinen einzigen Standort-Fix (z. B. kalter GPS-Start in der
+        // Tiefgarage), registriert sich die App nicht rechtzeitig als aktiver Hintergrund-
+        // Standort-Verbraucher und wird von iOS direkt danach wieder suspendiert – die
+        // Bewegungsbestätigung bliebe dann unter Umständen stunden- statt sekundenlang aus,
+        // bis irgendein anderes Systemereignis die App zufällig erneut aufweckt (die echte
+        // Fahrt wäre dann längst vorbei). Gleiches Prinzip wie bei GPSFahrtStartenIntent.
+        nonisolated(unsafe) var bgTaskID: UIBackgroundTaskIdentifier = .invalid
+        bgTaskID = UIApplication.shared.beginBackgroundTask(withName: "BeaconBewegungsbestaetigung") {
+            UIApplication.shared.endBackgroundTask(bgTaskID)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+            if bgTaskID != .invalid {
+                UIApplication.shared.endBackgroundTask(bgTaskID)
+                bgTaskID = .invalid
+            }
+        }
         let timeout = DispatchWorkItem { [weak self] in
             guard let self, self.beaconAwaitingMovementConfirmation else { return }
             self.beaconAwaitingMovementConfirmation = false
@@ -694,12 +711,14 @@ final class LocationTracker: NSObject, ObservableObject {
             beaconRangingTimeoutWorkItem?.cancel()
             beaconRangingTimeoutWorkItem = nil
             manager.stopRangingBeacons(satisfying: constraint)
+            AppLogger.shared.log("iBeacon: Region verlassen während Nähe-Prüfung, abgebrochen", level: .gps)
             return
         }
         if beaconAwaitingMovementConfirmation {
             beaconAwaitingMovementConfirmation = false
             beaconMovementTimeoutWorkItem?.cancel()
             manager.stopUpdatingLocation()
+            AppLogger.shared.log("iBeacon: Region verlassen während Bewegungsbestätigung wartet, abgebrochen", level: .gps)
             return
         }
         guard isActive || isLightSessionActive else { return }

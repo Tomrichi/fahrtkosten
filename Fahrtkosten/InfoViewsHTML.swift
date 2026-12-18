@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 160 – aktuell -->
+<!-- 1.17.55 Build 161 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Automatisch gestartete Fahrten ohne Aufzeichnung</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 161</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Automatisch gestartete Fahrten (Kurzbefehl, iBeacon) konnten ganz ohne Aufzeichnung bleiben:</strong> Nach dem Auslösen über Kurzbefehl/Bluetooth-Automatik bekam iOS teils keinen einzigen Standort-Fix rechtzeitig, bevor die App wieder in den Hintergrund-Ruhezustand fiel – die Fahrt blieb dann bei 0 km/1 Punkt stehen oder wurde bei der Bewegungserkennung per iBeacon stundenlang gar nicht bemerkt. Die App gibt CoreLocation jetzt gezielt länger Zeit, sich als aktiver Hintergrund-Standort-Verbraucher zu registrieren.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 160 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: TestFlight-Zugriff; Neu: Entwürfe für Fahrten</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 160</span>

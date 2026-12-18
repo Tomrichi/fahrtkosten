@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 161 (Dezember 2026)
+
+- **Fix: Automatisch gestartete Fahrten (Kurzbefehl, iBeacon) konnten ganz ohne Aufzeichnung bleiben** – nach dem Auslösen über Kurzbefehl/Bluetooth-Automatik bekam iOS teils keinen einzigen Standort-Fix rechtzeitig, bevor die App wieder in den Hintergrund-Ruhezustand fiel. Dadurch blieb die GPS-Aufzeichnung bei 0 km/1 Punkt stehen (Kurzbefehl) bzw. wurde eine bereits laufende Fahrt bei der Bewegungserkennung per iBeacon stundenlang gar nicht bemerkt. Die App gibt CoreLocation jetzt gezielt länger Zeit, sich als aktiver Hintergrund-Standort-Verbraucher zu registrieren, bevor das kurze Aufweck-Fenster endet.
+
 ## Version 1.17.55 Build 160 (Dezember 2026)
 
 - **Fix: Automationen (Kurzbefehl/CarPlay/iBeacon) verlangten fälschlich Fahrtenbuch Plus statt Pro in TestFlight** – TestFlight-Tester bekommen jetzt automatisch vollen Zugriff auf alle Funktionen, ohne erst eine Sandbox-Transaktion durchführen zu müssen.

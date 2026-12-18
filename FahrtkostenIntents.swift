@@ -250,9 +250,18 @@ struct GPSFahrtStartenIntent: AppIntent {
         }
         await AppLogger.shared.log("Kurzbefehl: requestAndStart() aufgerufen, Berechtigung: \(status.logText)\(err.map { ", Fehler: \($0)" } ?? "")", level: .gps)
 
-        // Kurze Verzögerung, damit die oben genannte Registrierung tatsächlich greift,
-        // bevor das Hintergrund-Zeitfenster wieder freigegeben wird.
-        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        // Statt einer festen 3-Sekunden-Pause: so lange warten, bis tatsächlich ein frischer
+        // Standort-Fix eingetroffen ist (das braucht CoreLocation, um die App beim System als
+        // aktiven Hintergrund-Standort-Verbraucher zu registrieren) – höchstens aber 10
+        // Sekunden, damit eine dauerhaft schlechte GPS-Lage (z. B. Tiefgarage) den Kurzbefehl
+        // nicht unnötig blockiert. 3 Sekunden waren hierfür bei einem kalten GPS-Start zu knapp
+        // bemessen und ließen Fahrten mit 0 km/1 Standort-Punkt zurück (Bugreport 2026-12-18).
+        let initialPointCount: Int = await MainActor.run { LocationTracker.shared.routeCoordinates.count }
+        for _ in 0 ..< 20 {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            let count: Int = await MainActor.run { LocationTracker.shared.routeCoordinates.count }
+            if count > initialPointCount { break }
+        }
 
         await MainActor.run {
             if bgTaskID != .invalid {
