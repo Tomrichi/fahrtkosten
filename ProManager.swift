@@ -69,6 +69,7 @@ class ProManager: ObservableObject {
     // abfragen (liest lokal, kein Netzwerk nötig) – gleiche Logik wie `refreshStatus()`, nur
     // als reine, zustandslose Abfrage für solche Kontexte.
     nonisolated static func proAccessGrantedStandalone() async -> Bool {
+        if await isTestFlightOrSandbox() { return true }
         if UserDefaults.standard.bool(forKey: legacyKey) { return true }
         for await result in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let tx) = result, tx.productID == productID else { continue }
@@ -78,6 +79,7 @@ class ProManager: ObservableObject {
     }
 
     nonisolated static func fahrtenbuchPlusAccessGrantedStandalone() async -> Bool {
+        if await isTestFlightOrSandbox() { return true }
         if UserDefaults.standard.bool(forKey: legacyKey) {
             let date = UserDefaults.standard.object(forKey: legacyPurchaseDateKey) as? Date
             if fahrtenbuchAccessGranted(hasSubscription: false, proPurchaseDate: date) { return true }
@@ -119,10 +121,27 @@ class ProManager: ObservableObject {
     private static var debugForcePro: Bool { UserDefaults.standard.bool(forKey: "debugForcePro") }
     #endif
 
+    /// TestFlight- (und lokale Xcode-/Sandbox-)Installationen bekommen immer vollen Zugriff,
+    /// unabhängig von echten Käufen: Beta-Tester sollen nicht erst eine – wenn auch kostenlose –
+    /// StoreKit-Sandbox-Transaktion durchführen müssen, nur um eine Funktion zu testen ("alles in
+    /// TestFlight muss funktionieren", Tom 2026-12-18). `AppTransaction.environment` ist dafür
+    /// Apples vorgesehener, nicht veralteter Weg (TestFlight liefert `.sandbox`, ein lokaler
+    /// Xcode-Build `.xcode`; beides unabhängig von DEBUG/RELEASE, da TestFlight-Builds im
+    /// Release-Modus laufen).
+    nonisolated static func isTestFlightOrSandbox() async -> Bool {
+        guard case .verified(let appTx) = try? await AppTransaction.shared else { return false }
+        return appTx.environment != .production
+    }
+
     func refreshStatus() async {
         #if DEBUG
         if Self.debugForcePro { isPro = true; return }
         #endif
+        if await Self.isTestFlightOrSandbox() {
+            isPro = true
+            hasFahrtenbuchSubscription = true
+            return
+        }
         // 1. Bestandskäufer über App-Store-Kaufbeleg erkennen
         if let legacyDate = await checkLegacyPurchase() {
             isPro = true

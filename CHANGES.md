@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.55 Build 160 (Dezember 2026)
+
+- **Fix: Automationen (Kurzbefehl/CarPlay/iBeacon) verlangten fälschlich Fahrtenbuch Plus statt Pro in TestFlight** – TestFlight-Tester bekommen jetzt automatisch vollen Zugriff auf alle Funktionen, ohne erst eine Sandbox-Transaktion durchführen zu müssen.
+- **Neu: Begonnene, noch nicht gespeicherte Fahrten gehen nicht mehr verloren** – wird z. B. der Start-Standort erfasst und die App danach während der Fahrt beendet, lässt sich der Eintrag beim nächsten Öffnen (am selben Tag) fortsetzen, statt neu beginnen zu müssen.
+
 ## Version 1.17.55 Build 159 (Dezember 2026)
 
 - **Fix: iCloud-Sync-Schleife verursachte Ruckeln und zu viele Protokolleinträge** – unter bestimmten Umständen sendete die App denselben Datenstand (Fahrten, Verpflegung, Änderungsprotokoll) immer wieder an iCloud, weil der eigene Versand fälschlich als neue externe Änderung erkannt wurde. Das blockierte spürbar den Haupt-Thread (Ruckeln bei der Eingabe) und erzeugte tausende Protokolleinträge in Sekunden. Jetzt behoben: Die App sendet einen Stand nur noch, wenn er sich lokal tatsächlich geändert hat.

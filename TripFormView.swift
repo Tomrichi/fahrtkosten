@@ -26,6 +26,7 @@ extension Notification.Name {
 // MARK: - Trip Form View
 struct TripFormView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject var store: DataStore
     @EnvironmentObject var lm: LocalizationManager
 
@@ -791,6 +792,7 @@ struct TripFormView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(lm.t("action.cancel")) {
                         routeTask?.cancel()
+                        clearDraft()
                         dismiss()
                     }
                 }
@@ -811,7 +813,10 @@ struct TripFormView: View {
                 FavoriteEditSheet(favorite: fav)
                     .environmentObject(store)
             }
-            .onAppear { prefill() }
+            .onAppear { prefill(); restoreDraftIfAvailable() }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase != .active { saveDraft() }
+            }
             .task {
                 switch mode {
                 case .add, .gpsResult:
@@ -1268,7 +1273,88 @@ struct TripFormView: View {
             store.addTrip(trip)
             AppLogger.shared.log("Fahrt gespeichert: \(from) → \(to), \(String(format: "%.1f", kmValue)) km", level: .store)
         }
+        clearDraft()
         dismiss()
+    }
+
+    // MARK: - Entwurf (Draft) für neue, noch nicht gespeicherte Fahrten
+    // Nur im .add-Modus relevant (Bearbeiten/GPS-Ergebnis/Maps-Import haben ihre eigene
+    // Datenquelle und brauchen keinen Entwurf). Überlebt eine App-Beendigung, während eine
+    // Fahrt begonnen, aber noch nicht gespeichert wurde – z. B. Start-Standort erfasst, dann
+    // unterwegs ohne geöffnete App (siehe Rupprecht-Meldung "begonnene Fahrt verschwunden").
+    private struct TripDraft: Codable {
+        var from: String
+        var to: String
+        var date: Date
+        var kmString: String
+        var odometerStartString: String
+        var odometerEndString: String
+        var note: String
+        var purpose: String
+        var kunde: String
+        var tripArtRaw: String
+        var isCommute: Bool
+        var fahrzeitText: String
+        var fahrzeitStart: Date
+        var fahrzeitEnd: Date
+        var useFahrzeitPicker: Bool
+        var privateKmPortionString: String
+        var mixedTripReasonText: String
+        var odometerGapReason: String
+        var savedAt: Date
+    }
+
+    private static let tripDraftKey = "tripFormDraft"
+    private static let tripDraftGroup = UserDefaults(suiteName: "group.de.tommwagner.fahrtkosten") ?? .standard
+    /// Ein Entwurf gilt nur am selben Tag als fortsetzbar – älter ist eher Verwirrung als
+    /// Hilfe und wird beim nächsten Neuanlegen stillschweigend verworfen.
+    private static let tripDraftMaxAge: TimeInterval = 24 * 3600
+
+    private func saveDraft() {
+        guard case .add = mode else { return }
+        // Ein komplett leeres, unberührtes Formular muss nicht gesichert werden.
+        guard !from.isEmpty || !to.isEmpty || !note.isEmpty || !kmString.isEmpty else { return }
+        let draft = TripDraft(
+            from: from, to: to, date: date, kmString: kmString,
+            odometerStartString: odometerStartString, odometerEndString: odometerEndString,
+            note: note, purpose: purpose, kunde: kunde, tripArtRaw: tripArt.rawValue,
+            isCommute: isCommute, fahrzeitText: fahrzeitText, fahrzeitStart: fahrzeitStart,
+            fahrzeitEnd: fahrzeitEnd, useFahrzeitPicker: useFahrzeitPicker,
+            privateKmPortionString: privateKmPortionString, mixedTripReasonText: mixedTripReasonText,
+            odometerGapReason: odometerGapReason, savedAt: Date()
+        )
+        guard let data = try? JSONEncoder().encode(draft) else { return }
+        Self.tripDraftGroup.set(data, forKey: Self.tripDraftKey)
+    }
+
+    private func restoreDraftIfAvailable() {
+        guard case .add = mode,
+              let data = Self.tripDraftGroup.data(forKey: Self.tripDraftKey),
+              let draft = try? JSONDecoder().decode(TripDraft.self, from: data),
+              Date().timeIntervalSince(draft.savedAt) < Self.tripDraftMaxAge
+        else { return }
+        from = draft.from
+        to = draft.to
+        date = draft.date
+        kmString = draft.kmString
+        odometerStartString = draft.odometerStartString
+        odometerEndString = draft.odometerEndString
+        note = draft.note
+        purpose = draft.purpose
+        kunde = draft.kunde
+        if let art = TripArt(rawValue: draft.tripArtRaw) { tripArt = art }
+        isCommute = draft.isCommute
+        fahrzeitText = draft.fahrzeitText
+        fahrzeitStart = draft.fahrzeitStart
+        fahrzeitEnd = draft.fahrzeitEnd
+        useFahrzeitPicker = draft.useFahrzeitPicker
+        privateKmPortionString = draft.privateKmPortionString
+        mixedTripReasonText = draft.mixedTripReasonText
+        odometerGapReason = draft.odometerGapReason
+    }
+
+    private func clearDraft() {
+        Self.tripDraftGroup.removeObject(forKey: Self.tripDraftKey)
     }
 
 }

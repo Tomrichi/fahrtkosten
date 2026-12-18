@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 159 – aktuell -->
+<!-- 1.17.55 Build 160 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,24 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: TestFlight-Zugriff; Neu: Entwürfe für Fahrten</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 160</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Automationen (Kurzbefehl/CarPlay/iBeacon) verlangten fälschlich Fahrtenbuch Plus statt Pro in TestFlight:</strong> TestFlight-Tester bekommen jetzt automatisch vollen Zugriff auf alle Funktionen, ohne erst eine Sandbox-Transaktion durchführen zu müssen.</li>
+      <li><span class="badge-new">NEU</span> <strong>Begonnene, noch nicht gespeicherte Fahrten gehen nicht mehr verloren:</strong> Wird z. B. der Start-Standort erfasst und die App danach während der Fahrt beendet, lässt sich der Eintrag beim nächsten Öffnen (am selben Tag) fortsetzen, statt neu beginnen zu müssen.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 159 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: iCloud-Sync-Schleife verursachte Ruckeln</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 159</span>
