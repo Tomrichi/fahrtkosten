@@ -50,18 +50,28 @@ private struct IntentDataAccess {
         }
     }
 
-    static func appendTrip(_ trip: Trip) {
+    /// Gibt die ID der Fahrt zurück, unter der `trip` letztlich gespeichert wurde – bei einer
+    /// Zusammenführung (siehe `AutoTripMerge`) ist das NICHT `trip.id` selbst, sondern die ID
+    /// der bestehenden Fahrt, in die hinein zusammengeführt wurde (`trip` wird dabei verworfen).
+    /// Eine spätere Adress-Nachtrag-Anfrage (`updateTripAddress`) muss diese ID verwenden, sonst
+    /// verpufft sie wirkungslos, weil `trip.id` dann gar keiner gespeicherten Fahrt mehr entspricht.
+    @discardableResult
+    static func appendTrip(_ trip: Trip) -> UUID {
         // Gesperrt, da parallel auch die Haupt-App oder andere Automationen (GPS-light,
         // CarPlay, Watch) denselben App-Group-Datensatz lesen und schreiben können.
         AppGroupTripsLock.withLock {
             var trips = loadTrips()
+            let resultID: UUID
             switch AutoTripMerge.appendOrMerge(trip, into: &trips) {
             case .appended(let newTrip):
                 FahrtenbuchChainAppender.logTripCreated(newTrip)
+                resultID = newTrip.id
             case .merged(let before, let after):
                 FahrtenbuchChainAppender.logTripUpdated(before: before, after: after)
+                resultID = after.id
             }
             saveTrips(trips)
+            return resultID
         }
     }
 
@@ -80,24 +90,30 @@ private struct IntentDataAccess {
         let start = startDate ?? Date()
         var trip = makeTrip(from: "Startort", to: "Zielort", km: km, note: note, startTime: start, endTime: Date())
         trip.routeCoordinatesEncoded = encodeRoute(routeCoordinates)
-        appendTrip(trip)
-        local.set(trip.id.uuidString, forKey: "gpsReviewTripID")
+        let resultID = appendTrip(trip)
+        local.set(resultID.uuidString, forKey: "gpsReviewTripID")
         NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
-        return trip.id
+        return resultID
     }
 
-    /// Trägt Start-/Zielort nachträglich ein – nur, solange sie noch auf den Platzhaltern
-    /// stehen (kein Überschreiben einer zwischenzeitlich manuellen Bearbeitung durch den
-    /// Nutzer).
+    /// Trägt Start-/Zielort nachträglich ein. `from` nur, solange noch der Platzhalter steht
+    /// (das ist der echte Startort der GESAMTEN – ggf. aus mehreren automatisch
+    /// zusammengeführten Etappen bestehenden – Fahrt und darf nie durch eine spätere Etappe
+    /// überschrieben werden). `to` dagegen immer, außer der Nutzer hat die Fahrt bereits
+    /// manuell bearbeitet (`purpose` nicht mehr leer): wurde zwischenzeitlich eine weitere
+    /// Etappe automatisch angehängt (`AutoTripMerge`), ist der bisherige Zielort nur ein
+    /// Zwischenstand der vorigen Etappe und muss durch den Zielort der neuesten Etappe ersetzt
+    /// werden, sobald der feststeht – sonst bleibt er fälschlich auf dem alten Zwischenstand
+    /// oder dem Platzhalter "Zielort" stehen (Bugreport 2026-12-19).
     static func updateTripAddress(id: UUID, from: String, to: String) {
         guard !(from.isEmpty && to.isEmpty) else { return }
         AppGroupTripsLock.withLock {
             var trips = loadTrips()
-            guard let idx = trips.firstIndex(where: { $0.id == id }),
-                  trips[idx].from == "Startort", trips[idx].to == "Zielort" else { return }
+            guard let idx = trips.firstIndex(where: { $0.id == id }), trips[idx].purpose.isEmpty else { return }
             let before = trips[idx]
-            if !from.isEmpty { trips[idx].from = from }
-            if !to.isEmpty   { trips[idx].to   = to }
+            if !from.isEmpty, trips[idx].from == "Startort" { trips[idx].from = from }
+            if !to.isEmpty { trips[idx].to = to }
+            guard trips[idx].from != before.from || trips[idx].to != before.to else { return }
             FahrtenbuchChainAppender.logTripUpdated(before: before, after: trips[idx])
             saveTrips(trips)
         }

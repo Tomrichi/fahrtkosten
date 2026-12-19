@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.55 Build 162 (Dezember 2026)
+
+- **Fix: Zusammengeführte automatische Fahrten verloren die bereits ermittelte Zieladresse wieder** – wurde eine kurze Unterbrechung (z. B. Bluetooth-Aussetzer) automatisch zu einer vorherigen Fahrt zusammengeführt, konnte die schon erfolgreich ermittelte Zieladresse der vorherigen Fahrt durch den noch unbekannten Platzhalter der neuen Etappe überschrieben werden – und blieb dann dauerhaft auf "Zielort" stehen, auch wenn die neue Etappe später erfolgreich geocodiert wurde (die Ermittlung griff dann ins Leere). Jetzt wird die Zieladresse zuverlässig auf dem aktuellen Stand gehalten.
+- **Fix: Automatik beendete eine Fahrt manchmal sofort wieder nach dem Start** – ein kurzer Bluetooth-Aussetzer kurz nach der Abfahrt konnte fälschlich als "Auto verlassen" gewertet werden, obwohl noch gefahren wurde, weil das Fahrzeug in der Prüfzeit selbst schon weit genug vom Startpunkt weg war. Die App erkennt jetzt zusätzlich an der Geschwindigkeit, ob noch gefahren wird, und bricht die Fahrt in diesem Fall nicht mehr vorzeitig ab.
+
 ## Version 1.17.55 Build 161 (Dezember 2026)
 
 - **Fix: Automatisch gestartete Fahrten (Kurzbefehl, iBeacon) konnten ganz ohne Aufzeichnung bleiben** – nach dem Auslösen über Kurzbefehl/Bluetooth-Automatik bekam iOS teils keinen einzigen Standort-Fix rechtzeitig, bevor die App wieder in den Hintergrund-Ruhezustand fiel. Dadurch blieb die GPS-Aufzeichnung bei 0 km/1 Punkt stehen (Kurzbefehl) bzw. wurde eine bereits laufende Fahrt bei der Bewegungserkennung per iBeacon stundenlang gar nicht bemerkt. Die App gibt CoreLocation jetzt gezielt länger Zeit, sich als aktiver Hintergrund-Standort-Verbraucher zu registrieren, bevor das kurze Aufweck-Fenster endet.

@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 161 – aktuell -->
+<!-- 1.17.55 Build 162 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,24 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Zusammengeführte Fahrten verloren Zieladresse</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 162</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Zusammengeführte automatische Fahrten verloren die bereits ermittelte Zieladresse wieder:</strong> Wurde eine kurze Unterbrechung (z. B. Bluetooth-Aussetzer) automatisch zu einer vorherigen Fahrt zusammengeführt, konnte die schon erfolgreich ermittelte Zieladresse durch den noch unbekannten Platzhalter der neuen Etappe überschrieben werden und blieb dauerhaft auf "Zielort" stehen. Jetzt wird die Zieladresse zuverlässig auf dem aktuellen Stand gehalten.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Automatik beendete eine Fahrt manchmal sofort wieder nach dem Start:</strong> Ein kurzer Bluetooth-Aussetzer kurz nach der Abfahrt konnte fälschlich als "Auto verlassen" gewertet werden. Die App erkennt jetzt zusätzlich an der Geschwindigkeit, ob noch gefahren wird.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 161 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Automatisch gestartete Fahrten ohne Aufzeichnung</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 161</span>
