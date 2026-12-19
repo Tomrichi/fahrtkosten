@@ -119,7 +119,19 @@ struct ContentView: View {
         }
         .onAppear {
             AppLogger.shared.logData("Pro-Status beim Start: \(proMgr.isPro ? "Pro" : "nicht Pro – iCloud-Abgleich aus")")
-            if proMgr.isPro { store.enableSync() }
+            if proMgr.isPro {
+                if UIApplication.shared.applicationState == .background {
+                    // Start im Hintergrund (z. B. Kurzbefehl-Automation): der aufwändige
+                    // iCloud-Abgleich blockiert den Haupt-Thread spürbar (siehe Kommentar bei
+                    // lastPushedData in DataStore.swift) und würde damit genau in das knappe
+                    // Zeitfenster hineinlaufen, das die GPS-Aufzeichnung zum Start braucht.
+                    // Ein paar Sekunden Verzögerung kostet hier niemand etwas, da ohnehin
+                    // niemand auf den Bildschirm schaut.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 8) { store.enableSync() }
+                } else {
+                    store.enableSync()
+                }
+            }
             store.retryMissingTSATimestamps()
             guard !kmRateHinweisGezeigt else { return }
             kmRateHinweisGezeigt = true

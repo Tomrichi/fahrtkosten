@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 163 (Dezember 2026)
+
+- **Fix: Via Kurzbefehl automatisch beim Losfahren gestartete Fahrten konnten weiterhin ganz ohne Aufzeichnung bleiben** – wurde die App dafür erst neu aus dem Hintergrund gestartet (z. B. direkt beim Verbinden mit dem Auto-Bluetooth), konkurrierte der sofort beim Start laufende iCloud-Abgleich um dieselbe knappe Zeit, die die GPS-Aufzeichnung braucht, um sich bei iOS als aktiver Hintergrund-Standort-Verbraucher zu registrieren. Der iCloud-Abgleich wird jetzt bei einem Start im Hintergrund um ein paar Sekunden verzögert, damit die Fahrtaufzeichnung Vorrang bekommt.
+
 ## Version 1.17.55 Build 162 (Dezember 2026)
 
 - **Fix: Zusammengeführte automatische Fahrten verloren die bereits ermittelte Zieladresse wieder** – wurde eine kurze Unterbrechung (z. B. Bluetooth-Aussetzer) automatisch zu einer vorherigen Fahrt zusammengeführt, konnte die schon erfolgreich ermittelte Zieladresse der vorherigen Fahrt durch den noch unbekannten Platzhalter der neuen Etappe überschrieben werden – und blieb dann dauerhaft auf "Zielort" stehen, auch wenn die neue Etappe später erfolgreich geocodiert wurde (die Ermittlung griff dann ins Leere). Jetzt wird die Zieladresse zuverlässig auf dem aktuellen Stand gehalten.
