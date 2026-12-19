@@ -112,6 +112,14 @@ struct ContentView: View {
             store.reloadFromWatch()
             WatchSessionManager.shared.sendContextToWatch()
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // Greift z. B. wenn die App durch eine Hintergrund-Automation (Kurzbefehl/CarPlay)
+            // gestartet wurde und onAppear deshalb den Abgleich übersprungen hat – sobald der
+            // Nutzer die App dann wirklich öffnet, holt diese Benachrichtigung ihn nach.
+            // enableSync() ist durch die eigene isSyncEnabled-Prüfung ungefährlich mehrfach
+            // aufrufbar.
+            if proMgr.isPro { store.enableSync() }
+        }
         .sheet(isPresented: $settingsController.showSettings) {
             EinstellungenView()
                 .environmentObject(store)
@@ -119,18 +127,16 @@ struct ContentView: View {
         }
         .onAppear {
             AppLogger.shared.logData("Pro-Status beim Start: \(proMgr.isPro ? "Pro" : "nicht Pro – iCloud-Abgleich aus")")
-            if proMgr.isPro {
-                if UIApplication.shared.applicationState == .background {
-                    // Start im Hintergrund (z. B. Kurzbefehl-Automation): der aufwändige
-                    // iCloud-Abgleich blockiert den Haupt-Thread spürbar (siehe Kommentar bei
-                    // lastPushedData in DataStore.swift) und würde damit genau in das knappe
-                    // Zeitfenster hineinlaufen, das die GPS-Aufzeichnung zum Start braucht.
-                    // Ein paar Sekunden Verzögerung kostet hier niemand etwas, da ohnehin
-                    // niemand auf den Bildschirm schaut.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 8) { store.enableSync() }
-                } else {
-                    store.enableSync()
-                }
+            // Der iCloud-Abgleich (mergeFromiCloud) blockiert kurz spürbar den Haupt-Thread
+            // (siehe Kommentar bei lastPushedData in DataStore.swift) – bei einem Start im
+            // Hintergrund (z. B. Kurzbefehl-/CarPlay-Automation) würde das genau in das knappe
+            // Zeitfenster hineinlaufen, das die GPS-Aufzeichnung zum Start braucht. Automationen
+            // schreiben ihre eigenen Daten ohnehin direkt und unabhängig von diesem Abgleich nach
+            // iCloud (siehe IntentDataAccess.saveTrips in FahrtkostenIntents.swift), daher lohnt
+            // sich der Abgleich hier erst, wenn jemand die App wirklich ansieht – siehe
+            // didBecomeActiveNotification oben.
+            if proMgr.isPro, UIApplication.shared.applicationState != .background {
+                store.enableSync()
             }
             store.retryMissingTSATimestamps()
             guard !kmRateHinweisGezeigt else { return }

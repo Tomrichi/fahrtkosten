@@ -1283,7 +1283,7 @@ let versionHistoryHTML_de = #"""
   </summary>
   <div class="detail-content">
     <ul>
-      <li><span class="badge-fix">FIX</span> <strong>Via Kurzbefehl automatisch beim Losfahren gestartete Fahrten konnten weiterhin ganz ohne Aufzeichnung bleiben:</strong> Wurde die App dafür erst neu aus dem Hintergrund gestartet (z. B. direkt beim Verbinden mit dem Auto-Bluetooth), konkurrierte der sofort beim Start laufende iCloud-Abgleich um dieselbe knappe Zeit, die die GPS-Aufzeichnung braucht, um sich bei iOS als aktiver Hintergrund-Standort-Verbraucher zu registrieren. Der iCloud-Abgleich wird jetzt bei einem Start im Hintergrund um ein paar Sekunden verzögert, damit die Fahrtaufzeichnung Vorrang bekommt.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Via Kurzbefehl automatisch beim Losfahren gestartete Fahrten konnten weiterhin ganz ohne Aufzeichnung bleiben:</strong> Wurde die App dafür erst neu aus dem Hintergrund gestartet (z. B. direkt beim Verbinden mit dem Auto-Bluetooth), konkurrierte der sofort beim Start laufende iCloud-Abgleich um dieselbe knappe Zeit, die die GPS-Aufzeichnung braucht, um sich bei iOS als aktiver Hintergrund-Standort-Verbraucher zu registrieren. Der iCloud-Abgleich der App selbst läuft jetzt bei einem Start im Hintergrund gar nicht erst mit, sondern erst, wenn die App tatsächlich geöffnet wird – Automationen (Kurzbefehl, CarPlay) schreiben ihre eigenen Fahrten ohnehin unabhängig davon direkt nach iCloud.</li>
     </ul>
   </div>
 </details>
