@@ -1284,6 +1284,7 @@ let versionHistoryHTML_de = #"""
   <div class="detail-content">
     <ul>
       <li><span class="badge-fix">FIX</span> <strong>Fahrt blieb bei 0 km/1 Punkt stehen, obwohl die iCloud-Verzögerung schon griff:</strong> Die Abstandsprüfung nach einem Bluetooth-Aussetzer forderte intern einen einzelnen, separaten Standort-Fix an. Dieser fing dabei kurzzeitig sämtliche eingehenden Standort-Updates ab, die eigentlich der laufenden Routenaufzeichnung zustanden. Während einer bereits laufenden durchgehenden Aufzeichnung nutzt die Prüfung jetzt direkt die ohnehin fortlaufend aktualisierte eigene Position.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Automatisch ermittelte Adresse ging beim Bestätigen des Kontroll-Sheets wieder verloren:</strong> Wurde die richtige Adresse erst eine Winzigkeit später im Hintergrund nachgetragen, während das Kontroll-Sheet schon offen war, überschrieb ein einfaches Bestätigen sie wieder mit dem alten, noch leeren Platzhalter. Ein unverändertes Feld übernimmt beim Speichern jetzt automatisch den inzwischen aktuellen Stand.</li>
     </ul>
   </div>
 </details>

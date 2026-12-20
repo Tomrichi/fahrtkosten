@@ -1265,10 +1265,22 @@ struct TripFormView: View {
                 trip.odometerGapReason = existing.odometerGapReason
             }
             trip.isStorno = existing.isStorno
+            // Bei automatisch gestoppten GPS-Fahrten öffnet sich das Kontroll-Sheet sofort mit
+            // dem Adress-Stand von genau diesem Moment – die eigentliche Adresse trägt eine
+            // separate Hintergrund-Geocodierung oft erst eine Winzigkeit später nach
+            // (updateTripAddress in FahrtkostenIntents.swift). Wurde das Feld hier nicht manuell
+            // angefasst (Formular zeigt noch exakt den Stand von beim Öffnen), aber der
+            // gespeicherte Datensatz hat inzwischen eine andere Adresse, würde ein reines
+            // Bestätigen des Sheets diese sonst wieder durch den alten Stand (ggf. noch den
+            // Platzhalter "Startort"/"Zielort") überschreiben (Bugreport 2026-12-20).
+            if let current = store.trips.first(where: { $0.id == existing.id }) {
+                if from == existing.from, current.from != existing.from { trip.from = current.from }
+                if to   == existing.to,   current.to   != existing.to   { trip.to   = current.to }
+            }
         }
         if isEdit {
             store.updateTrip(trip, reason: changeReasonText.isEmpty ? nil : changeReasonText)
-            AppLogger.shared.log("Fahrt aktualisiert: \(from) → \(to), \(String(format: "%.1f", kmValue)) km", level: .store)
+            AppLogger.shared.log("Fahrt aktualisiert: \(trip.from) → \(trip.to), \(String(format: "%.1f", kmValue)) km", level: .store)
         } else {
             store.addTrip(trip)
             AppLogger.shared.log("Fahrt gespeichert: \(from) → \(to), \(String(format: "%.1f", kmValue)) km", level: .store)

@@ -5,6 +5,7 @@
 ## Version 1.17.55 Build 164 (Dezember 2026)
 
 - **Fix: Fahrt blieb bei 0 km/1 Punkt stehen, obwohl die iCloud-Verzögerung schon griff** – die Abstandsprüfung nach einem Bluetooth-Aussetzer forderte intern einen einzelnen, separaten Standort-Fix an. Dieser fing dabei kurzzeitig sämtliche eingehenden Standort-Updates ab, die eigentlich der laufenden Routenaufzeichnung zustanden, statt sie zusätzlich auch dieser ganz normal zu übergeben. Während einer bereits laufenden durchgehenden Aufzeichnung nutzt die Prüfung jetzt direkt die ohnehin fortlaufend aktualisierte eigene Position, statt einen zusätzlichen Fix anzufordern.
+- **Fix: Automatisch ermittelte Adresse ging beim Bestätigen des Kontroll-Sheets wieder verloren** – das Kontroll-Sheet nach einer automatisch gestoppten GPS-Fahrt (Fahrtenbuchmodus) zeigte die Adresse mit dem Stand vom Öffnen des Sheets an. Wurde die richtige Adresse erst eine Winzigkeit später im Hintergrund nachgetragen, während das Sheet schon offen war, überschrieb ein einfaches Bestätigen sie wieder mit dem alten, noch leeren Platzhalter. Ein unverändertes Feld übernimmt beim Speichern jetzt automatisch den inzwischen aktuellen Stand.
 
 ## Version 1.17.55 Build 163 (Dezember 2026)
 
