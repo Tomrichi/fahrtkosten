@@ -1268,7 +1268,7 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 163 – aktuell -->
+<!-- 1.17.55 Build 164 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
@@ -1276,6 +1276,23 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Fix: Fahrt blieb bei 0 km stehen trotz Aufzeichnung</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 164</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Fahrt blieb bei 0 km/1 Punkt stehen, obwohl die iCloud-Verzögerung schon griff:</strong> Die Abstandsprüfung nach einem Bluetooth-Aussetzer forderte intern einen einzelnen, separaten Standort-Fix an. Dieser fing dabei kurzzeitig sämtliche eingehenden Standort-Updates ab, die eigentlich der laufenden Routenaufzeichnung zustanden. Während einer bereits laufenden durchgehenden Aufzeichnung nutzt die Prüfung jetzt direkt die ohnehin fortlaufend aktualisierte eigene Position.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 163 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">Version 1.17.55</div>
       <div class="preview-text">Fix: Kurzbefehl-Fahrt bei App-Kaltstart ohne Aufzeichnung</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 163</span>

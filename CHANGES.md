@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 164 (Dezember 2026)
+
+- **Fix: Fahrt blieb bei 0 km/1 Punkt stehen, obwohl die iCloud-Verzögerung schon griff** – die Abstandsprüfung nach einem Bluetooth-Aussetzer forderte intern einen einzelnen, separaten Standort-Fix an. Dieser fing dabei kurzzeitig sämtliche eingehenden Standort-Updates ab, die eigentlich der laufenden Routenaufzeichnung zustanden, statt sie zusätzlich auch dieser ganz normal zu übergeben. Während einer bereits laufenden durchgehenden Aufzeichnung nutzt die Prüfung jetzt direkt die ohnehin fortlaufend aktualisierte eigene Position, statt einen zusätzlichen Fix anzufordern.
+
 ## Version 1.17.55 Build 163 (Dezember 2026)
 
 - **Fix: Via Kurzbefehl automatisch beim Losfahren gestartete Fahrten konnten weiterhin ganz ohne Aufzeichnung bleiben** – wurde die App dafür erst neu aus dem Hintergrund gestartet (z. B. direkt beim Verbinden mit dem Auto-Bluetooth), konkurrierte der sofort beim Start laufende iCloud-Abgleich um dieselbe knappe Zeit, die die GPS-Aufzeichnung braucht, um sich bei iOS als aktiver Hintergrund-Standort-Verbraucher zu registrieren. Der iCloud-Abgleich der App selbst läuft jetzt bei einem Start im Hintergrund gar nicht erst mit, sondern erst, wenn die App tatsächlich geöffnet wird – Automationen (Kurzbefehl, CarPlay) schreiben ihre eigenen Fahrten ohnehin unabhängig davon direkt nach iCloud.

@@ -752,7 +752,8 @@ final class LocationTracker: NSObject, ObservableObject {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitCheckDelay) { [weak self] in
             guard let self, self.beaconExitPending else { return }
-            self.requestSingleFix(timeout: 10) { fix in
+
+            func evaluate(_ fix: CLLocation?) {
                 guard self.beaconExitPending else { return }
                 // Das Auto (mit Telefon darin) legt bei echter Fahrt in den 60s bis zu dieser
                 // Prüfung meist schon selbst >100m zurück – ein reines Bluetooth-Aussetzer
@@ -777,6 +778,20 @@ final class LocationTracker: NSObject, ObservableObject {
                 self.beaconExitPending = false
                 AppLogger.shared.log("iBeacon: Abstand zum Fahrzeug bestätigt, stoppe Fahrt", level: .gps)
                 confirmStop()
+            }
+
+            if self.isTracking, !wasLight {
+                // Während einer laufenden durchgehenden Aufzeichnung NICHT requestSingleFix()
+                // verwenden: das würde über lightFixCompletion (siehe didUpdateLocations) für
+                // die Dauer der Anfrage sämtliche eingehenden Standort-Updates abfangen und von
+                // der normalen Routenaufzeichnung fernhalten, statt sie zusätzlich zu dieser
+                // Prüfung auch ganz normal als Fahrtpunkt zu übernehmen (Bugreport 2026-12-20:
+                // Fahrt blieb bei 0 km/1 Punkt stehen). Die laufende Aufzeichnung aktualisiert
+                // currentLocation ohnehin fortlaufend selbst – ein zusätzlicher Fix ist hier
+                // unnötig und schadet nur.
+                evaluate(self.currentLocation ?? self.manager.location)
+            } else {
+                self.requestSingleFix(timeout: 10) { fix in evaluate(fix) }
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitMaxGraceSeconds) { [weak self] in
