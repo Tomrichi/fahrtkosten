@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 165 (Dezember 2026)
+
+- **Fix: Automatisch gestartete iBeacon-Fahrten blieben bei aktivierter Nähe-Prüfung manchmal komplett unbemerkt** – die optionale "Nähe-Prüfung vor Bewegungscheck" (Einstellungen → iBeacon-Automatik) verwarf den Fahrtstart vollständig, wenn das iPhone innerhalb von 8 Sekunden nach dem Betreten der Fahrzeug-Region kein Bluetooth-Signal in unmittelbarer Nähe meldete – was im Hintergrund fast nie rechtzeitig gelingt, da iOS das Scannen dafür fast sofort wieder drosselt. Dadurch blieben reale Fahrten ohne jede Rückmeldung einfach ungestartet. Schlägt die Nähe-Prüfung jetzt fehl, zählt stattdessen ganz normal die Bewegungsbestätigung weiter, genau wie ohne die Option.
+
 ## Version 1.17.55 Build 164 (Dezember 2026)
 
 - **Fix: Fahrt blieb bei 0 km/1 Punkt stehen, obwohl die iCloud-Verzögerung schon griff** – die Abstandsprüfung nach einem Bluetooth-Aussetzer forderte intern einen einzelnen, separaten Standort-Fix an. Dieser fing dabei kurzzeitig sämtliche eingehenden Standort-Updates ab, die eigentlich der laufenden Routenaufzeichnung zustanden, statt sie zusätzlich auch dieser ganz normal zu übergeben. Während einer bereits laufenden durchgehenden Aufzeichnung nutzt die Prüfung jetzt direkt die ohnehin fortlaufend aktualisierte eigene Position, statt einen zusätzlichen Fix anzufordern.

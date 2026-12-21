@@ -673,7 +673,16 @@ final class LocationTracker: NSObject, ObservableObject {
                 guard let self, self.beaconRangingTimeoutWorkItem != nil else { return }
                 self.beaconRangingTimeoutWorkItem = nil
                 self.manager.stopRangingBeacons(satisfying: constraint)
-                AppLogger.shared.log("iBeacon: Keine Nähe (.immediate) im Zeitfenster erkannt, Start verworfen (vermutlich nur in der Nähe, nicht im Auto)", level: .gps)
+                // Hintergrund-Ranging nach einem Region-Enter liefert in der Praxis fast nie
+                // rechtzeitig einen .immediate-Fix (iOS drosselt es fast sofort wieder, siehe
+                // Kommentar bei beaconProximityTimeout) – ein reines Verwerfen hier verschluckt
+                // dadurch fast jede echte Fahrt lautlos (Bugreport 2026-12-21: iBeacon-Fahrt
+                // weder angezeigt noch gespeichert, 14 von 15 Regionseintritten an einem Tag
+                // betroffen). Die Nähe-Prüfung dient daher nur als schneller Vorab-Filter, wenn
+                // sie rechtzeitig anschlägt – schlägt sie fehl, zählt trotzdem ganz normal die
+                // Bewegungsbestätigung wie ohne die Option.
+                AppLogger.shared.log("iBeacon: Keine Nähe (.immediate) im Zeitfenster erkannt, prüfe trotzdem auf Bewegung (Fallback)", level: .gps)
+                self.beginBeaconMovementConfirmation()
             }
             beaconRangingTimeoutWorkItem = timeout
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconProximityTimeout, execute: timeout)

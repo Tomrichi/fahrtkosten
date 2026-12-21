@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 164 – aktuell -->
+<!-- 1.17.55 Build 165 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: iBeacon-Fahrt startete bei Nähe-Prüfung manchmal gar nicht</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 165</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Automatisch gestartete iBeacon-Fahrten blieben bei aktivierter Nähe-Prüfung manchmal komplett unbemerkt:</strong> Die optionale "Nähe-Prüfung vor Bewegungscheck" verwarf den Fahrtstart vollständig, wenn das iPhone innerhalb von 8 Sekunden kein Bluetooth-Signal in unmittelbarer Nähe meldete – was im Hintergrund fast nie rechtzeitig gelingt. Schlägt die Nähe-Prüfung jetzt fehl, zählt stattdessen ganz normal die Bewegungsbestätigung weiter, genau wie ohne die Option.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 164 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: Fahrt blieb bei 0 km stehen trotz Aufzeichnung</div>
     </div>
