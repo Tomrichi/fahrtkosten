@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 166 (Dezember 2026)
+
+- **Fix: Reine iBeacon-Fahrt (ohne gleichzeitige Bluetooth-Verbindung) startete manchmal weiterhin gar nicht** – nach Bestätigung der Nähe wartete die App beim Beacon-Weckruf nur eine feste, kurze Pause, bevor sie das Hintergrund-Zeitfenster wieder freigab. Reichte das nicht aus, um CoreLocation rechtzeitig einen ersten Standort-Fix liefern zu lassen, wurde der Prozess direkt danach von iOS suspendiert – die anschließende Bewegungsbestätigung (inkl. ihres eigenen 2-Minuten-Zeitlimits) lief dann nie, ohne jede Rückmeldung. Die App wartet jetzt aktiv auf den ersten Fix (wie beim Kurzbefehl-Start), bevor sie das Zeitfenster freigibt.
+
 ## Version 1.17.55 Build 165 (Dezember 2026)
 
 - **Fix: Automatisch gestartete iBeacon-Fahrten blieben bei aktivierter Nähe-Prüfung manchmal komplett unbemerkt** – die optionale "Nähe-Prüfung vor Bewegungscheck" (Einstellungen → iBeacon-Automatik) verwarf den Fahrtstart vollständig, wenn das iPhone innerhalb von 8 Sekunden nach dem Betreten der Fahrzeug-Region kein Bluetooth-Signal in unmittelbarer Nähe meldete – was im Hintergrund fast nie rechtzeitig gelingt, da iOS das Scannen dafür fast sofort wieder drosselt. Dadurch blieben reale Fahrten ohne jede Rückmeldung einfach ungestartet. Schlägt die Nähe-Prüfung jetzt fehl, zählt stattdessen ganz normal die Bewegungsbestätigung weiter, genau wie ohne die Option.

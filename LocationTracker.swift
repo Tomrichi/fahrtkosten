@@ -613,6 +613,11 @@ final class LocationTracker: NSObject, ObservableObject {
     private static let beaconProximityTimeout: TimeInterval = 8
 
     private var beaconAwaitingMovementConfirmation = false
+    /// Wird bei jedem Standort-Update während der Bewegungsbestätigung gesetzt, unabhängig von
+    /// dessen Geschwindigkeit – dient nur dazu, zu erkennen, dass CoreLocation überhaupt schon
+    /// einen Fix geliefert und die App damit beim System registriert hat (siehe
+    /// beginBeaconMovementConfirmation()).
+    private var beaconMovementFixReceived = false
     private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
     private var beaconExitPending = false
     private var beaconRangingTimeoutWorkItem: DispatchWorkItem?
@@ -708,11 +713,23 @@ final class LocationTracker: NSObject, ObservableObject {
         // Bewegungsbestätigung bliebe dann unter Umständen stunden- statt sekundenlang aus,
         // bis irgendein anderes Systemereignis die App zufällig erneut aufweckt (die echte
         // Fahrt wäre dann längst vorbei). Gleiches Prinzip wie bei GPSFahrtStartenIntent.
+        beaconMovementFixReceived = false
         nonisolated(unsafe) var bgTaskID: UIBackgroundTaskIdentifier = .invalid
         bgTaskID = UIApplication.shared.beginBackgroundTask(withName: "BeaconBewegungsbestaetigung") {
             UIApplication.shared.endBackgroundTask(bgTaskID)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+        // Eine feste, kurze Pause reichte hier nicht: wird der Prozess erst durch den
+        // Beacon-Eintritt neu gestartet, kann CoreLocation in 5s oft noch keinen einzigen Fix
+        // liefern, der die App beim System als aktiven Hintergrund-Standort-Verbraucher
+        // registriert – der Prozess wird dann direkt danach suspendiert, und der 120s-Timeout
+        // weiter unten läuft nie (Bugreport 2026-12-22: iBeacon-Fahrt erneut nicht
+        // aufgezeichnet). Aktiv auf den ersten Fix warten, wie bei GPSFahrtStartenIntent.
+        Task { [weak self] in
+            for _ in 0 ..< 20 {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                guard let self, self.beaconAwaitingMovementConfirmation else { break }
+                if self.beaconMovementFixReceived { break }
+            }
             if bgTaskID != .invalid {
                 UIApplication.shared.endBackgroundTask(bgTaskID)
                 bgTaskID = .invalid
@@ -826,6 +843,7 @@ extension LocationTracker: CLLocationManagerDelegate {
         // iBeacon: wartet auf eine Bewegungsbestätigung nach Betreten der Fahrzeug-Region,
         // bevor offiziell eine Fahrt gestartet wird (siehe handleBeaconEnter).
         if beaconAwaitingMovementConfirmation {
+            beaconMovementFixReceived = true
             if let fast = newLocations.first(where: { $0.speed >= Self.beaconMovementSpeedThreshold }) {
                 beaconAwaitingMovementConfirmation = false
                 beaconMovementTimeoutWorkItem?.cancel()

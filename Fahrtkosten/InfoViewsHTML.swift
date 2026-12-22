@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 165 – aktuell -->
+<!-- 1.17.55 Build 166 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: Reine iBeacon-Fahrt startete manchmal weiterhin gar nicht</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 166</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Reine iBeacon-Fahrt (ohne gleichzeitige Bluetooth-Verbindung) startete manchmal weiterhin gar nicht:</strong> Nach Bestätigung der Nähe wartete die App beim Beacon-Weckruf nur eine feste, kurze Pause, bevor sie das Hintergrund-Zeitfenster wieder freigab. Reichte das nicht aus, um CoreLocation rechtzeitig einen ersten Standort-Fix liefern zu lassen, wurde der Prozess direkt danach von iOS suspendiert, ohne jede Rückmeldung. Die App wartet jetzt aktiv auf den ersten Fix, bevor sie das Zeitfenster freigibt.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 165 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: iBeacon-Fahrt startete bei Nähe-Prüfung manchmal gar nicht</div>
     </div>
