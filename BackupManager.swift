@@ -599,11 +599,25 @@ class BackupManager: ObservableObject {
     func runAutomaticBackupIfDue(store: DataStore) {
         let ud = UserDefaults.standard
         let intervalDays = ud.object(forKey: Self.autoBackupIntervalKey) as? Int ?? Self.defaultAutoBackupIntervalDays
-        guard intervalDays > 0 else { return }   // vom Nutzer deaktiviert
-        if let last = ud.object(forKey: Self.lastAutoBackupKey) as? Date,
-           Date().timeIntervalSince(last) < Double(intervalDays) * 86400 { return }
-        guard let data = createBackupData(from: store),
-              writeBackupFile(data, filename: backupFilename()) != nil else { return }
+        guard intervalDays > 0 else {
+            AppLogger.shared.logData("Automatisches Backup übersprungen: in den Einstellungen deaktiviert")
+            return
+        }
+        if let last = ud.object(forKey: Self.lastAutoBackupKey) as? Date {
+            let remaining = Double(intervalDays) * 86400 - Date().timeIntervalSince(last)
+            if remaining > 0 {
+                AppLogger.shared.logData("Automatisches Backup übersprungen: noch \(Int(remaining / 3600))h bis zum nächsten fälligen Backup (letztes: \(last))")
+                return
+            }
+        }
+        guard let data = createBackupData(from: store) else {
+            AppLogger.shared.logData("Automatisches Backup fehlgeschlagen: Backup-Daten konnten nicht erstellt werden")
+            return
+        }
+        guard writeBackupFile(data, filename: backupFilename()) != nil else {
+            AppLogger.shared.logData("Automatisches Backup fehlgeschlagen: Schreiben der Datei fehlgeschlagen" + (customBackupFolderName.map { " (eigener Ordner: \($0))" } ?? ""))
+            return
+        }
         ud.set(Date(), forKey: Self.lastAutoBackupKey)
         if let (dir, isCustom) = listableBackupDirectory() {
             cleanupOldBackups(in: dir, keepCount: Self.configuredKeepCount)

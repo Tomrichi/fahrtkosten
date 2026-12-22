@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 169 – aktuell -->
+<!-- 1.17.55 Build 170 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Diagnose: ausführliches Protokoll fürs automatische Backup</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 170</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Ausführliches Protokoll für das automatische Backup:</strong> Jeder Grund, warum ein automatisches Backup gerade nicht lief (Intervall deaktiviert, noch nicht fällig, Backup-Daten konnten nicht erstellt werden, Schreiben fehlgeschlagen), wird jetzt im Fehlerprotokoll vermerkt, statt lautlos zu verschwinden. Keine funktionale Änderung, nur für die Fehlersuche.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 169 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: Automatisches Backup wurde beim Öffnen oft übersprungen</div>
     </div>
