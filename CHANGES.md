@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 171 (Dezember 2026)
+
+- **Fix: Automatische Backup-Löschung konnte zehnjährige Aufbewahrungspflicht unterlaufen** – die konfigurierbare Anzahl aufbewahrter Backups (3/5/10/20) löschte nach jedem neuen Backup ältere automatisch, als reines Rolling-Window ohne Rücksicht darauf, ob Fahrtenbuchmodus-Daten enthalten sind. Bei wöchentlichem Intervall wäre so schon nach wenigen Monaten jedes ältere Backup verschwunden, weit vor Ablauf der steuerlichen Aufbewahrungsfrist. Sobald Fahrtenbuchmodus-Daten existieren (aktuell aktiv oder jemals genutzt), wird jetzt überhaupt keine Backup-Datei mehr automatisch oder manuell gelöscht.
+
 ## Version 1.17.55 Build 170 (Dezember 2026)
 
 - **Diagnose: Ausführliches Protokoll für das automatische Backup** – jeder Grund, warum ein automatisches Backup gerade nicht lief (Intervall deaktiviert, noch nicht fällig, Backup-Daten konnten nicht erstellt werden, Schreiben fehlgeschlagen), wird jetzt im Fehlerprotokoll vermerkt, statt lautlos zu verschwinden. Keine funktionale Änderung, nur für die Fehlersuche.

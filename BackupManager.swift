@@ -566,7 +566,7 @@ class BackupManager: ObservableObject {
         // manuellen Backup noch zusätzlich automatisch eins angelegt.
         UserDefaults.standard.set(Date(), forKey: Self.lastAutoBackupKey)
         loadSavedBackups()
-        if let (dir, isCustom) = listableBackupDirectory() {
+        if !retentionProtected(store: store), let (dir, isCustom) = listableBackupDirectory() {
             cleanupOldBackups(in: dir, keepCount: Self.configuredKeepCount)
             if isCustom { dir.stopAccessingSecurityScopedResource() }
         }
@@ -580,11 +580,24 @@ class BackupManager: ObservableObject {
     private static let defaultAutoBackupIntervalDays = 7
     /// Wie viele Backups maximal aufbewahrt werden – vom Nutzer einstellbar (Einstellungen →
     /// Anzahl aufbewahrter Backups). Ältere werden nach jedem neuen Backup automatisch gelöscht;
-    /// zusätzlich über cleanupNow() sofort manuell anstoßbar.
+    /// zusätzlich über cleanupNow() sofort manuell anstoßbar. Greift NICHT, solange
+    /// retentionProtected(store:) zutrifft (siehe dort) – eine feste Rolling-Window-Anzahl
+    /// würde sonst nach wenigen Monaten genau die Backups löschen, die für die zehnjährige
+    /// Aufbewahrungsfrist (Fahrtenbuchmodus) noch gebraucht werden.
     static let keepCountKey = "autoBackupKeepCount"
     private static let defaultKeepCount = 10
     private static var configuredKeepCount: Int {
         UserDefaults.standard.object(forKey: Self.keepCountKey) as? Int ?? Self.defaultKeepCount
+    }
+
+    /// true, wenn irgendwelche Backup-Dateien aufbewahrungspflichtig sein könnten (Fahrtenbuchmodus
+    /// aktuell aktiv oder jemals genutzt – erkennbar am nicht leeren Änderungsprotokoll, das nie
+    /// geleert wird). In diesem Fall darf weder die automatische noch die manuelle Anzahl-Begrenzung
+    /// greifen – Backup-Dateien sind reiner, winziger Text (JSON), auch zehn Jahre wöchentlicher
+    /// Backups fallen speichermäßig nicht ins Gewicht, eine automatische Löschung dagegen schon,
+    /// falls sie ausgerechnet eine für eine Betriebsprüfung noch benötigte Sicherung träfe.
+    private func retentionProtected(store: DataStore) -> Bool {
+        store.fahrtenbuchModusEnabled || !store.changeLog.isEmpty
     }
 
     /// Legt beim App-Start automatisch ein Backup an, wenn das letzte (manuell oder automatisch)
@@ -619,7 +632,7 @@ class BackupManager: ObservableObject {
             return
         }
         ud.set(Date(), forKey: Self.lastAutoBackupKey)
-        if let (dir, isCustom) = listableBackupDirectory() {
+        if !retentionProtected(store: store), let (dir, isCustom) = listableBackupDirectory() {
             cleanupOldBackups(in: dir, keepCount: Self.configuredKeepCount)
             if isCustom { dir.stopAccessingSecurityScopedResource() }
         }
@@ -628,9 +641,16 @@ class BackupManager: ObservableObject {
 
     /// Löscht sofort alle bis auf die zuletzt konfigurierte Anzahl an Backups – für den Fall,
     /// dass der Nutzer die Anzahl nachträglich verringert oder einfach manuell aufräumen möchte,
-    /// statt auf das nächste automatische oder manuelle Backup zu warten.
+    /// statt auf das nächste automatische oder manuelle Backup zu warten. Tut nichts, solange
+    /// retentionProtected(store:) zutrifft (Kundenanfrage: zehnjährige Aufbewahrungsfrist,
+    /// Fahrtenbuchmodus) – dafür gibt es keinen manuellen Override, das wäre bei einer
+    /// gesetzlichen Aufbewahrungspflicht zu riskant für einen einzelnen Tap.
     @discardableResult
-    func cleanupNow() -> Int {
+    func cleanupNow(store: DataStore) -> Int {
+        guard !retentionProtected(store: store) else {
+            lastSuccess = "Aufräumen deaktiviert: Fahrtenbuchmodus-Backups unterliegen der zehnjährigen Aufbewahrungsfrist und werden nicht automatisch gelöscht."
+            return 0
+        }
         guard let (dir, isCustom) = listableBackupDirectory() else { return 0 }
         defer { if isCustom { dir.stopAccessingSecurityScopedResource() } }
         let removed = cleanupOldBackups(in: dir, keepCount: Self.configuredKeepCount)

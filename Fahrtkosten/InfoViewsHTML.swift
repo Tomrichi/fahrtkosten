@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 170 – aktuell -->
+<!-- 1.17.55 Build 171 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: Aufräumen konnte Aufbewahrungspflicht unterlaufen</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 171</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Automatische Backup-Löschung konnte zehnjährige Aufbewahrungspflicht unterlaufen:</strong> Die konfigurierbare Anzahl aufbewahrter Backups (3/5/10/20) löschte nach jedem neuen Backup ältere automatisch, als reines Rolling-Window ohne Rücksicht darauf, ob Fahrtenbuchmodus-Daten enthalten sind. Bei wöchentlichem Intervall wäre so schon nach wenigen Monaten jedes ältere Backup verschwunden, weit vor Ablauf der steuerlichen Aufbewahrungsfrist. Sobald Fahrtenbuchmodus-Daten existieren (aktuell aktiv oder jemals genutzt), wird jetzt überhaupt keine Backup-Datei mehr automatisch oder manuell gelöscht.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 170 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Diagnose: ausführliches Protokoll fürs automatische Backup</div>
     </div>

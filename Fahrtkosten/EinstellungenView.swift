@@ -943,24 +943,35 @@ struct EinstellungenView: View {
                     Text("Aus").tag(0)
                 }
 
-                Picker("Anzahl aufbewahrter Backups", selection: $autoBackupKeepCount) {
-                    Text("3").tag(3)
-                    Text("5").tag(5)
-                    Text("10").tag(10)
-                    Text("20").tag(20)
+                // Die Anzahl-Begrenzung und das manuelle Aufräumen sind gesperrt, sobald
+                // Fahrtenbuchmodus-Backups existieren oder existieren könnten (zehnjährige
+                // Aufbewahrungsfrist, Kundenanfrage) – siehe BackupManager.retentionProtected.
+                // Eine feste Rolling-Window-Anzahl würde sonst nach wenigen Monaten genau die
+                // Backups löschen, die für eine Betriebsprüfung noch gebraucht werden.
+                if store.fahrtenbuchModusEnabled || !store.changeLog.isEmpty {
+                    Text("Automatisches Aufräumen ist deaktiviert: Backups mit Fahrtenbuchmodus-Daten unterliegen der zehnjährigen Aufbewahrungsfrist und werden nicht automatisch gelöscht.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else {
+                    Picker("Anzahl aufbewahrter Backups", selection: $autoBackupKeepCount) {
+                        Text("3").tag(3)
+                        Text("5").tag(5)
+                        Text("10").tag(10)
+                        Text("20").tag(20)
+                    }
+
+                    // Manuelles Aufräumen jetzt – statt auf das nächste Backup zu warten, z. B. direkt
+                    // nachdem die Anzahl oben verringert wurde.
+                    Button {
+                        backupMgr.cleanupNow(store: store)
+                        bannerMessage = backupMgr.lastSuccess
+                        bannerIsError = false
+                    } label: {
+                        Label("Alte Backups jetzt aufräumen", systemImage: "trash.slash")
+                    }
                 }
 
-                // Manuelles Aufräumen jetzt – statt auf das nächste Backup zu warten, z. B. direkt
-                // nachdem die Anzahl oben verringert wurde.
-                Button {
-                    backupMgr.cleanupNow()
-                    bannerMessage = backupMgr.lastSuccess
-                    bannerIsError = false
-                } label: {
-                    Label("Alte Backups jetzt aufräumen", systemImage: "trash.slash")
-                }
-
-                Text("'Lokal speichern' legt das Backup in der Dateien-App ab. 'Teilen' ermöglicht Export in iCloud Drive, Google Drive oder per AirDrop. Zusätzlich legt die App beim Öffnen automatisch ein Backup an, falls das letzte zu lange her ist, auch ganz ohne iCloud. Landet im eigenen Ordner, falls eingerichtet (übersteht dann auch eine Löschung der App), sonst im App-eigenen Ordner. Nur die oben gewählte Anzahl wird aufbewahrt, ältere werden automatisch gelöscht.")
+                Text("'Lokal speichern' legt das Backup in der Dateien-App ab. 'Teilen' ermöglicht Export in iCloud Drive, Google Drive oder per AirDrop. Zusätzlich legt die App beim Öffnen automatisch ein Backup an, falls das letzte zu lange her ist, auch ganz ohne iCloud. Landet im eigenen Ordner, falls eingerichtet (übersteht dann auch eine Löschung der App), sonst im App-eigenen Ordner.")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .padding(.top, 2)
