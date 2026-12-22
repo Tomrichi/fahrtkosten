@@ -41,6 +41,7 @@ private enum AppTab: Int, CaseIterable {
 struct ContentView: View {
     @StateObject private var store              = DataStore()
     @StateObject private var settingsController = SettingsController()
+    @StateObject private var backupMgr          = BackupManager()
     @EnvironmentObject var lm: LocalizationManager
     @EnvironmentObject var proMgr: ProManager
 
@@ -118,7 +119,10 @@ struct ContentView: View {
             // Nutzer die App dann wirklich öffnet, holt diese Benachrichtigung ihn nach.
             // enableSync() ist durch die eigene isSyncEnabled-Prüfung ungefährlich mehrfach
             // aufrufbar.
-            if proMgr.isPro { store.enableSync() }
+            if proMgr.isPro {
+                store.enableSync()
+                backupMgr.runAutomaticBackupIfDue(store: store)
+            }
         }
         .sheet(isPresented: $settingsController.showSettings) {
             EinstellungenView()
@@ -137,6 +141,7 @@ struct ContentView: View {
             // didBecomeActiveNotification oben.
             if proMgr.isPro, UIApplication.shared.applicationState != .background {
                 store.enableSync()
+                backupMgr.runAutomaticBackupIfDue(store: store)
             }
             store.retryMissingTSATimestamps()
             guard !kmRateHinweisGezeigt else { return }

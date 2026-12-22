@@ -488,6 +488,15 @@ struct PDFExportService {
                     if let reason = entry.changeReason, !reason.isEmpty { line += "  ·  Grund: \(reason)" }
                     line.draw(at: CGPoint(x: margin, y: y), withAttributes: a(.systemFont(ofSize: 7), textSec))
                     y += 11
+                    // Geänderte Feldwerte (vorher → nachher) direkt im Export sichtbar machen,
+                    // statt dafür ein Backup wiederherstellen zu müssen (Kundenanfrage).
+                    let diff = entry.fieldDiffLines
+                    if !diff.isEmpty {
+                        newPageIfNeeded(needed: 10)
+                        "     ↳ \(diff.joined(separator: "  |  "))"
+                            .draw(at: CGPoint(x: margin, y: y), withAttributes: a(.systemFont(ofSize: 6.5), textSec))
+                        y += 10
+                    }
                 }
 
                 y += 6
@@ -719,6 +728,13 @@ struct PDFExportService {
                     if let reason = entry.changeReason, !reason.isEmpty { line += "  ·  Grund: \(reason)" }
                     line.draw(at: CGPoint(x: margin, y: y), withAttributes: a(.systemFont(ofSize: 7), textSec))
                     y += 11
+                    let diff = entry.fieldDiffLines
+                    if !diff.isEmpty {
+                        newPageIfNeeded(needed: 10)
+                        "     ↳ \(diff.joined(separator: "  |  "))"
+                            .draw(at: CGPoint(x: margin, y: y), withAttributes: a(.systemFont(ofSize: 6.5), textSec))
+                        y += 10
+                    }
                 }
                 y += 6
                 "Letzter Ketten-Hash: \(tripLog.last!.hash)".draw(at: CGPoint(x: margin, y: y), withAttributes: a(.systemFont(ofSize: 6.5), textSec))
@@ -915,8 +931,8 @@ struct CSVExportService {
         if store.fahrtenbuchModusEnabled && !store.changeLog.isEmpty {
             let sortedLog = store.changeLog.sorted { $0.timestamp < $1.timestamp }
             let columns = [
-                "Seq", "Zeitstempel", "Typ", "Entität-ID", "Änderungsart", "Vorheriger Hash",
-                "Hash", "Geräte-Signatur", "Öffentlicher Schlüssel",
+                "Seq", "Zeitstempel", "Typ", "Entität-ID", "Änderungsart", "Geänderte Felder (vorher → nachher)",
+                "Vorheriger Hash", "Hash", "Geräte-Signatur", "Öffentlicher Schlüssel",
                 "TSA-Zeitstempel (freetsa.org)", "TSA-Zeitstempel (DFN)", "Grund"
             ]
             csv += "\n\nÄnderungsprotokoll (Fahrtenbuchmodus)\n"
@@ -933,7 +949,8 @@ struct CSVExportService {
                 }
                 let row = [
                     "\(entry.seq)", df.string(from: entry.timestamp), entry.entityType.rawValue,
-                    String(entry.entityID.uuidString.prefix(8)), changeLabel, entry.previousHash,
+                    String(entry.entityID.uuidString.prefix(8)), changeLabel,
+                    entry.fieldDiffLines.joined(separator: " | "), entry.previousHash,
                     entry.hash, entry.deviceSignature, entry.devicePublicKey,
                     entry.tsaTokenBase64 ?? "", entry.tsaTokenBase64DFN ?? "",
                     entry.changeReason ?? ""
@@ -942,7 +959,7 @@ struct CSVExportService {
             }
             var footer = Array(repeating: "", count: columns.count)
             footer[0] = "Letzter Ketten-Hash"
-            footer[6] = sortedLog.last!.hash
+            footer[7] = sortedLog.last!.hash
             csv += footer.joined(separator: ";") + "\n"
         }
 
@@ -981,9 +998,9 @@ struct CSVExportService {
             // Vorheriger Hash und die vollständigen TSA-Tokens (statt nur „vorhanden/fehlt")
             // sind enthalten, damit sich die Kette auch ohne die App selbst prüfen lässt.
             let columns = [
-                "Seq", "Zeitstempel", "Änderungsart", "Entität-ID", "Vorheriger Hash", "Hash",
-                "Geräte-Signatur", "Öffentlicher Schlüssel", "TSA-Zeitstempel (freetsa.org)",
-                "TSA-Zeitstempel (DFN)", "Grund"
+                "Seq", "Zeitstempel", "Änderungsart", "Entität-ID", "Geänderte Felder (vorher → nachher)",
+                "Vorheriger Hash", "Hash", "Geräte-Signatur", "Öffentlicher Schlüssel",
+                "TSA-Zeitstempel (freetsa.org)", "TSA-Zeitstempel (DFN)", "Grund"
             ]
             csv += columns.joined(separator: ";") + "\n"
             for entry in tripLog {
@@ -996,8 +1013,8 @@ struct CSVExportService {
                 }
                 let row = [
                     "\(entry.seq)", dfStamp.string(from: entry.timestamp), changeLabel,
-                    String(entry.entityID.uuidString.prefix(8)), entry.previousHash, entry.hash,
-                    entry.deviceSignature, entry.devicePublicKey,
+                    String(entry.entityID.uuidString.prefix(8)), entry.fieldDiffLines.joined(separator: " | "),
+                    entry.previousHash, entry.hash, entry.deviceSignature, entry.devicePublicKey,
                     entry.tsaTokenBase64 ?? "", entry.tsaTokenBase64DFN ?? "",
                     entry.changeReason ?? ""
                 ]
@@ -1005,7 +1022,7 @@ struct CSVExportService {
             }
             var footer = Array(repeating: "", count: columns.count)
             footer[0] = "Letzter Ketten-Hash"
-            footer[5] = tripLog.last!.hash
+            footer[6] = tripLog.last!.hash
             csv += footer.joined(separator: ";") + "\n"
         }
 

@@ -1268,13 +1268,33 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 166 – aktuell -->
+<!-- 1.17.55 Build 167 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Neu: Feldänderungen im Export, automatisches Backup</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 167</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-new">NEU</span> <strong>Geänderte Feldwerte jetzt direkt im Prüferexport sichtbar:</strong> Das Änderungsprotokoll in den Fahrtenbuch-/CSV- und PDF-Exporten zeigte bisher nur Hash, Signatur, Zeitstempel und Änderungsgrund. Die alten/neuen Feldwerte werden jetzt wie in der App-internen Änderungsprotokoll-Ansicht als lesbarer Vergleich mit ausgegeben, ohne dass dafür ein vollständiges Backup wiederhergestellt werden muss.</li>
+      <li><span class="badge-new">NEU</span> <strong>Automatisches, wiederkehrendes lokales Backup (ohne iCloud):</strong> Zusätzlich zum manuellen Backup legt die App beim Öffnen automatisch einmal pro Woche ein lokales Backup an, falls das letzte zu lange her ist. Landet wie das manuelle Backup rein lokal in der Dateien-App, nicht in iCloud, inklusive Änderungsprotokoll, Geräte-Signaturen und beiden TSA-Zeitstempeln.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 166 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: Reine iBeacon-Fahrt startete manchmal weiterhin gar nicht</div>
     </div>

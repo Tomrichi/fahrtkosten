@@ -120,32 +120,8 @@ private struct ChangeLogRow: View {
         }
     }
 
-    /// Feldweiser Vergleich der JSON-Snapshots vor/nach der Änderung – entitätsunabhängig,
-    /// damit kein eigener Diff-Code pro Trip/Meal/Hotel/… nötig ist.
     private var diffLines: [String] {
-        let before = jsonDict(entry.snapshotBefore)
-        let after  = jsonDict(entry.snapshotAfter)
-        let keys = Set(before.keys).union(after.keys).sorted()
-        var lines: [String] = []
-        for key in keys where key != "id" {
-            let b = before[key].map(describe) ?? "–"
-            let a = after[key].map(describe) ?? "–"
-            if b != a { lines.append("\(key): \(b) → \(a)") }
-        }
+        let lines = entry.fieldDiffLines
         return lines.isEmpty ? ["Keine erkennbare Feldänderung."] : lines
-    }
-
-    private func jsonDict(_ data: Data?) -> [String: Any] {
-        guard let data,
-              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        else { return [:] }
-        return obj
-    }
-
-    private func describe(_ value: Any) -> String {
-        if let s = value as? String { return s }
-        if let n = value as? NSNumber { return n.stringValue }
-        if value is NSNull { return "–" }
-        return "\(value)"
     }
 }

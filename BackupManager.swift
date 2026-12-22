@@ -482,12 +482,39 @@ class BackupManager: ObservableObject {
         do {
             try data.write(to: url, options: .atomic)
             lastSuccess = "Backup gespeichert - abrufbar in der Dateien-App unter: Auf meinem iPhone → Fahrtkosten → Backups"
+            // Zählt auch für das automatische Backup als "erledigt" – sonst würde kurz nach einem
+            // manuellen Backup noch zusätzlich automatisch eins angelegt.
+            UserDefaults.standard.set(Date(), forKey: Self.lastAutoBackupKey)
             loadSavedBackups()
             // Alte aufräumen
             cleanupOldBackups(in: dir, keepCount: 10)
         } catch {
             lastError = "Speichern fehlgeschlagen: \(error.localizedDescription)"
         }
+    }
+
+    // MARK: - Automatisches, wiederkehrendes lokales Backup
+    private static let lastAutoBackupKey = "lastAutoBackupDate"
+    private static let autoBackupIntervalDays: Double = 7
+
+    /// Legt beim App-Start automatisch ein lokales Backup an, wenn das letzte (manuell oder
+    /// automatisch) länger als eine Woche her ist – ohne dass der Nutzer dafür selbst in die
+    /// Einstellungen gehen muss. Landet wie das manuelle Backup rein lokal in der Dateien-App
+    /// (nicht in iCloud) und enthält dieselben vollständigen Daten inklusive Änderungsprotokoll,
+    /// Geräte-Signaturen und beiden TSA-Zeitstempeln (Kundenanfrage: Sicherung unabhängig von
+    /// iCloud). Bewusst nur beim Öffnen der App im Vordergrund aufgerufen (siehe ContentView), nie
+    /// bei einem Hintergrund-Start per Automation – dort ist das ohnehin knappe Zeitfenster schon
+    /// für die GPS-Aufzeichnung reserviert.
+    func runAutomaticBackupIfDue(store: DataStore) {
+        let ud = UserDefaults.standard
+        if let last = ud.object(forKey: Self.lastAutoBackupKey) as? Date,
+           Date().timeIntervalSince(last) < Self.autoBackupIntervalDays * 86400 { return }
+        guard let dir = backupDirectory, let data = createBackupData(from: store) else { return }
+        let url = dir.appendingPathComponent(backupFilename())
+        guard (try? data.write(to: url, options: .atomic)) != nil else { return }
+        ud.set(Date(), forKey: Self.lastAutoBackupKey)
+        cleanupOldBackups(in: dir, keepCount: 10)
+        AppLogger.shared.logData("Automatisches wöchentliches Backup erstellt: \(url.lastPathComponent)")
     }
 
     // MARK: - Share Sheet (AirDrop, iCloud Drive, Google Drive, etc.)

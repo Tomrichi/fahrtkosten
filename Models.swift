@@ -317,6 +317,39 @@ struct ChangeLogEntry: Identifiable, Codable {
         tsaTokenBase64DFN = try c.decodeIfPresent(String.self, forKey: .tsaTokenBase64DFN)
         changeReason = try c.decodeIfPresent(String.self, forKey: .changeReason)
     }
+
+    /// Feldweiser Vergleich der JSON-Snapshots vor/nach der Änderung – entitätsunabhängig, damit
+    /// kein eigener Diff-Code pro Trip/Meal/Hotel/… nötig ist. Wird sowohl in der
+    /// Änderungsprotokoll-Ansicht (ChangeLogView) als auch in den Fahrtenbuch-/Prüferexporten
+    /// verwendet, damit ein Prüfer die geänderten Feldwerte direkt im Export sieht, ohne dafür
+    /// ein Backup wiederherstellen zu müssen (Kundenanfrage über Verfahrensdokumentation).
+    var fieldDiffLines: [String] {
+        guard changeType == .updated else { return [] }
+        let before = Self.jsonDict(snapshotBefore)
+        let after  = Self.jsonDict(snapshotAfter)
+        let keys = Set(before.keys).union(after.keys).sorted()
+        var lines: [String] = []
+        for key in keys where key != "id" {
+            let b = before[key].map(Self.describeJSONValue) ?? "–"
+            let a = after[key].map(Self.describeJSONValue) ?? "–"
+            if b != a { lines.append("\(key): \(b) → \(a)") }
+        }
+        return lines
+    }
+
+    private static func jsonDict(_ data: Data?) -> [String: Any] {
+        guard let data,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return [:] }
+        return obj
+    }
+
+    private static func describeJSONValue(_ value: Any) -> String {
+        if let s = value as? String { return s }
+        if let n = value as? NSNumber { return n.stringValue }
+        if value is NSNull { return "–" }
+        return "\(value)"
+    }
 }
 
 // MARK: - Favorit-Fahrt

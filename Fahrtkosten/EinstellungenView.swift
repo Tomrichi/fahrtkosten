@@ -903,7 +903,7 @@ struct EinstellungenView: View {
                 }
                 .task { backupMgr.loadSavedBackups() }
 
-                Text("'Lokal speichern' legt das Backup in der Dateien-App ab. 'Teilen' ermöglicht Export in iCloud Drive, Google Drive oder per AirDrop. Max. 10 Backups werden aufbewahrt.")
+                Text("'Lokal speichern' legt das Backup in der Dateien-App ab. 'Teilen' ermöglicht Export in iCloud Drive, Google Drive oder per AirDrop. Zusätzlich legt die App beim Öffnen automatisch einmal pro Woche ein lokales Backup an, falls das letzte zu lange her ist, auch ganz ohne iCloud. Max. 10 Backups werden aufbewahrt.")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .padding(.top, 2)

@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.55 Build 167 (Dezember 2026)
+
+- **Neu: Geänderte Feldwerte jetzt direkt im Prüferexport sichtbar** – das Änderungsprotokoll in den Fahrtenbuch-/CSV- und PDF-Exporten zeigte bisher nur Hash, Signatur, Zeitstempel und Änderungsgrund, nicht aber die eigentlichen alten/neuen Feldwerte. Diese werden jetzt wie in der App-internen Änderungsprotokoll-Ansicht als lesbarer Vergleich mit ausgegeben, sodass ein Prüfer sie ohne Wiederherstellung eines vollständigen Backups nachvollziehen kann.
+- **Neu: Automatisches, wiederkehrendes lokales Backup (ohne iCloud)** – zusätzlich zum bisherigen manuellen Backup legt die App beim Öffnen automatisch einmal pro Woche ein lokales Backup an, falls das letzte (manuell oder automatisch) zu lange her ist. Landet wie das manuelle Backup rein lokal in der Dateien-App, nicht in iCloud, und enthält dieselben vollständigen Daten inklusive Änderungsprotokoll, Geräte-Signaturen und beiden TSA-Zeitstempeln.
+
 ## Version 1.17.55 Build 166 (Dezember 2026)
 
 - **Fix: Reine iBeacon-Fahrt (ohne gleichzeitige Bluetooth-Verbindung) startete manchmal weiterhin gar nicht** – nach Bestätigung der Nähe wartete die App beim Beacon-Weckruf nur eine feste, kurze Pause, bevor sie das Hintergrund-Zeitfenster wieder freigab. Reichte das nicht aus, um CoreLocation rechtzeitig einen ersten Standort-Fix liefern zu lassen, wurde der Prozess direkt danach von iOS suspendiert – die anschließende Bewegungsbestätigung (inkl. ihres eigenen 2-Minuten-Zeitlimits) lief dann nie, ohne jede Rückmeldung. Die App wartet jetzt aktiv auf den ersten Fix (wie beim Kurzbefehl-Start), bevor sie das Zeitfenster freigibt.
