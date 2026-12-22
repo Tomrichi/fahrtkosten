@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 167 – aktuell -->
+<!-- 1.17.55 Build 169 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: Automatisches Backup wurde beim Öffnen oft übersprungen</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 169</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Automatisches lokales Backup (Build 167) wurde beim Öffnen der App oft übersprungen:</strong> Der Pro-Status steht beim Start zunächst kurzzeitig auf "nicht Pro" und wird erst danach durch eine asynchrone Prüfung aktualisiert. Stand er beim eigentlichen Start-Check noch nicht fest, wurde das automatische Backup nicht nachgeholt, sobald der Pro-Status kurz darauf bestätigt war. Das automatische Backup wird jetzt auch in diesem Fall zuverlässig ausgelöst.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 167 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Neu: Feldänderungen im Export, automatisches Backup</div>
     </div>

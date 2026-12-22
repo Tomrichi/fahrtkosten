@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 169 (Dezember 2026)
+
+- **Fix: Automatisches lokales Backup (Build 167) wurde beim Öffnen der App oft übersprungen** – der Pro-Status steht beim Start zunächst kurzzeitig auf "nicht Pro" und wird erst danach durch eine asynchrone Prüfung aktualisiert. Stand er beim eigentlichen Start-Check noch nicht fest, wurde das automatische Backup nicht nachgeholt, sobald der Pro-Status kurz darauf bestätigt war. Das automatische Backup wird jetzt auch in diesem Fall zuverlässig ausgelöst.
+
 ## Version 1.17.55 Build 167 (Dezember 2026)
 
 - **Neu: Geänderte Feldwerte jetzt direkt im Prüferexport sichtbar** – das Änderungsprotokoll in den Fahrtenbuch-/CSV- und PDF-Exporten zeigte bisher nur Hash, Signatur, Zeitstempel und Änderungsgrund, nicht aber die eigentlichen alten/neuen Feldwerte. Diese werden jetzt wie in der App-internen Änderungsprotokoll-Ansicht als lesbarer Vergleich mit ausgegeben, sodass ein Prüfer sie ohne Wiederherstellung eines vollständigen Backups nachvollziehen kann.

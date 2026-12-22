@@ -150,7 +150,14 @@ struct ContentView: View {
         }
         .onChange(of: proMgr.isPro) { _, isPro in
             AppLogger.shared.logData("Pro-Status geändert: \(isPro ? "Pro" : "nicht Pro")")
-            if isPro { store.enableSync() }
+            // isPro steht beim Start zunächst auf false und wird erst nach der asynchronen
+            // StoreKit-Prüfung in refreshStatus() aktualisiert (siehe ProManager.init) – ohne den
+            // Aufruf hier würde das automatische Backup in onAppear/didBecomeActiveNotification in
+            // genau diesem (häufigen) Fall übersprungen und nie nachgeholt.
+            if isPro {
+                store.enableSync()
+                backupMgr.runAutomaticBackupIfDue(store: store)
+            }
         }
         .onChange(of: proMgr.fahrtenbuchAccessGranted) { _, granted in
             guard !granted else { return }
