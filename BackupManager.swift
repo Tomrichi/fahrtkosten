@@ -471,50 +471,160 @@ class BackupManager: ObservableObject {
         return "Fahrtkosten_Backup_\(f.string(from: Date())).json"
     }
 
-    // MARK: - Lokal speichern (Dateien-App)
+    // MARK: - Eigener Backup-Ordner (übersteht eine Löschung der App – anders als der
+    // App-eigene Ordner, der mit der App zusammen verschwindet)
+    private static let customFolderBookmarkKey = "autoBackupFolderBookmark"
+
+    /// Löst den vom Nutzer gewählten Backup-Ordner auf und öffnet dafür die
+    /// Security-Scope-Berechtigung – der Aufrufer muss bei einem nicht-nil Ergebnis danach
+    /// `stopAccessingSecurityScopedResource()` auf der URL aufrufen (gleiches Prinzip wie bei
+    /// restore(from:) weiter unten). nil, wenn kein eigener Ordner eingerichtet oder der Ordner
+    /// gerade nicht erreichbar ist (z. B. gelöscht, Cloud-Anbieter abgemeldet).
+    private func resolveCustomFolder() -> URL? {
+        guard let bookmark = UserDefaults.standard.data(forKey: Self.customFolderBookmarkKey) else { return nil }
+        var isStale = false
+        guard let folder = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale),
+              folder.startAccessingSecurityScopedResource() else { return nil }
+        if isStale, let refreshed = try? folder.bookmarkData() {
+            UserDefaults.standard.set(refreshed, forKey: Self.customFolderBookmarkKey)
+        }
+        return folder
+    }
+
+    /// true, wenn irgendwann ein eigener Ordner eingerichtet wurde – unabhängig davon, ob er
+    /// gerade erreichbar ist (für die "Entfernen"-Option in den Einstellungen).
+    var isCustomBackupFolderConfigured: Bool {
+        UserDefaults.standard.data(forKey: Self.customFolderBookmarkKey) != nil
+    }
+
+    /// Anzeigename des eigenen Ordners, nil wenn keiner eingerichtet oder er nicht erreichbar ist.
+    var customBackupFolderName: String? {
+        guard let folder = resolveCustomFolder() else { return nil }
+        defer { folder.stopAccessingSecurityScopedResource() }
+        return folder.lastPathComponent
+    }
+
+    /// Richtet den übergebenen, per Dokumenten-Picker gewählten Ordner als Backup-Ziel ein.
+    func setCustomBackupFolder(_ url: URL) {
+        let accessed = url.startAccessingSecurityScopedResource()
+        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+        guard let bookmark = try? url.bookmarkData() else {
+            lastError = "Ordner konnte nicht gespeichert werden"
+            return
+        }
+        UserDefaults.standard.set(bookmark, forKey: Self.customFolderBookmarkKey)
+        lastSuccess = "Backup-Ordner „\(url.lastPathComponent)“ festgelegt"
+        loadSavedBackups()
+    }
+
+    /// Setzt wieder auf den App-eigenen Ordner zurück.
+    func clearCustomBackupFolder() {
+        UserDefaults.standard.removeObject(forKey: Self.customFolderBookmarkKey)
+        loadSavedBackups()
+    }
+
+    /// Schreibt `data` unter `filename` in den eigenen Ordner, falls eingerichtet und gerade
+    /// erreichbar, sonst in den App-eigenen Ordner.
+    @discardableResult
+    private func writeBackupFile(_ data: Data, filename: String) -> URL? {
+        if let folder = resolveCustomFolder() {
+            defer { folder.stopAccessingSecurityScopedResource() }
+            let url = folder.appendingPathComponent(filename)
+            if (try? data.write(to: url, options: .atomic)) != nil { return url }
+            // Schreiben im eigenen Ordner fehlgeschlagen (z. B. Cloud-Ordner gerade nicht
+            // synchronisiert) – auf den App-eigenen Ordner zurückfallen, statt das Backup ganz
+            // ausfallen zu lassen.
+        }
+        guard let dir = backupDirectory else { return nil }
+        let url = dir.appendingPathComponent(filename)
+        guard (try? data.write(to: url, options: .atomic)) != nil else { return nil }
+        return url
+    }
+
+    /// Verzeichnis, aus dem "Gespeicherte Backups" liest und das beim Aufräumen alter Backups
+    /// berücksichtigt wird. Der Aufrufer muss bei isCustom==true danach
+    /// `stopAccessingSecurityScopedResource()` auf der URL aufrufen.
+    private func listableBackupDirectory() -> (url: URL, isCustom: Bool)? {
+        if let folder = resolveCustomFolder() { return (folder, true) }
+        guard let dir = backupDirectory else { return nil }
+        return (dir, false)
+    }
+
+    // MARK: - Lokal speichern (Dateien-App oder eigener Ordner)
     func saveLocally(from store: DataStore) {
-        guard let dir = backupDirectory,
-              let data = createBackupData(from: store) else {
+        guard let data = createBackupData(from: store) else {
             lastError = "Backup konnte nicht erstellt werden"
             return
         }
-        let url = dir.appendingPathComponent(backupFilename())
-        do {
-            try data.write(to: url, options: .atomic)
-            lastSuccess = "Backup gespeichert - abrufbar in der Dateien-App unter: Auf meinem iPhone → Fahrtkosten → Backups"
-            // Zählt auch für das automatische Backup als "erledigt" – sonst würde kurz nach einem
-            // manuellen Backup noch zusätzlich automatisch eins angelegt.
-            UserDefaults.standard.set(Date(), forKey: Self.lastAutoBackupKey)
-            loadSavedBackups()
-            // Alte aufräumen
-            cleanupOldBackups(in: dir, keepCount: 10)
-        } catch {
-            lastError = "Speichern fehlgeschlagen: \(error.localizedDescription)"
+        guard writeBackupFile(data, filename: backupFilename()) != nil else {
+            lastError = "Speichern fehlgeschlagen"
+            return
+        }
+        lastSuccess = customBackupFolderName.map { "Backup gespeichert in deinem Ordner „\($0)“" }
+            ?? "Backup gespeichert - abrufbar in der Dateien-App unter: Auf meinem iPhone → Fahrtkosten → Backups"
+        // Zählt auch für das automatische Backup als "erledigt" – sonst würde kurz nach einem
+        // manuellen Backup noch zusätzlich automatisch eins angelegt.
+        UserDefaults.standard.set(Date(), forKey: Self.lastAutoBackupKey)
+        loadSavedBackups()
+        if let (dir, isCustom) = listableBackupDirectory() {
+            cleanupOldBackups(in: dir, keepCount: Self.configuredKeepCount)
+            if isCustom { dir.stopAccessingSecurityScopedResource() }
         }
     }
 
-    // MARK: - Automatisches, wiederkehrendes lokales Backup
+    // MARK: - Automatisches, wiederkehrendes Backup (Dateien-App oder eigener Ordner)
     private static let lastAutoBackupKey = "lastAutoBackupDate"
-    private static let autoBackupIntervalDays: Double = 7
+    /// Tage zwischen automatischen Backups – vom Nutzer einstellbar (Einstellungen →
+    /// Automatisches Backup), 0 = deaktiviert. Siehe autoBackupIntervalKey in EinstellungenView.
+    static let autoBackupIntervalKey = "autoBackupIntervalDays"
+    private static let defaultAutoBackupIntervalDays = 7
+    /// Wie viele Backups maximal aufbewahrt werden – vom Nutzer einstellbar (Einstellungen →
+    /// Anzahl aufbewahrter Backups). Ältere werden nach jedem neuen Backup automatisch gelöscht;
+    /// zusätzlich über cleanupNow() sofort manuell anstoßbar.
+    static let keepCountKey = "autoBackupKeepCount"
+    private static let defaultKeepCount = 10
+    private static var configuredKeepCount: Int {
+        UserDefaults.standard.object(forKey: Self.keepCountKey) as? Int ?? Self.defaultKeepCount
+    }
 
-    /// Legt beim App-Start automatisch ein lokales Backup an, wenn das letzte (manuell oder
-    /// automatisch) länger als eine Woche her ist – ohne dass der Nutzer dafür selbst in die
-    /// Einstellungen gehen muss. Landet wie das manuelle Backup rein lokal in der Dateien-App
-    /// (nicht in iCloud) und enthält dieselben vollständigen Daten inklusive Änderungsprotokoll,
-    /// Geräte-Signaturen und beiden TSA-Zeitstempeln (Kundenanfrage: Sicherung unabhängig von
-    /// iCloud). Bewusst nur beim Öffnen der App im Vordergrund aufgerufen (siehe ContentView), nie
-    /// bei einem Hintergrund-Start per Automation – dort ist das ohnehin knappe Zeitfenster schon
-    /// für die GPS-Aufzeichnung reserviert.
+    /// Legt beim App-Start automatisch ein Backup an, wenn das letzte (manuell oder automatisch)
+    /// länger als das eingestellte Intervall her ist – ohne dass der Nutzer dafür selbst in die
+    /// Einstellungen gehen muss. Landet im eigenen Ordner, falls eingerichtet (übersteht dann auch
+    /// eine Löschung der App), sonst im App-eigenen Ordner der Dateien-App (nicht in iCloud) –
+    /// jeweils mit denselben vollständigen Daten inklusive Änderungsprotokoll, Geräte-Signaturen
+    /// und beiden TSA-Zeitstempeln (Kundenanfrage: Sicherung unabhängig von iCloud). Bewusst nur
+    /// beim Öffnen der App im Vordergrund aufgerufen (siehe ContentView), nie bei einem
+    /// Hintergrund-Start per Automation – dort ist das ohnehin knappe Zeitfenster schon für die
+    /// GPS-Aufzeichnung reserviert.
     func runAutomaticBackupIfDue(store: DataStore) {
         let ud = UserDefaults.standard
+        let intervalDays = ud.object(forKey: Self.autoBackupIntervalKey) as? Int ?? Self.defaultAutoBackupIntervalDays
+        guard intervalDays > 0 else { return }   // vom Nutzer deaktiviert
         if let last = ud.object(forKey: Self.lastAutoBackupKey) as? Date,
-           Date().timeIntervalSince(last) < Self.autoBackupIntervalDays * 86400 { return }
-        guard let dir = backupDirectory, let data = createBackupData(from: store) else { return }
-        let url = dir.appendingPathComponent(backupFilename())
-        guard (try? data.write(to: url, options: .atomic)) != nil else { return }
+           Date().timeIntervalSince(last) < Double(intervalDays) * 86400 { return }
+        guard let data = createBackupData(from: store),
+              writeBackupFile(data, filename: backupFilename()) != nil else { return }
         ud.set(Date(), forKey: Self.lastAutoBackupKey)
-        cleanupOldBackups(in: dir, keepCount: 10)
-        AppLogger.shared.logData("Automatisches wöchentliches Backup erstellt: \(url.lastPathComponent)")
+        if let (dir, isCustom) = listableBackupDirectory() {
+            cleanupOldBackups(in: dir, keepCount: Self.configuredKeepCount)
+            if isCustom { dir.stopAccessingSecurityScopedResource() }
+        }
+        AppLogger.shared.logData("Automatisches Backup erstellt" + (customBackupFolderName.map { " (Ordner: \($0))" } ?? ""))
+    }
+
+    /// Löscht sofort alle bis auf die zuletzt konfigurierte Anzahl an Backups – für den Fall,
+    /// dass der Nutzer die Anzahl nachträglich verringert oder einfach manuell aufräumen möchte,
+    /// statt auf das nächste automatische oder manuelle Backup zu warten.
+    @discardableResult
+    func cleanupNow() -> Int {
+        guard let (dir, isCustom) = listableBackupDirectory() else { return 0 }
+        defer { if isCustom { dir.stopAccessingSecurityScopedResource() } }
+        let removed = cleanupOldBackups(in: dir, keepCount: Self.configuredKeepCount)
+        loadSavedBackups()
+        lastSuccess = removed > 0
+            ? (removed == 1 ? "1 altes Backup gelöscht" : "\(removed) alte Backups gelöscht")
+            : "Nichts zu löschen"
+        return removed
     }
 
     // MARK: - Share Sheet (AirDrop, iCloud Drive, Google Drive, etc.)
@@ -535,7 +645,8 @@ class BackupManager: ObservableObject {
 
     // MARK: - Gespeicherte Backups laden
     func loadSavedBackups() {
-        guard let dir = backupDirectory else { return }
+        guard let (dir, isCustom) = listableBackupDirectory() else { savedBackups = []; return }
+        defer { if isCustom { dir.stopAccessingSecurityScopedResource() } }
         isLoadingBackups = true
         do {
             let files = try FileManager.default.contentsOfDirectory(
@@ -544,7 +655,7 @@ class BackupManager: ObservableObject {
                 options: .skipsHiddenFiles
             )
             savedBackups = files
-                .filter { $0.pathExtension == "json" }
+                .filter { Self.isOwnBackupFile($0) }
                 .compactMap { url -> SavedBackupInfo? in
                     let v = try? url.resourceValues(forKeys: [.creationDateKey, .fileSizeKey])
                     return SavedBackupInfo(
@@ -561,8 +672,18 @@ class BackupManager: ObservableObject {
         isLoadingBackups = false
     }
 
+    /// Eigener Dateiname-Filter statt nur `.pathExtension == "json"` – wichtig, sobald der
+    /// Zielordner ein vom Nutzer frei gewählter, ggf. mit anderen Dateien geteilter Ordner ist:
+    /// dort sollen weder fremde JSON-Dateien beim Aufräumen gelöscht noch in der Backup-Liste
+    /// angeboten werden.
+    private static func isOwnBackupFile(_ url: URL) -> Bool {
+        url.lastPathComponent.hasPrefix("Fahrtkosten_Backup_") && url.pathExtension == "json"
+    }
+
     // MARK: - Backup löschen
     func deleteBackup(_ info: SavedBackupInfo) {
+        let accessed = info.url.startAccessingSecurityScopedResource()
+        defer { if accessed { info.url.stopAccessingSecurityScopedResource() } }
         try? FileManager.default.removeItem(at: info.url)
         loadSavedBackups()
     }
@@ -653,20 +774,23 @@ class BackupManager: ObservableObject {
     }
 
     // MARK: - Alte Backups aufräumen
-    private func cleanupOldBackups(in dir: URL, keepCount: Int) {
+    @discardableResult
+    private func cleanupOldBackups(in dir: URL, keepCount: Int) -> Int {
         guard let files = try? FileManager.default.contentsOfDirectory(
             at: dir, includingPropertiesForKeys: [.creationDateKey], options: .skipsHiddenFiles
-        ) else { return }
+        ) else { return 0 }
         let sorted = files
-            .filter { $0.pathExtension == "json" }
+            .filter { Self.isOwnBackupFile($0) }
             .compactMap { url -> (URL, Date)? in
                 let d = (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate
                 return d.map { (url, $0) }
             }
             .sorted { $0.1 > $1.1 }
-        for (url, _) in sorted.dropFirst(keepCount) {
+        let toRemove = sorted.dropFirst(keepCount)
+        for (url, _) in toRemove {
             try? FileManager.default.removeItem(at: url)
         }
+        return toRemove.count
     }
 
     // MARK: - Alle Einträge löschen
@@ -692,6 +816,29 @@ struct BackupImportPicker: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.json], asCopy: true)
+        picker.delegate = context.coordinator
+        return picker
+    }
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+    class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (URL) -> Void
+        init(onPick: @escaping (URL) -> Void) { self.onPick = onPick }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            guard let url = urls.first else { return }
+            onPick(url)
+        }
+    }
+}
+
+// MARK: - Ordner-Auswahl für den eigenen Backup-Zielordner
+// Bewusst kein `asCopy: true` (anders als BackupImportPicker oben) – hier soll der Ordner selbst
+// als dauerhafter Backup-Speicherort gemerkt werden (per Security-Scoped-Bookmark in
+// BackupManager.setCustomBackupFolder), nicht sein Inhalt einmalig kopiert werden.
+struct BackupFolderPicker: UIViewControllerRepresentable {
+    let onPick: (URL) -> Void
+    func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
         picker.delegate = context.coordinator
         return picker
     }

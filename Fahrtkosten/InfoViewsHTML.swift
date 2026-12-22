@@ -1284,7 +1284,8 @@ let versionHistoryHTML_de = #"""
   <div class="detail-content">
     <ul>
       <li><span class="badge-new">NEU</span> <strong>Geänderte Feldwerte jetzt direkt im Prüferexport sichtbar:</strong> Das Änderungsprotokoll in den Fahrtenbuch-/CSV- und PDF-Exporten zeigte bisher nur Hash, Signatur, Zeitstempel und Änderungsgrund. Die alten/neuen Feldwerte werden jetzt wie in der App-internen Änderungsprotokoll-Ansicht als lesbarer Vergleich mit ausgegeben, ohne dass dafür ein vollständiges Backup wiederhergestellt werden muss.</li>
-      <li><span class="badge-new">NEU</span> <strong>Automatisches, wiederkehrendes lokales Backup (ohne iCloud):</strong> Zusätzlich zum manuellen Backup legt die App beim Öffnen automatisch einmal pro Woche ein lokales Backup an, falls das letzte zu lange her ist. Landet wie das manuelle Backup rein lokal in der Dateien-App, nicht in iCloud, inklusive Änderungsprotokoll, Geräte-Signaturen und beiden TSA-Zeitstempeln.</li>
+      <li><span class="badge-new">NEU</span> <strong>Automatisches, wiederkehrendes lokales Backup (ohne iCloud):</strong> Zusätzlich zum manuellen Backup legt die App beim Öffnen automatisch ein Backup an, falls das letzte zu lange her ist, inklusive Änderungsprotokoll, Geräte-Signaturen und beiden TSA-Zeitstempeln, nicht in iCloud. Wie oft (täglich/wöchentlich/monatlich/aus) und wie viele Backups aufbewahrt werden (3/5/10/20), lässt sich einstellen; ein "Jetzt aufräumen"-Button löscht überzählige alte Backups auch sofort manuell.</li>
+      <li><span class="badge-new">NEU</span> <strong>Eigener Backup-Ordner wählbar:</strong> Standardmäßig landen Backups im App-eigenen Ordner, der bei einer Löschung der App mitgelöscht wird. Über "Eigener Backup-Ordner" lässt sich stattdessen ein beliebiger Ordner (z. B. in iCloud Drive oder einem anderen Cloud-Anbieter) festlegen, der eine Löschung der App übersteht.</li>
     </ul>
   </div>
 </details>

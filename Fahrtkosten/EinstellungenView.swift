@@ -40,6 +40,7 @@ struct EinstellungenView: View {
     @State private var showVersionHistory       = false
     @State private var showBedienungshilfen     = false
     @State private var showBackupPicker     = false
+    @State private var showBackupFolderPicker = false
     @State private var showProUpgrade       = false
     @State private var showFahrtenbuchPlusUpgrade = false
     @State private var showFahrtenbuchDisableWarning = false
@@ -68,6 +69,8 @@ struct EinstellungenView: View {
     @AppStorage("ibeaconMajor")            private var ibeaconMajor: String = ""
     @AppStorage("ibeaconMinor")            private var ibeaconMinor: String = ""
     @AppStorage("ibeaconProximityCheckEnabled") private var ibeaconProximityCheckEnabled: Bool = false
+    @AppStorage(BackupManager.autoBackupIntervalKey) private var autoBackupIntervalDays: Int = 7
+    @AppStorage(BackupManager.keepCountKey) private var autoBackupKeepCount: Int = 10
     @AppStorage("defaultFuelType")         private var defaultFuelType: String = "e10"
     // Preis pro Kraftstoffart
     @AppStorage("defaultFuelPrice.e5")     private var priceE5: String = ""
@@ -205,6 +208,13 @@ struct EinstellungenView: View {
                         bannerMessage = backupMgr.lastError ?? "Fehler beim Wiederherstellen"
                         bannerIsError = true
                     }
+                }
+            }
+            .sheet(isPresented: $showBackupFolderPicker) {
+                BackupFolderPicker { url in
+                    backupMgr.setCustomBackupFolder(url)
+                    bannerMessage = backupMgr.lastSuccess ?? backupMgr.lastError
+                    bannerIsError = backupMgr.lastSuccess == nil
                 }
             }
         }
@@ -903,7 +913,54 @@ struct EinstellungenView: View {
                 }
                 .task { backupMgr.loadSavedBackups() }
 
-                Text("'Lokal speichern' legt das Backup in der Dateien-App ab. 'Teilen' ermöglicht Export in iCloud Drive, Google Drive oder per AirDrop. Zusätzlich legt die App beim Öffnen automatisch einmal pro Woche ein lokales Backup an, falls das letzte zu lange her ist, auch ganz ohne iCloud. Max. 10 Backups werden aufbewahrt.")
+                // Eigener Backup-Ordner – übersteht eine Löschung der App, anders als der
+                // App-eigene Ordner in der Dateien-App.
+                Button {
+                    guard proMgr.isPro else { showProUpgrade = true; return }
+                    showBackupFolderPicker = true
+                } label: {
+                    HStack {
+                        Label("Eigener Backup-Ordner", systemImage: "folder.badge.gearshape")
+                        Spacer()
+                        Text(backupMgr.customBackupFolderName ?? "App-eigener Ordner")
+                            .foregroundColor(.secondary)
+                            .font(.subheadline)
+                            .lineLimit(1)
+                    }
+                }
+                if backupMgr.isCustomBackupFolderConfigured {
+                    Button(role: .destructive) {
+                        backupMgr.clearCustomBackupFolder()
+                    } label: {
+                        Label("Eigenen Ordner entfernen", systemImage: "xmark.circle")
+                    }
+                }
+
+                Picker("Automatisches Backup", selection: $autoBackupIntervalDays) {
+                    Text("Täglich").tag(1)
+                    Text("Wöchentlich").tag(7)
+                    Text("Monatlich").tag(30)
+                    Text("Aus").tag(0)
+                }
+
+                Picker("Anzahl aufbewahrter Backups", selection: $autoBackupKeepCount) {
+                    Text("3").tag(3)
+                    Text("5").tag(5)
+                    Text("10").tag(10)
+                    Text("20").tag(20)
+                }
+
+                // Manuelles Aufräumen jetzt – statt auf das nächste Backup zu warten, z. B. direkt
+                // nachdem die Anzahl oben verringert wurde.
+                Button {
+                    backupMgr.cleanupNow()
+                    bannerMessage = backupMgr.lastSuccess
+                    bannerIsError = false
+                } label: {
+                    Label("Alte Backups jetzt aufräumen", systemImage: "trash.slash")
+                }
+
+                Text("'Lokal speichern' legt das Backup in der Dateien-App ab. 'Teilen' ermöglicht Export in iCloud Drive, Google Drive oder per AirDrop. Zusätzlich legt die App beim Öffnen automatisch ein Backup an, falls das letzte zu lange her ist, auch ganz ohne iCloud. Landet im eigenen Ordner, falls eingerichtet (übersteht dann auch eine Löschung der App), sonst im App-eigenen Ordner. Nur die oben gewählte Anzahl wird aufbewahrt, ältere werden automatisch gelöscht.")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .padding(.top, 2)

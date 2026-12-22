@@ -5,7 +5,8 @@
 ## Version 1.17.55 Build 167 (Dezember 2026)
 
 - **Neu: Geänderte Feldwerte jetzt direkt im Prüferexport sichtbar** – das Änderungsprotokoll in den Fahrtenbuch-/CSV- und PDF-Exporten zeigte bisher nur Hash, Signatur, Zeitstempel und Änderungsgrund, nicht aber die eigentlichen alten/neuen Feldwerte. Diese werden jetzt wie in der App-internen Änderungsprotokoll-Ansicht als lesbarer Vergleich mit ausgegeben, sodass ein Prüfer sie ohne Wiederherstellung eines vollständigen Backups nachvollziehen kann.
-- **Neu: Automatisches, wiederkehrendes lokales Backup (ohne iCloud)** – zusätzlich zum bisherigen manuellen Backup legt die App beim Öffnen automatisch einmal pro Woche ein lokales Backup an, falls das letzte (manuell oder automatisch) zu lange her ist. Landet wie das manuelle Backup rein lokal in der Dateien-App, nicht in iCloud, und enthält dieselben vollständigen Daten inklusive Änderungsprotokoll, Geräte-Signaturen und beiden TSA-Zeitstempeln.
+- **Neu: Automatisches, wiederkehrendes lokales Backup (ohne iCloud)** – zusätzlich zum bisherigen manuellen Backup legt die App beim Öffnen automatisch ein lokales Backup an, falls das letzte (manuell oder automatisch) zu lange her ist. Enthält dieselben vollständigen Daten inklusive Änderungsprotokoll, Geräte-Signaturen und beiden TSA-Zeitstempeln, nicht in iCloud. Wie oft (täglich/wöchentlich/monatlich/aus) und wie viele Backups aufbewahrt werden (3/5/10/20), lässt sich in den Einstellungen festlegen; ein "Jetzt aufräumen"-Button löscht überzählige alte Backups auch sofort manuell.
+- **Neu: Eigener Backup-Ordner wählbar** – standardmäßig landen Backups weiterhin im App-eigenen Ordner der Dateien-App, der bei einer Löschung der App mitgelöscht wird. Über "Eigener Backup-Ordner" in den Einstellungen lässt sich stattdessen ein beliebiger Ordner (z. B. in iCloud Drive oder einem anderen Cloud-Anbieter) festlegen, der eine Löschung der App übersteht.
 
 ## Version 1.17.55 Build 166 (Dezember 2026)
 
