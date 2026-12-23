@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 175 – aktuell -->
+<!-- 1.17.55 Build 176 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Geändert: Toleranzfenster auf 2 Minuten verkürzt</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 176</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Toleranzfenster für die Rückkehr zum Fahrzeug von 10 auf 2 Minuten verkürzt:</strong> 2 Minuten reichen für mehrere kurze Erledigungen dicht hintereinander (z. B. Briefe einwerfen: kurz aussteigen, Handy bleibt in der Hosentasche, gleich wieder einsteigen und weiterfahren), erkennen aber einen tatsächlichen Ausstieg mit Entfernen vom Fahrzeug zuverlässiger als eigenständiges Fahrtende.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 175 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: Zwei kurze iBeacon-Fahrten mit Pause zusammengefasst</div>
     </div>

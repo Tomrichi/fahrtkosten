@@ -608,15 +608,19 @@ final class LocationTracker: NSObject, ObservableObject {
     private static let beaconExitMaxGraceSeconds: TimeInterval = 180
     /// Kehrt das Telefon innerhalb dieser Zeit seit dem ERSTEN Austritt einer Austritts-Serie
     /// wieder zum Beacon zurück, wird die laufende Fahrt einfach fortgesetzt (Toleranz für
-    /// wackeliges Bluetooth, z. B. an der Ampel oder im Funkloch). Jeder einzelne Austritt
-    /// setzt für sich genommen nur einen eigenen 60s/180s-Timer – mehrere kurze Aussetzer
-    /// hintereinander könnten diese sonst unbegrenzt oft zurücksetzen (jeder erneute Eintritt
-    /// hebt den jeweils laufenden Timer auf) und so auch einen echten mehrminütigen Stopp mit
-    /// Erledigung dazwischen (z. B. kurzer Kundentermin) als eine einzige durchgehende Fahrt
-    /// erscheinen lassen, mit Start = Ziel (Kundenanfrage 2026-12-23: zwei kurze Fahrten mit
-    /// bis zu 10 Minuten Pause dazwischen wurden zu einer zusammengefasst). Deshalb zählt die
-    /// Serie ab dem ersten Austritt, unabhängig von zwischenzeitlichen kurzen Rückkehren.
-    private static let beaconExitStreakMaxDuration: TimeInterval = 600   // 10 Minuten
+    /// wackeliges Bluetooth, z. B. an der Ampel oder im Funkloch, UND für mehrere kurze
+    /// Erledigungen dicht hintereinander, z. B. Briefe einwerfen: kurz aussteigen, Handy bleibt
+    /// in der Hosentasche, gleich wieder einsteigen und weiterfahren – das darf die Fahrt nicht
+    /// sofort beenden). Jeder einzelne Austritt setzt für sich genommen nur einen eigenen
+    /// 60s/180s-Timer – mehrere kurze Aussetzer hintereinander könnten diese sonst unbegrenzt
+    /// oft zurücksetzen (jeder erneute Eintritt hebt den jeweils laufenden Timer auf) und so
+    /// auch einen echten mehrminütigen Stopp mit Erledigung dazwischen (z. B. kurzer Kunden-
+    /// termin) als eine einzige durchgehende Fahrt erscheinen lassen, mit Start = Ziel
+    /// (Kundenanfrage 2026-12-23). Deshalb zählt die Serie ab dem ersten Austritt, unabhängig
+    /// von zwischenzeitlichen kurzen Rückkehren – 2 Minuten sind laut Kundenvorgabe lang genug
+    /// für Briefe-einwerfen-artige Kurzstopps, aber kurz genug, um einen tatsächlichen Ausstieg
+    /// mit Entfernen vom Fahrzeug zuverlässig als Fahrtende zu erkennen.
+    private static let beaconExitStreakMaxDuration: TimeInterval = 120   // 2 Minuten
     /// Zeitfenster für die optionale Nähe-Prüfung direkt nach Regionseintritt – bewusst kurz,
     /// da Ranging im Hintergrund nach einem Region-Enter nur für wenige Sekunden zuverlässig
     /// läuft, bevor iOS es wieder einstellt (anders als die durchgehende Standortaktualisierung

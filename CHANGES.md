@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 176 (Dezember 2026)
+
+- **Geändert: Toleranzfenster für die Rückkehr zum Fahrzeug von 10 auf 2 Minuten verkürzt.** 2 Minuten reichen für mehrere kurze Erledigungen dicht hintereinander (z. B. Briefe einwerfen: kurz aussteigen, Handy bleibt in der Hosentasche, gleich wieder einsteigen und weiterfahren), erkennen aber einen tatsächlichen Ausstieg mit Entfernen vom Fahrzeug zuverlässiger als eigenständiges Fahrtende.
+
 ## Version 1.17.55 Build 175 (Dezember 2026)
 
 - **Fix: Zwei kurze iBeacon-Fahrten mit Pause dazwischen wurden zu einer Fahrt zusammengefasst.** Jeder kurze Bluetooth-Aussetzer setzte bisher den eigenen 60s/180s-Timer zurück, sobald das Telefon kurz zum Fahrzeug zurückkehrte, auch wenn dazwischen mehrere Minuten ohne Fahrzeugkontakt lagen (z. B. kurzer Kundentermin). Dadurch konnte eine echte Pause von bis zu mehreren Minuten komplett unbemerkt bleiben und beide Fahrten erschienen als eine einzige mit Start = Ziel. Liegt die Rückkehr jetzt mehr als 10 Minuten nach dem ersten Austritt einer Austritts-Serie, wird die vorherige Fahrt beendet und eine neue Fahrt startet separat.
