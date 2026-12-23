@@ -606,6 +606,17 @@ final class LocationTracker: NSObject, ObservableObject {
     /// Sicherheitsnetz: spätestens nach dieser Zeit wird so oder so gestoppt, auch ohne
     /// verlässlichen Standort-Fix (z. B. Tiefgarage) oder bei dauerhaft zu geringem Abstand.
     private static let beaconExitMaxGraceSeconds: TimeInterval = 180
+    /// Kehrt das Telefon innerhalb dieser Zeit seit dem ERSTEN Austritt einer Austritts-Serie
+    /// wieder zum Beacon zurück, wird die laufende Fahrt einfach fortgesetzt (Toleranz für
+    /// wackeliges Bluetooth, z. B. an der Ampel oder im Funkloch). Jeder einzelne Austritt
+    /// setzt für sich genommen nur einen eigenen 60s/180s-Timer – mehrere kurze Aussetzer
+    /// hintereinander könnten diese sonst unbegrenzt oft zurücksetzen (jeder erneute Eintritt
+    /// hebt den jeweils laufenden Timer auf) und so auch einen echten mehrminütigen Stopp mit
+    /// Erledigung dazwischen (z. B. kurzer Kundentermin) als eine einzige durchgehende Fahrt
+    /// erscheinen lassen, mit Start = Ziel (Kundenanfrage 2026-12-23: zwei kurze Fahrten mit
+    /// bis zu 10 Minuten Pause dazwischen wurden zu einer zusammengefasst). Deshalb zählt die
+    /// Serie ab dem ersten Austritt, unabhängig von zwischenzeitlichen kurzen Rückkehren.
+    private static let beaconExitStreakMaxDuration: TimeInterval = 600   // 10 Minuten
     /// Zeitfenster für die optionale Nähe-Prüfung direkt nach Regionseintritt – bewusst kurz,
     /// da Ranging im Hintergrund nach einem Region-Enter nur für wenige Sekunden zuverlässig
     /// läuft, bevor iOS es wieder einstellt (anders als die durchgehende Standortaktualisierung
@@ -620,6 +631,15 @@ final class LocationTracker: NSObject, ObservableObject {
     private var beaconMovementFixReceived = false
     private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
     private var beaconExitPending = false
+    /// Zeitpunkt des ERSTEN Austritts einer laufenden Austritts-Serie (siehe
+    /// beaconExitStreakMaxDuration) – bleibt über mehrere kurze Austritt/Eintritt-Zyklen hinweg
+    /// bestehen, bis entweder die Fahrt regulär beendet oder die Serie durch eine Rückkehr
+    /// innerhalb der Toleranzzeit aufgelöst wird.
+    private var beaconExitStreakStart: Date?
+    /// GPS-light-Status zum Zeitpunkt des ERSTEN Austritts einer Serie – für den erzwungenen
+    /// Abschluss bei Rückkehr nach Ablauf von beaconExitStreakMaxDuration (siehe
+    /// handleBeaconEnter), wenn kein frischer handleBeaconExit-Aufruf mehr stattfindet.
+    private var beaconExitWasLight = false
     private var beaconRangingTimeoutWorkItem: DispatchWorkItem?
     private var monitoredBeaconConstraint: CLBeaconIdentityConstraint?
 
@@ -661,9 +681,23 @@ final class LocationTracker: NSObject, ObservableObject {
     }
 
     private func handleBeaconEnter() {
-        beaconExitPending = false
-        guard !isActive, !isLightSessionActive, !beaconAwaitingMovementConfirmation,
-              beaconRangingTimeoutWorkItem == nil else {
+        var forcedRestart = false
+        if beaconExitPending, let streakStart = beaconExitStreakStart,
+           Date().timeIntervalSince(streakStart) >= Self.beaconExitStreakMaxDuration {
+            beaconExitPending = false
+            beaconExitStreakStart = nil
+            AppLogger.shared.log("iBeacon: Rückkehr nach mehr als \(Int(Self.beaconExitStreakMaxDuration / 60)) Minuten ohne Fahrzeugkontakt – vorherige Fahrt wird beendet, neue Fahrt startet separat", level: .gps)
+            finalizeBeaconTrip(wasLight: beaconExitWasLight)
+            forcedRestart = true
+        } else {
+            beaconExitPending = false
+            beaconExitStreakStart = nil
+        }
+        // isActive ist hier bei forcedRestart noch true (finalizeBeaconTrip beendet die Fahrt
+        // nur asynchron) – der Eintritt soll trotzdem ganz normal eine neue Fahrt anstoßen,
+        // statt auf den regulären Guard unten zu laufen.
+        guard forcedRestart || (!isActive && !isLightSessionActive && !beaconAwaitingMovementConfirmation
+              && beaconRangingTimeoutWorkItem == nil) else {
             // Bisher stillschweigend ignoriert – z. B. wenn eine vorherige Fahrt nie sauber
             // gestoppt wurde (hängengebliebener Zustand), würde jeder weitere Region-Eintritt
             // sonst spurlos verpuffen und wie eine nicht erkannte Automation aussehen.
@@ -774,17 +808,9 @@ final class LocationTracker: NSObject, ObservableObject {
         beaconExitPending = true
         let exitLocation = manager.location
         let wasLight = isLightSessionActive
+        beaconExitWasLight = wasLight
+        if beaconExitStreakStart == nil { beaconExitStreakStart = Date() }
         AppLogger.shared.log("iBeacon: Region verlassen, prüfe in \(Int(Self.beaconExitCheckDelay))s den Abstand (Sicherheitsnetz nach \(Int(Self.beaconExitMaxGraceSeconds))s)", level: .gps)
-
-        func confirmStop() {
-            Task {
-                if wasLight {
-                    await LocationTracker.stopLightSessionAndSave(note: "GPS-Fahrt (iBeacon)")
-                } else {
-                    _ = try? await GPSFahrtStoppenIntent().perform()
-                }
-            }
-        }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitCheckDelay) { [weak self] in
             guard let self, self.beaconExitPending else { return }
@@ -812,8 +838,9 @@ final class LocationTracker: NSObject, ObservableObject {
                     return
                 }
                 self.beaconExitPending = false
+                self.beaconExitStreakStart = nil
                 AppLogger.shared.log("iBeacon: Abstand zum Fahrzeug bestätigt, stoppe Fahrt", level: .gps)
-                confirmStop()
+                self.finalizeBeaconTrip(wasLight: wasLight)
             }
 
             if self.isTracking, !wasLight {
@@ -833,8 +860,22 @@ final class LocationTracker: NSObject, ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitMaxGraceSeconds) { [weak self] in
             guard let self, self.beaconExitPending else { return }
             self.beaconExitPending = false
+            self.beaconExitStreakStart = nil
             AppLogger.shared.log("iBeacon: Sicherheitsnetz nach \(Int(Self.beaconExitMaxGraceSeconds))s erreicht, stoppe Fahrt unabhängig vom Abstand", level: .gps)
-            confirmStop()
+            self.finalizeBeaconTrip(wasLight: wasLight)
+        }
+    }
+
+    /// Beendet die aktuell laufende (automatische) Fahrt sofort – gemeinsamer Code für den
+    /// regulären Exit-Grace-Ablauf (siehe handleBeaconExit) und den erzwungenen Abschluss bei
+    /// Rückkehr nach Ablauf von beaconExitStreakMaxDuration (siehe handleBeaconEnter).
+    private func finalizeBeaconTrip(wasLight: Bool) {
+        Task {
+            if wasLight {
+                await LocationTracker.stopLightSessionAndSave(note: "GPS-Fahrt (iBeacon)")
+            } else {
+                _ = try? await GPSFahrtStoppenIntent().perform()
+            }
         }
     }
 }

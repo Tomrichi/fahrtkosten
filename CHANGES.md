@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 175 (Dezember 2026)
+
+- **Fix: Zwei kurze iBeacon-Fahrten mit Pause dazwischen wurden zu einer Fahrt zusammengefasst.** Jeder kurze Bluetooth-Aussetzer setzte bisher den eigenen 60s/180s-Timer zurück, sobald das Telefon kurz zum Fahrzeug zurückkehrte, auch wenn dazwischen mehrere Minuten ohne Fahrzeugkontakt lagen (z. B. kurzer Kundentermin). Dadurch konnte eine echte Pause von bis zu mehreren Minuten komplett unbemerkt bleiben und beide Fahrten erschienen als eine einzige mit Start = Ziel. Liegt die Rückkehr jetzt mehr als 10 Minuten nach dem ersten Austritt einer Austritts-Serie, wird die vorherige Fahrt beendet und eine neue Fahrt startet separat.
+
 ## Version 1.17.55 Build 173 (Dezember 2026)
 
 - **Fix: Erste iBeacon-Fahrt des Tages wurde nicht erkannt, wenn das Fahrzeug die kurze Bluetooth-Reichweite des Beacons schon verlassen hatte, bevor ein Standort-Fix mit ausreichender Geschwindigkeit vorlag.** Bisher brach das Verlassen der Beacon-Region die Nähe-Prüfung bzw. die Bewegungsbestätigung sofort ab, obwohl das Verlassen der Region beim tatsächlichen Losfahren eher für als gegen eine echte Fahrt spricht (GPS-Kaltstart in Tiefgarage/zwischen Gebäuden dauert oft länger als die kurze Beacon-Reichweite trägt). Die Bewegungsbestätigung läuft jetzt unabhängig vom Verlassen der Region weiter, bis entweder eine ausreichende Geschwindigkeit gemessen wird oder der 120-Sekunden-Timeout abläuft.

@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 173 – aktuell -->
+<!-- 1.17.55 Build 175 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: Zwei kurze iBeacon-Fahrten mit Pause zusammengefasst</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 175</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Zwei kurze iBeacon-Fahrten mit Pause dazwischen wurden zu einer Fahrt zusammengefasst:</strong> Jeder kurze Bluetooth-Aussetzer setzte bisher den eigenen Timer zurück, sobald das Telefon kurz zum Fahrzeug zurückkehrte, auch wenn dazwischen mehrere Minuten ohne Fahrzeugkontakt lagen (z. B. kurzer Kundentermin). Liegt die Rückkehr jetzt mehr als 10 Minuten nach dem ersten Austritt, wird die vorherige Fahrt beendet und eine neue Fahrt startet separat.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 173 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: Erste iBeacon-Fahrt des Tages manchmal nicht erkannt</div>
     </div>
