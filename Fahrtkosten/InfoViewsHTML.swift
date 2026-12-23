@@ -1268,13 +1268,33 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 171 – aktuell -->
+<!-- 1.17.55 Build 172 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Neu: Favoriten merken sich nur noch das Ziel</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 172</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-new">NEU</span> <strong>Favoriten merken sich jetzt nur noch das Ziel, nicht mehr zwingend den Start:</strong> Wird ein Favorit von einer anderen Adresse aus angefahren als beim Speichern, bleibt das bereits eingetragene "von" jetzt erhalten, nur das Ziel wird übernommen, die km werden automatisch per Routenberechnung neu ermittelt.</li>
+      <li><span class="badge-new">NEU</span> <strong>„Als Favorit speichern" jetzt auch bei automatisch per GPS erkannten Fahrten verfügbar</strong>, nicht mehr nur bei manuell angelegten.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 171 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: Aufräumen konnte Aufbewahrungspflicht unterlaufen</div>
     </div>

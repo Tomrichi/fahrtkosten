@@ -237,9 +237,18 @@ struct TripFormView: View {
                     Section {
                         ForEach(store.favorites) { fav in
                             Button {
-                                from     = fav.from
-                                to       = fav.to
-                                kmString = fav.km.kmInputString
+                                // Fährt man den Favoriten diesmal von einer anderen Adresse aus
+                                // an, bleibt "von" erhalten statt überschrieben zu werden – nur
+                                // das Ziel wird übernommen, km werden dann automatisch per
+                                // Routenberechnung neu ermittelt (siehe scheduleAutoCalculate).
+                                // Kundenfeedback: derselbe Kunde wird oft von wechselnden
+                                // Startorten aus angefahren, nicht nur vom gespeicherten "von".
+                                let fromEmpty = from.trimmingCharacters(in: .whitespaces).isEmpty
+                                if fromEmpty {
+                                    from     = fav.from
+                                    kmString = fav.km.kmInputString
+                                }
+                                to = fav.to
                             } label: {
                                 HStack(spacing: 8) {
                                     Image(systemName: "star.fill")
@@ -567,7 +576,10 @@ struct TripFormView: View {
                 }
 
                 // ── Als Favorit speichern ──
-                if !isEdit && !isGPS {
+                // Auch bei GPS-erkannten Fahrten anbieten (Kundenfeedback): die Adressen sind zu
+                // diesem Zeitpunkt bereits aufgelöst und editierbar, genau wie bei einer manuell
+                // angelegten Fahrt – es gibt keinen Grund, GPS-Fahrten hier auszunehmen.
+                if !isEdit {
                     Section {
                         Button {
                             store.addFavorite(from: from, to: to, km: (kmValue * 10).rounded() / 10)

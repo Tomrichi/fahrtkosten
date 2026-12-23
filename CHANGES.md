@@ -2,6 +2,11 @@
 
 ---
 
+## Version 1.17.55 Build 172 (Dezember 2026)
+
+- **Neu: Favoriten merken sich jetzt nur noch das Ziel, nicht mehr zwingend den Start** – wird ein Favorit von einer anderen Adresse aus angefahren als beim Speichern, bleibt das bereits eingetragene "von" jetzt erhalten, nur das Ziel wird übernommen, die km werden automatisch per Routenberechnung neu ermittelt (Kundenfeedback: derselbe Kunde wird oft von wechselnden Startorten aus angefahren).
+- **Neu: "Als Favorit speichern" jetzt auch bei automatisch per GPS erkannten Fahrten verfügbar**, nicht mehr nur bei manuell angelegten.
+
 ## Version 1.17.55 Build 171 (Dezember 2026)
 
 - **Fix: Automatische Backup-Löschung konnte zehnjährige Aufbewahrungspflicht unterlaufen** – die konfigurierbare Anzahl aufbewahrter Backups (3/5/10/20) löschte nach jedem neuen Backup ältere automatisch, als reines Rolling-Window ohne Rücksicht darauf, ob Fahrtenbuchmodus-Daten enthalten sind. Bei wöchentlichem Intervall wäre so schon nach wenigen Monaten jedes ältere Backup verschwunden, weit vor Ablauf der steuerlichen Aufbewahrungsfrist. Sobald Fahrtenbuchmodus-Daten existieren (aktuell aktiv oder jemals genutzt), wird jetzt überhaupt keine Backup-Datei mehr automatisch oder manuell gelöscht.
