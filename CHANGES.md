@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 178 (Dezember 2026)
+
+- **Neu: Tachofoto-Dokumentation im Fahrtenbuchmodus (Fahrtenbuch Plus).** Zusätzlicher Nachweis des Kilometerstands für eine Betriebsprüfung: Foto direkt in der App aufnehmen, Kilometerstand und Datum werden mitgespeichert, eine monatliche Erinnerung kann aktiviert werden. Tachofotos werden im Backup mitgesichert (Einstellungen → Fahrtenbuchmodus → Tachofotos).
+
 ## Version 1.17.55 Build 176 (Dezember 2026)
 
 - **Geändert: Toleranzfenster für die Rückkehr zum Fahrzeug von 10 auf 2 Minuten verkürzt.** 2 Minuten reichen für mehrere kurze Erledigungen dicht hintereinander (z. B. Briefe einwerfen: kurz aussteigen, Handy bleibt in der Hosentasche, gleich wieder einsteigen und weiterfahren), erkennen aber einen tatsächlichen Ausstieg mit Entfernen vom Fahrzeug zuverlässiger als eigenständiges Fahrtende.

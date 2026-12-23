@@ -26,7 +26,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>176</string>
+	<string>178</string>
 	<key>CPSupportedTemplates</key>
 	<array>
 		<string>CPInformationTemplate</string>
@@ -46,7 +46,7 @@
 		<false/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Die Kamera wird benötigt, um Rechnungen und Belege zu scannen und Daten automatisch zu importieren.</string>
+	<string>Die Kamera wird benötigt, um Rechnungen, Belege und Tachofotos zu scannen bzw. aufzunehmen und Daten automatisch zu importieren.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Ermöglicht die GPS-Aufzeichnung auch wenn die App im Hintergrund läuft.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

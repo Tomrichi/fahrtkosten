@@ -651,6 +651,13 @@ struct EinstellungenView: View {
                 } label: {
                     Label("Änderungsprotokoll ansehen", systemImage: "list.bullet.clipboard")
                 }
+                NavigationLink {
+                    OdometerPhotosListView()
+                        .environmentObject(store)
+                        .environmentObject(proMgr)
+                } label: {
+                    Label("Tachofotos", systemImage: "gauge.with.needle")
+                }
             } label: {
                 Label("Fahrtenbuchmodus", systemImage: "lock.doc.fill")
                     .foregroundStyle(.primary)

@@ -4,6 +4,7 @@ import Combine
 // MARK: - Settings Environment Key
 class SettingsController: ObservableObject {
     @Published var showSettings = false
+    @Published var showOdometerCapture = false
 }
 
 // MARK: - Tab Definition
@@ -128,6 +129,13 @@ struct ContentView: View {
             EinstellungenView()
                 .environmentObject(store)
                 .environmentObject(lm)
+        }
+        .sheet(isPresented: $settingsController.showOdometerCapture) {
+            OdometerPhotoCaptureView()
+                .environmentObject(store)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openOdometerCapture)) { _ in
+            settingsController.showOdometerCapture = true
         }
         .onAppear {
             AppLogger.shared.logData("Pro-Status beim Start: \(proMgr.isPro ? "Pro" : "nicht Pro – iCloud-Abgleich aus")")

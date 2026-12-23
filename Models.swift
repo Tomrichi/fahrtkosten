@@ -386,6 +386,17 @@ struct RecurringTrip: Identifiable, Codable, Equatable {
     }
 }
 
+// MARK: - Tachofoto (Fahrtenbuchmodus, Zusatznachweis für Betriebsprüfungen)
+struct OdometerPhoto: Identifiable, Codable, Equatable {
+    var id          = UUID()
+    var date        : Date
+    var km          : Double
+    /// JPEG, auf ca. 1600px Breite skaliert und mit Qualität 0.6 komprimiert (siehe
+    /// OdometerPhotoCaptureView.compress), damit die Backup-Datei nicht unkontrolliert wächst.
+    var imageBase64 : String
+    var note        : String = ""
+}
+
 // MARK: - Meal Model
 struct MealEntry: Identifiable, Codable {
     var id = UUID()

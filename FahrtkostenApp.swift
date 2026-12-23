@@ -19,6 +19,7 @@ struct FahrtkostenApp: App {
 
     init() {
         _ = AppLogger.shared
+        _ = OdometerReminderManager.shared
 
         let device  = UIDevice.current
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"

@@ -59,6 +59,11 @@ class DataStore: ObservableObject {
     @Published var privateExpenses: [PrivateExpense] = [] { didSet { save(privateExpenses, old: oldValue, key: "privateExpenses") } }
     @Published var favorites:       [FavoriteTrip]   = [] { didSet { saveFavorites() } }
     @Published var recurringTrips:  [RecurringTrip]  = [] { didSet { saveRecurringTrips() } }
+    /// Tachofotos (Fahrtenbuchmodus) – bewusst NICHT über den iCloud-KV-Store synchronisiert
+    /// wie favorites/recurringTrips: NSUbiquitousKeyValueStore ist auf 1 MB begrenzt, die
+    /// eingebetteten Fotos würden dieses Limit sofort sprengen. Mehrgeräte-Abgleich läuft für
+    /// Tachofotos nur über Backups (siehe AppBackup), nicht live.
+    @Published var odometerPhotos:  [OdometerPhoto]  = [] { didSet { saveOdometerPhotos() } }
     /// Unveränderliches Änderungsprotokoll (Fahrtenbuchmodus) – nur Anhängen, nie Bearbeiten/Löschen.
     @Published var changeLog: [ChangeLogEntry] = [] { didSet { save(changeLog, old: oldValue, key: "changeLog") } }
     /// IDs gelöschter Favoriten / Wiederkehrender Fahrten – damit ein Löschen auf einem
@@ -192,6 +197,7 @@ class DataStore: ObservableObject {
         loadFromLocal()
         favorites      = loadLocal(key: "favorites")      ?? []
         recurringTrips = loadLocal(key: "recurringTrips") ?? []
+        odometerPhotos = loadLocal(key: "odometerPhotos") ?? []
         for key in Self.syncedListKeys {
             deletedIDs[key] = Set(loadLocal(key: Self.deletedKey(key)) ?? [UUID]())
         }
@@ -1256,6 +1262,23 @@ class DataStore: ObservableObject {
     /// Gibt alle aktiven Fahrten zurück, die auf den heutigen Wochentag passen
     func todaysRecurringTrips() -> [RecurringTrip] {
         recurringTrips.filter { $0.matchesToday() }
+    }
+
+    // MARK: - Tachofotos
+    func addOdometerPhoto(_ photo: OdometerPhoto) {
+        odometerPhotos.append(photo)
+        AppLogger.shared.logData("Tachofoto hinzugefügt: \(Int(photo.km)) km")
+    }
+    func deleteOdometerPhoto(_ id: UUID) {
+        odometerPhotos.removeAll { $0.id == id }
+        AppLogger.shared.logData("Tachofoto gelöscht")
+    }
+    private func saveOdometerPhotos() {
+        guard let data = try? JSONEncoder().encode(odometerPhotos) else { return }
+        local.set(data, forKey: "odometerPhotos")
+    }
+    var lastOdometerPhotoDate: Date? {
+        odometerPhotos.max { $0.date < $1.date }?.date
     }
 
     func resetMealRatesToDefaults() {

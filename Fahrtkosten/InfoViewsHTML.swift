@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 176 – aktuell -->
+<!-- 1.17.55 Build 178 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Neu: Tachofoto-Dokumentation im Fahrtenbuchmodus</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 178</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-new">NEU</span> <strong>Tachofoto-Dokumentation im Fahrtenbuchmodus (Fahrtenbuch Plus):</strong> Zusätzlicher Nachweis des Kilometerstands für eine Betriebsprüfung. Foto direkt in der App aufnehmen, Kilometerstand und Datum werden mitgespeichert, eine monatliche Erinnerung kann aktiviert werden. Tachofotos werden im Backup mitgesichert (Einstellungen → Fahrtenbuchmodus → Tachofotos).</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 176 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Geändert: Toleranzfenster auf 2 Minuten verkürzt</div>
     </div>

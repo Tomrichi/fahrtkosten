@@ -54,8 +54,13 @@ struct AppBackup: Codable {
     // Ohne dieses Feld ging beim Wiederherstellen eines Backups die komplette
     // Nachvollziehbarkeits-Historie verloren, obwohl die Fahrten selbst erhalten blieben.
     let changeLog: [ChangeLogEntry]?
+    // Version 7: Tachofotos (Fahrtenbuchmodus) – Fotos werden bewusst als Base64 eingebettet,
+    // damit ein Backup auch ohne Zugriff auf den App-eigenen Dateispeicher vollständig und
+    // in sich geschlossen bleibt (Kundenanfrage: Nachweis für Betriebsprüfung unabhängig von
+    // der App auswertbar).
+    let odometerPhotos: [OdometerPhoto]?
 
-    static let currentVersion = 6
+    static let currentVersion = 7
 
     var totalEntries: Int {
         trips.count + meals.count + hotels.count + vehicleCosts.count + reiseSpesen.count + privateExpenses.count
@@ -457,7 +462,8 @@ class BackupManager: ObservableObject {
             legalAbroadFullDay: store.legalAbroadFullDay,
             favorites: store.favorites,
             recurringTrips: store.recurringTrips,
-            changeLog: store.changeLog
+            changeLog: store.changeLog,
+            odometerPhotos: store.odometerPhotos
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = .prettyPrinted
@@ -793,6 +799,8 @@ class BackupManager: ObservableObject {
                 store.changeLog = v
                 store.checkForRollbackAfterRestore()
             }
+            // Version 7: Tachofotos (ältere Backups enthalten sie nicht → bestehende bleiben)
+            if let v = backup.odometerPhotos { store.odometerPhotos = v }
             let dateStr = backup.exportedAt.formatted(date: .abbreviated, time: .shortened)
             lastSuccess = "Backup vom \(dateStr) wiederhergestellt (\(backup.totalEntries) Einträge)"
                 + (fromAndroid ? " – aus der Android-App übernommen" : "")
