@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 178 – aktuell -->
+<!-- 1.17.55 Build 179 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Geändert: Tachofotos als ZIP-Backup, Prüfsumme in der Hashkette</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 179</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Tachofotos jetzt als ZIP-Backup statt eingebettetem Base64, Prüfsumme in der Hashkette:</strong> Backup-JSON und Tachofotos bleiben als ein gemeinsames ZIP-Archiv zusammen, statt das Foto als Base64 direkt in der JSON einzubetten – verschiebst du die Sicherung, geht kein Foto verloren. Zusätzlich wird die SHA-256-Prüfsumme jedes Fotos zusammen mit Datum und Kilometerstand in die bestehende Hashkette des Fahrtenbuchmodus aufgenommen, dieselbe Signatur und dieselben externen Zeitstempel wie bei Fahrten. Dafür muss der Fahrtenbuchmodus aktiv sein. Backups ohne Tachofotos bleiben unverändert reines JSON.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 178 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Neu: Tachofoto-Dokumentation im Fahrtenbuchmodus</div>
     </div>

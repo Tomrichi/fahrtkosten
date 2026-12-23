@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 179 (Dezember 2026)
+
+- **Geändert: Tachofotos jetzt als ZIP-Backup statt eingebettetem Base64, Prüfsumme in der Hashkette.** Backup-JSON und Tachofotos bleiben als ein gemeinsames ZIP-Archiv zusammen, statt das Foto als Base64 direkt in der JSON einzubetten – verschiebst du die Sicherung, geht kein Foto verloren. Zusätzlich wird die SHA-256-Prüfsumme jedes Fotos zusammen mit Datum und Kilometerstand in die bestehende Hashkette des Fahrtenbuchmodus aufgenommen (dieselbe Signatur und dieselben externen Zeitstempel wie bei Fahrten) – ein nachträglich verändertes Foto wäre damit nachweisbar. Dafür muss der Fahrtenbuchmodus aktiv sein. Backups ohne Tachofotos bleiben unverändert reines JSON.
+
 ## Version 1.17.55 Build 178 (Dezember 2026)
 
 - **Neu: Tachofoto-Dokumentation im Fahrtenbuchmodus (Fahrtenbuch Plus).** Zusätzlicher Nachweis des Kilometerstands für eine Betriebsprüfung: Foto direkt in der App aufnehmen, Kilometerstand und Datum werden mitgespeichert, eine monatliche Erinnerung kann aktiviert werden. Tachofotos werden im Backup mitgesichert (Einstellungen → Fahrtenbuchmodus → Tachofotos).

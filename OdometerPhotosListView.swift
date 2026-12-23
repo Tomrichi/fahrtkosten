@@ -31,6 +31,14 @@ struct OdometerPhotosListView: View {
                 } label: {
                     Label("Tachofoto aufnehmen", systemImage: "camera.fill")
                 }
+                .disabled(!store.fahrtenbuchModusEnabled)
+            } footer: {
+                if !store.fahrtenbuchModusEnabled {
+                    // Nur bei aktivem Fahrtenbuchmodus wird die Prüfsumme des Fotos in die
+                    // Hashkette aufgenommen (DataStore.addOdometerPhoto) – ohne Modus gäbe es
+                    // sonst ein Foto ohne den eigentlichen Nachweis seiner Unverändertheit.
+                    Text("Bitte zuerst den Fahrtenbuchmodus aktivieren, damit das Foto zusammen mit seiner Prüfsumme in die geschützte Dokumentation aufgenommen wird.")
+                }
             }
 
             if !sortedPhotos.isEmpty {
@@ -69,7 +77,7 @@ struct OdometerPhotosListView: View {
 
     @ViewBuilder
     private func thumbnail(for photo: OdometerPhoto) -> some View {
-        if let data = Data(base64Encoded: photo.imageBase64), let img = UIImage(data: data) {
+        if let data = store.odometerPhotoImage(for: photo), let img = UIImage(data: data) {
             Image(uiImage: img)
                 .resizable()
                 .scaledToFill()

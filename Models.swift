@@ -246,7 +246,7 @@ enum ChangeType: String, Codable {
 }
 
 enum LoggedEntityType: String, Codable, CaseIterable {
-    case trip, meal, hotel, vehicleCost, reiseSpese, privateExpense
+    case trip, meal, hotel, vehicleCost, reiseSpese, privateExpense, odometerPhoto
 
     var localizedName: String {
         switch self {
@@ -256,6 +256,7 @@ enum LoggedEntityType: String, Codable, CaseIterable {
         case .vehicleCost:     return L("tab.vehicle")
         case .reiseSpese:      return "Reisespesen"
         case .privateExpense:  return "Private Ausgaben"
+        case .odometerPhoto:   return "Tachofoto"
         }
     }
 }
@@ -387,14 +388,58 @@ struct RecurringTrip: Identifiable, Codable, Equatable {
 }
 
 // MARK: - Tachofoto (Fahrtenbuchmodus, Zusatznachweis für Betriebsprüfungen)
+// Enthält bewusst NICHT die Bilddaten selbst: die liegen als eigene, auf ca. 1600px Breite
+// skalierte und komprimierte JPEG-Datei im Dateisystem (siehe OdometerPhotoStore). Dieses
+// Metadaten-Objekt ist klein genug, um zusammen mit `sha256` in die Hashkette des
+// Fahrtenbuchmodus einzufließen (DataStore.logChange, LoggedEntityType.odometerPhoto) und
+// bleibt auch im Backup-JSON winzig, selbst wenn Jahre an Fotos existieren.
 struct OdometerPhoto: Identifiable, Codable, Equatable {
-    var id          = UUID()
-    var date        : Date
-    var km          : Double
-    /// JPEG, auf ca. 1600px Breite skaliert und mit Qualität 0.6 komprimiert (siehe
-    /// OdometerPhotoCaptureView.compress), damit die Backup-Datei nicht unkontrolliert wächst.
-    var imageBase64 : String
-    var note        : String = ""
+    var id     = UUID()
+    var date   : Date
+    var km     : Double
+    /// SHA-256 der komprimierten JPEG-Bytes – beweist zusammen mit dem Hashketten-Eintrag,
+    /// dass genau dieses Foto zu diesem Zeitpunkt existierte und seither unverändert ist.
+    var sha256 : String
+    var note   : String = ""
+
+    var filename: String { "\(id.uuidString).jpg" }
+
+    init(id: UUID = UUID(), date: Date, km: Double, sha256: String, note: String = "") {
+        self.id = id; self.date = date; self.km = km; self.sha256 = sha256; self.note = note
+    }
+
+    enum CodingKeys: String, CodingKey { case id, date, km, sha256, note, imageBase64 }
+
+    // Eigener Decoder: Backups aus Build 178 (Base64-Bild direkt im Feld `imageBase64`, noch
+    // ohne `sha256`) sollen beim Restore nicht stillschweigend das Foto verlieren – das Bild
+    // wird einmalig als Datei übernommen (OdometerPhotoStore) und der Hash nachträglich daraus
+    // berechnet, statt die ganze Backup-Datei an einem fehlenden `sha256`-Feld scheitern zu
+    // lassen.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        date = try c.decode(Date.self, forKey: .date)
+        km = try c.decode(Double.self, forKey: .km)
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        if let hash = try c.decodeIfPresent(String.self, forKey: .sha256) {
+            sha256 = hash
+        } else if let legacyBase64 = try c.decodeIfPresent(String.self, forKey: .imageBase64),
+                  let imageData = Data(base64Encoded: legacyBase64) {
+            sha256 = OdometerPhotoStore.sha256Hex(imageData)
+            OdometerPhotoStore.save(imageData, filename: "\(id.uuidString).jpg")
+        } else {
+            sha256 = ""
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(date, forKey: .date)
+        try c.encode(km, forKey: .km)
+        try c.encode(sha256, forKey: .sha256)
+        try c.encode(note, forKey: .note)
+    }
 }
 
 // MARK: - Meal Model

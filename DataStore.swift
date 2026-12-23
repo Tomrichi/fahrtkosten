@@ -1265,13 +1265,29 @@ class DataStore: ObservableObject {
     }
 
     // MARK: - Tachofotos
-    func addOdometerPhoto(_ photo: OdometerPhoto) {
+    /// Speichert die komprimierten JPEG-Bytes als eigene Datei (OdometerPhotoStore) und
+    /// verankert deren SHA-256 zusammen mit Datum/Kilometerstand in der Hashkette des
+    /// Fahrtenbuchmodus (logChange), sofern dieser aktiv ist – dieselbe Kette, Signatur und
+    /// die zwei externen Zeitstempel wie bei Fahrten (Kundenwunsch: Prüfsumme in die
+    /// geschützte Dokumentation einbinden).
+    @discardableResult
+    func addOdometerPhoto(date: Date, km: Double, note: String, imageData: Data) -> Bool {
+        let photo = OdometerPhoto(date: date, km: km, sha256: OdometerPhotoStore.sha256Hex(imageData), note: note)
+        guard OdometerPhotoStore.save(imageData, filename: photo.filename) else { return false }
         odometerPhotos.append(photo)
-        AppLogger.shared.logData("Tachofoto hinzugefügt: \(Int(photo.km)) km")
+        logChange(.odometerPhoto, id: photo.id, before: Optional<OdometerPhoto>.none, after: photo)
+        AppLogger.shared.logData("Tachofoto hinzugefügt: \(Int(km)) km")
+        return true
     }
     func deleteOdometerPhoto(_ id: UUID) {
+        guard let photo = odometerPhotos.first(where: { $0.id == id }) else { return }
+        logChange(.odometerPhoto, id: id, before: Optional<OdometerPhoto>.some(photo), after: Optional<OdometerPhoto>.none)
         odometerPhotos.removeAll { $0.id == id }
+        OdometerPhotoStore.delete(filename: photo.filename)
         AppLogger.shared.logData("Tachofoto gelöscht")
+    }
+    func odometerPhotoImage(for photo: OdometerPhoto) -> Data? {
+        OdometerPhotoStore.load(filename: photo.filename)
     }
     private func saveOdometerPhotos() {
         guard let data = try? JSONEncoder().encode(odometerPhotos) else { return }

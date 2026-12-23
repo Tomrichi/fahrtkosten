@@ -19,7 +19,7 @@ final class BackupManagerTests: XCTestCase {
         XCTAssertFalse(store.changeLog.isEmpty)
 
         let manager = BackupManager()
-        guard let data = manager.createBackupData(from: store) else {
+        guard let (data, _) = manager.createBackupData(from: store) else {
             XCTFail("Backup konnte nicht erstellt werden")
             return
         }
@@ -93,7 +93,7 @@ final class BackupManagerTests: XCTestCase {
         olderStore.changeLog = [store.changeLog[0]]
 
         let manager = BackupManager()
-        guard let data = manager.createBackupData(from: olderStore) else {
+        guard let (data, _) = manager.createBackupData(from: olderStore) else {
             XCTFail("Backup konnte nicht erstellt werden")
             return
         }

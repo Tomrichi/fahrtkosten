@@ -54,13 +54,14 @@ struct AppBackup: Codable {
     // Ohne dieses Feld ging beim Wiederherstellen eines Backups die komplette
     // Nachvollziehbarkeits-Historie verloren, obwohl die Fahrten selbst erhalten blieben.
     let changeLog: [ChangeLogEntry]?
-    // Version 7: Tachofotos (Fahrtenbuchmodus) – Fotos werden bewusst als Base64 eingebettet,
-    // damit ein Backup auch ohne Zugriff auf den App-eigenen Dateispeicher vollständig und
-    // in sich geschlossen bleibt (Kundenanfrage: Nachweis für Betriebsprüfung unabhängig von
-    // der App auswertbar).
+    // Version 7: Tachofotos (Fahrtenbuchmodus) – ursprünglich mit Base64-eingebetteten Fotos
+    // (Build 178). Version 8: nur noch die schlanken Metadaten inkl. SHA-256, die Fotos selbst
+    // liegen als eigene Dateien im begleitenden ZIP (siehe createBackupData/restore) – hält die
+    // JSON klein und lässt keine Datei beim Verschieben der Sicherung zurück, da ZIP und JSON
+    // ein einziges Archiv bilden (Kundenanfrage).
     let odometerPhotos: [OdometerPhoto]?
 
-    static let currentVersion = 7
+    static let currentVersion = 8
 
     var totalEntries: Int {
         trips.count + meals.count + hotels.count + vehicleCosts.count + reiseSpesen.count + privateExpenses.count
@@ -416,8 +417,25 @@ class BackupManager: ObservableObject {
         return dir
     }
 
-    // MARK: - Backup JSON erstellen
-    func createBackupData(from store: DataStore) -> Data? {
+    // MARK: - Backup erstellen
+    /// Liefert die fertige Backup-Datei: reines JSON, solange keine Tachofotos existieren
+    /// (kein Format-Bruch für die große Mehrheit der Nutzer ohne diese Funktion), sonst ein
+    /// ZIP mit `backup.json` + einer Datei je Tachofoto (Kundenwunsch: Fotos und JSON bleiben
+    /// beim Verschieben der Sicherung zusammen, statt JSON unnötig durch eingebettete Fotos
+    /// aufzublähen). `isZip` bestimmt die Dateiendung (siehe backupFilename).
+    func createBackupData(from store: DataStore) -> (data: Data, isZip: Bool)? {
+        guard let json = createBackupJSON(from: store) else { return nil }
+        guard !store.odometerPhotos.isEmpty else { return (json, false) }
+
+        var entries = [ZipArchive.Entry(name: "backup.json", data: json)]
+        for photo in store.odometerPhotos {
+            guard let imageData = store.odometerPhotoImage(for: photo) else { continue }
+            entries.append(ZipArchive.Entry(name: "OdometerPhotos/\(photo.filename)", data: imageData))
+        }
+        return (ZipArchive.create(entries: entries), true)
+    }
+
+    private func createBackupJSON(from store: DataStore) -> Data? {
         let ud = UserDefaults.standard
         let backup = AppBackup(
             version: AppBackup.currentVersion,
@@ -471,10 +489,10 @@ class BackupManager: ObservableObject {
         return try? encoder.encode(backup)
     }
 
-    private func backupFilename() -> String {
+    private func backupFilename(isZip: Bool = false) -> String {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd_HH-mm"
-        return "Fahrtkosten_Backup_\(f.string(from: Date())).json"
+        return "Fahrtkosten_Backup_\(f.string(from: Date())).\(isZip ? "zip" : "json")"
     }
 
     // MARK: - Eigener Backup-Ordner (übersteht eine Löschung der App – anders als der
@@ -558,11 +576,11 @@ class BackupManager: ObservableObject {
 
     // MARK: - Lokal speichern (Dateien-App oder eigener Ordner)
     func saveLocally(from store: DataStore) {
-        guard let data = createBackupData(from: store) else {
+        guard let (data, isZip) = createBackupData(from: store) else {
             lastError = "Backup konnte nicht erstellt werden"
             return
         }
-        guard writeBackupFile(data, filename: backupFilename()) != nil else {
+        guard writeBackupFile(data, filename: backupFilename(isZip: isZip)) != nil else {
             lastError = "Speichern fehlgeschlagen"
             return
         }
@@ -629,11 +647,11 @@ class BackupManager: ObservableObject {
                 return
             }
         }
-        guard let data = createBackupData(from: store) else {
+        guard let (data, isZip) = createBackupData(from: store) else {
             AppLogger.shared.logData("Automatisches Backup fehlgeschlagen: Backup-Daten konnten nicht erstellt werden")
             return
         }
-        guard writeBackupFile(data, filename: backupFilename()) != nil else {
+        guard writeBackupFile(data, filename: backupFilename(isZip: isZip)) != nil else {
             AppLogger.shared.logData("Automatisches Backup fehlgeschlagen: Schreiben der Datei fehlgeschlagen" + (customBackupFolderName.map { " (eigener Ordner: \($0))" } ?? ""))
             return
         }
@@ -669,11 +687,11 @@ class BackupManager: ObservableObject {
 
     // MARK: - Share Sheet (AirDrop, iCloud Drive, Google Drive, etc.)
     func backupFileURL(from store: DataStore) -> URL? {
-        guard let data = createBackupData(from: store) else {
+        guard let (data, isZip) = createBackupData(from: store) else {
             lastError = "Backup konnte nicht erstellt werden"
             return nil
         }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(backupFilename())
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(backupFilename(isZip: isZip))
         do {
             try data.write(to: url)
             return url
@@ -734,6 +752,18 @@ class BackupManager: ObservableObject {
             _ = url.startAccessingSecurityScopedResource()
             defer { url.stopAccessingSecurityScopedResource() }
             var data = try Data(contentsOf: url)
+            // ZIP-Backup (enthält Tachofotos, siehe createBackupData) statt reinem JSON –
+            // am Datei-Header (ZIP-Magic "PK") erkannt, damit ältere reine JSON-Backups
+            // unverändert weiter funktionieren.
+            var photoFiles: [String: Data] = [:]
+            if data.starts(with: [0x50, 0x4B, 0x03, 0x04]), let unzipped = ZipArchive.read(data) {
+                guard let jsonData = unzipped["backup.json"] else {
+                    lastError = "ZIP-Backup unvollständig: backup.json fehlt"
+                    return false
+                }
+                data = jsonData
+                photoFiles = unzipped
+            }
             // Sicherung aus der Android-App (Gerätewechsel) → iOS-Format umwandeln
             var fromAndroid = false
             if let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
@@ -799,8 +829,22 @@ class BackupManager: ObservableObject {
                 store.changeLog = v
                 store.checkForRollbackAfterRestore()
             }
-            // Version 7: Tachofotos (ältere Backups enthalten sie nicht → bestehende bleiben)
-            if let v = backup.odometerPhotos { store.odometerPhotos = v }
+            // Version 7/8: Tachofotos (ältere Backups enthalten sie nicht → bestehende bleiben).
+            // Die eigentlichen Bilddateien kommen nur bei einem ZIP-Backup mit (photoFiles);
+            // jedes Foto wird vor der Übernahme gegen seine gespeicherte Prüfsumme validiert,
+            // ein beschädigtes oder manipuliertes Foto wird dabei stillschweigend übersprungen
+            // (die Metadaten in der Hashkette bleiben davon unberührt bestehen).
+            if let v = backup.odometerPhotos {
+                store.odometerPhotos = v
+                for photo in v {
+                    guard let imageData = photoFiles["OdometerPhotos/\(photo.filename)"] else { continue }
+                    guard OdometerPhotoStore.sha256Hex(imageData) == photo.sha256 else {
+                        AppLogger.shared.logData("Tachofoto-Prüfsumme stimmt nicht überein, übersprungen: \(photo.filename)")
+                        continue
+                    }
+                    OdometerPhotoStore.save(imageData, filename: photo.filename)
+                }
+            }
             let dateStr = backup.exportedAt.formatted(date: .abbreviated, time: .shortened)
             lastSuccess = "Backup vom \(dateStr) wiederhergestellt (\(backup.totalEntries) Einträge)"
                 + (fromAndroid ? " – aus der Android-App übernommen" : "")

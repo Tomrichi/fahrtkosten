@@ -102,21 +102,21 @@ struct OdometerPhotoCaptureView: View {
     private func save() {
         guard let img = capturedImage,
               let km = Double(kmString.replacingOccurrences(of: ",", with: ".")),
-              let base64 = Self.compress(img) else { return }
-        store.addOdometerPhoto(OdometerPhoto(date: date, km: km, imageBase64: base64, note: note))
+              let imageData = Self.compress(img) else { return }
+        guard store.addOdometerPhoto(date: date, km: km, note: note, imageData: imageData) else { return }
         OdometerReminderManager.shared.schedule(from: date)
         dismiss()
     }
 
     /// Skaliert auf max. 1600px Breite und komprimiert als JPEG (Qualität 0.6), damit ein
-    /// einzelnes Tachofoto die Backup-Datei nicht unkontrolliert anwachsen lässt.
-    static func compress(_ image: UIImage, maxWidth: CGFloat = 1600, quality: CGFloat = 0.6) -> String? {
+    /// einzelnes Tachofoto nicht unkontrolliert viel Speicher belegt.
+    static func compress(_ image: UIImage, maxWidth: CGFloat = 1600, quality: CGFloat = 0.6) -> Data? {
         let scaleFactor = min(1, maxWidth / image.size.width)
         let targetSize = CGSize(width: image.size.width * scaleFactor, height: image.size.height * scaleFactor)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1   // Pixelmaße = Punktmaße, sonst würde die Gerätebildschirmskala (z. B. 3x) mit einrechnen
         let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
         let scaled = renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: targetSize)) }
-        return scaled.jpegData(compressionQuality: quality)?.base64EncodedString()
+        return scaled.jpegData(compressionQuality: quality)
     }
 }
