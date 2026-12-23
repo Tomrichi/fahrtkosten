@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 172 – aktuell -->
+<!-- 1.17.55 Build 173 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: Erste iBeacon-Fahrt des Tages manchmal nicht erkannt</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 173</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Erste iBeacon-Fahrt des Tages wurde nicht erkannt, wenn das Fahrzeug die kurze Bluetooth-Reichweite des Beacons schon verlassen hatte, bevor ein Standort-Fix mit ausreichender Geschwindigkeit vorlag:</strong> Das Verlassen der Beacon-Region brach die Nähe-Prüfung bzw. die Bewegungsbestätigung bisher sofort ab, obwohl das beim tatsächlichen Losfahren eher für als gegen eine echte Fahrt spricht. Die Bewegungsbestätigung läuft jetzt unabhängig vom Verlassen der Region weiter, bis entweder ausreichende Geschwindigkeit gemessen wird oder der 120-Sekunden-Timeout abläuft.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 172 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Neu: Favoriten merken sich nur noch das Ziel</div>
     </div>

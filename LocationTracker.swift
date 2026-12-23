@@ -746,18 +746,28 @@ final class LocationTracker: NSObject, ObservableObject {
     }
 
     private func handleBeaconExit() {
+        // Die kurze Bluetooth-Reichweite eines Fahrzeug-Beacons wird beim tatsächlichen
+        // Losfahren oft schon verlassen, bevor CoreLocation überhaupt einen Standort-Fix mit
+        // ausreichender Geschwindigkeit liefern konnte (siehe beginBeaconMovementConfirmation,
+        // GPS-Kaltstart in Tiefgarage/zwischen Gebäuden). Das Verlassen der Region ist dabei
+        // eher ein Indiz FÜR eine echte Fahrt als dagegen – ein sofortiger Abbruch an dieser
+        // Stelle verschluckt dadurch gerade die Fahrten, bei denen alles wie vorgesehen abläuft,
+        // nur eben etwas langsamer als die 8s-Nähe-Prüfung bzw. bevor ein schneller Fix da ist
+        // (Bugreport 2026-12-23: erste Fahrt des Tages nicht erkannt, Region nach 59s verlassen,
+        // während noch auf Bewegungsbestätigung gewartet wurde). Einziges verlässliches
+        // Abbruchkriterium bleibt daher der Bewegungs-Timeout in beginBeaconMovementConfirmation
+        // (keine ausreichende Geschwindigkeit innerhalb von 120s) – das Verlassen der Region
+        // selbst bricht weder die Nähe-Prüfung noch die Bewegungsbestätigung mehr ab.
         if let constraint = monitoredBeaconConstraint, beaconRangingTimeoutWorkItem != nil {
             beaconRangingTimeoutWorkItem?.cancel()
             beaconRangingTimeoutWorkItem = nil
             manager.stopRangingBeacons(satisfying: constraint)
-            AppLogger.shared.log("iBeacon: Region verlassen während Nähe-Prüfung, abgebrochen", level: .gps)
+            AppLogger.shared.log("iBeacon: Region verlassen während Nähe-Prüfung, prüfe trotzdem auf Bewegung", level: .gps)
+            beginBeaconMovementConfirmation()
             return
         }
         if beaconAwaitingMovementConfirmation {
-            beaconAwaitingMovementConfirmation = false
-            beaconMovementTimeoutWorkItem?.cancel()
-            manager.stopUpdatingLocation()
-            AppLogger.shared.log("iBeacon: Region verlassen während Bewegungsbestätigung wartet, abgebrochen", level: .gps)
+            AppLogger.shared.log("iBeacon: Region verlassen während Bewegungsbestätigung wartet, Bestätigung läuft weiter", level: .gps)
             return
         }
         guard isActive || isLightSessionActive else { return }

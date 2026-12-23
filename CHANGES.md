@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 173 (Dezember 2026)
+
+- **Fix: Erste iBeacon-Fahrt des Tages wurde nicht erkannt, wenn das Fahrzeug die kurze Bluetooth-Reichweite des Beacons schon verlassen hatte, bevor ein Standort-Fix mit ausreichender Geschwindigkeit vorlag.** Bisher brach das Verlassen der Beacon-Region die Nähe-Prüfung bzw. die Bewegungsbestätigung sofort ab, obwohl das Verlassen der Region beim tatsächlichen Losfahren eher für als gegen eine echte Fahrt spricht (GPS-Kaltstart in Tiefgarage/zwischen Gebäuden dauert oft länger als die kurze Beacon-Reichweite trägt). Die Bewegungsbestätigung läuft jetzt unabhängig vom Verlassen der Region weiter, bis entweder eine ausreichende Geschwindigkeit gemessen wird oder der 120-Sekunden-Timeout abläuft.
+
 ## Version 1.17.55 Build 172 (Dezember 2026)
 
 - **Neu: Favoriten merken sich jetzt nur noch das Ziel, nicht mehr zwingend den Start** – wird ein Favorit von einer anderen Adresse aus angefahren als beim Speichern, bleibt das bereits eingetragene "von" jetzt erhalten, nur das Ziel wird übernommen, die km werden automatisch per Routenberechnung neu ermittelt (Kundenfeedback: derselbe Kunde wird oft von wechselnden Startorten aus angefahren).
