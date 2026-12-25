@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 179 – aktuell -->
+<!-- 1.17.55 Build 181 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: Automatischer GPS-Start blieb nach nie beendeter Fahrt dauerhaft blockiert</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 181</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Automatischer GPS-Start (iBeacon/Kurzbefehl) blieb nach einer nie sauber beendeten Fahrt dauerhaft blockiert:</strong> Wurde eine frühere automatische Fahrt nie über einen der bekannten Stopp-Wege beendet (z. B. weil iOS den Prozess mitten in einer sehr langen Fahrt beendet hat und danach kein Austritt/keine Trennung mehr erkannt wurde), blieb das interne "Fahrt läuft"-Flag für immer gesetzt – jeder künftige automatische Start wurde danach stillschweigend übersprungen, ohne jede Fehlermeldung. Ein solches Flag wird jetzt erkannt (keine reale Aufzeichnung mehr im Prozess und seit über 12 Stunden kein Lebenszeichen) und vor dem neuen Start automatisch zurückgesetzt, die noch vorhandenen Kilometer/Startzeit der alten Fahrt werden dabei als eigene Fahrt gerettet statt verworfen.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 179 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Geändert: Tachofotos als ZIP-Backup, Prüfsumme in der Hashkette</div>
     </div>

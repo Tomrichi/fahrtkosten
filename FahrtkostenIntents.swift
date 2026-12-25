@@ -96,6 +96,40 @@ private struct IntentDataAccess {
         return resultID
     }
 
+    /// Prüft, ob ein als "läuft" markiertes gpsIsRecording-Flag verwaist ist: keine reale
+    /// Aufzeichnung in diesem Prozess (kein tripStartDate) und entweder gar kein gpsStartedAt
+    /// oder eines, das unplausibel lange zurückliegt (über 12 Stunden – keine normale Fahrt
+    /// dauert so lange). Das passiert, wenn eine frühere Fahrt nie über einen der bekannten
+    /// Stopp-Wege (iBeacon-Austritt, CarPlay-Trennen, manueller Kurzbefehl-Stopp) beendet
+    /// wurde – ohne diese Prüfung blockiert das Flag jeden künftigen automatischen Start für
+    /// immer, ohne jede Fehlermeldung (Bugreport 2026-12-25). Rettet dabei noch, was sich aus
+    /// den laufend mitgeschriebenen gpsKm/gpsStartedAt-Werten retten lässt, bevor das Flag
+    /// zurückgesetzt wird. Gibt eine Beschreibung fürs Protokoll zurück, oder nil, wenn das
+    /// Flag (noch) nicht als verwaist gilt.
+    static func recoverOrphanedStartFlagIfStale() -> String? {
+        guard local.bool(forKey: "gpsIsRecording") else { return nil }
+        guard LocationTracker.shared.tripStartDate == nil else { return nil }
+        let startedAt = local.object(forKey: "gpsStartedAt") as? Double
+        let maxAge: TimeInterval = 12 * 3600
+        let age = startedAt.map { Date().timeIntervalSince1970 - $0 }
+        guard startedAt == nil || (age ?? 0) > maxAge else { return nil }
+
+        let km = local.double(forKey: "gpsKm")
+        var detail = "kein gpsStartedAt vorhanden"
+        if let startedAt {
+            detail = "gestartet vor \(Int((age ?? 0) / 3600))h"
+            if km > 0 {
+                saveGPSTrip(
+                    km: km, note: "GPS via Kurzbefehl (verwaistes Flag erkannt, geborgen)",
+                    startDate: Date(timeIntervalSince1970: startedAt), routeCoordinates: []
+                )
+            }
+        }
+        local.set(false, forKey: "gpsIsRecording")
+        local.removeObject(forKey: "gpsStartedAt")
+        return detail
+    }
+
     /// Trägt Start-/Zielort nachträglich ein. `from` nur, solange noch der Platzhalter steht
     /// (das ist der echte Startort der GESAMTEN – ggf. aus mehreren automatisch
     /// zusammengeführten Etappen bestehenden – Fahrt und darf nie durch eine spätere Etappe
@@ -241,9 +275,15 @@ struct GPSFahrtStartenIntent: AppIntent {
         let alreadyRecording: Bool = await MainActor.run {
             IntentDataAccess.local.bool(forKey: "gpsIsRecording")
         }
-        guard !alreadyRecording else {
-            await AppLogger.shared.log("Kurzbefehl: Start übersprungen, läuft schon", level: .gps)
-            return .result()
+        if alreadyRecording {
+            let recovered: String? = await MainActor.run {
+                IntentDataAccess.recoverOrphanedStartFlagIfStale()
+            }
+            guard let recovered else {
+                await AppLogger.shared.log("Kurzbefehl: Start übersprungen, läuft schon", level: .gps)
+                return .result()
+            }
+            await AppLogger.shared.log("Kurzbefehl: verwaistes GPS-Flag erkannt und zurückgesetzt (\(recovered)), Start wird fortgesetzt", level: .gps)
         }
 
         // Verlängert das Hintergrund-Ausführungsfenster dieses Intents kurz, damit

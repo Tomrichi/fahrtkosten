@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 181 (Dezember 2026)
+
+- **Fix: Automatischer GPS-Start (iBeacon/Kurzbefehl) blieb nach einer nie sauber beendeten Fahrt dauerhaft blockiert.** Wurde eine frühere automatische Fahrt nie über einen der bekannten Stopp-Wege beendet (z. B. weil iOS den Prozess mitten in einer sehr langen Fahrt beendet hat und danach kein Austritt/keine Trennung mehr erkannt wurde), blieb das interne "Fahrt läuft"-Flag für immer gesetzt – jeder künftige automatische Start wurde danach stillschweigend übersprungen, ohne jede Fehlermeldung. Ein solches Flag wird jetzt erkannt (keine reale Aufzeichnung mehr im Prozess und seit über 12 Stunden kein Lebenszeichen) und vor dem neuen Start automatisch zurückgesetzt, die noch vorhandenen Kilometer/Startzeit der alten Fahrt werden dabei als eigene Fahrt gerettet statt verworfen.
+
 ## Version 1.17.55 Build 179 (Dezember 2026)
 
 - **Geändert: Tachofotos jetzt als ZIP-Backup statt eingebettetem Base64, Prüfsumme in der Hashkette.** Backup-JSON und Tachofotos bleiben als ein gemeinsames ZIP-Archiv zusammen, statt das Foto als Base64 direkt in der JSON einzubetten – verschiebst du die Sicherung, geht kein Foto verloren. Zusätzlich wird die SHA-256-Prüfsumme jedes Fotos zusammen mit Datum und Kilometerstand in die bestehende Hashkette des Fahrtenbuchmodus aufgenommen (dieselbe Signatur und dieselben externen Zeitstempel wie bei Fahrten) – ein nachträglich verändertes Foto wäre damit nachweisbar. Dafür muss der Fahrtenbuchmodus aktiv sein. Backups ohne Tachofotos bleiben unverändert reines JSON.
