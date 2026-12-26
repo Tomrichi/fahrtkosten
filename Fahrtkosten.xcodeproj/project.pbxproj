@@ -7,7 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		03827E486EDB4943A220CD2C /* OdometerPhotoCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6251B4A8D53E55781142EA5F /* OdometerPhotoCaptureView.swift */; };
+		09B935EB15CD8EBABE9084AF /* OdometerReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA120D07AD46304F6A19F4 /* OdometerReminderManager.swift */; };
 		231E65F2E78B8D2D7F3D1C13 /* FahrtenbuchSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B393610DF03791436B2F578F /* FahrtenbuchSecurity.swift */; };
+		240379BB84E0FF9CB83D2D38 /* OdometerPhotosListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD4938046E51DA0FB9D9840B /* OdometerPhotosListView.swift */; };
 		29EC048633E4B745E6EB8876 /* MixedTripEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE991671D575EE374D063A8E /* MixedTripEntryView.swift */; };
 		4A01B7242FB4C2A100CC57DF /* FahrtkostenWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 4A01B71A2FB4C29F00CC57DF /* FahrtkostenWatch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4A0948B02FBA1CC100C21556 /* FahrtkostenShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4A0948A62FBA1CC000C21556 /* FahrtkostenShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -32,11 +35,6 @@
 		4A8674E72F82E6AC00885EED /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8674E62F82E6AC00885EED /* FeedbackView.swift */; };
 		4A9BCCBD2FB23F9F00031673 /* FahrtenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9BCCBC2FB23F9F00031673 /* FahrtenView.swift */; };
 		4AA4965F2F939FE000C0003B /* BackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA4965E2F939FE000C0003B /* BackupManager.swift */; };
-		03827E486EDB4943A220CD2C /* OdometerPhotoCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6251B4A8D53E55781142EA5F /* OdometerPhotoCaptureView.swift */; };
-		240379BB84E0FF9CB83D2D38 /* OdometerPhotosListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD4938046E51DA0FB9D9840B /* OdometerPhotosListView.swift */; };
-		09B935EB15CD8EBABE9084AF /* OdometerReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EA120D07AD46304F6A19F4 /* OdometerReminderManager.swift */; };
-		8DAA375E18297DD8BDE20EAD /* ZipArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD9588E6DFDCFFAE484A9CDF /* ZipArchive.swift */; };
-		F704793C799B9F7364A1F1BA /* OdometerPhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057EC46195EB9546BB511AA2 /* OdometerPhotoStore.swift */; };
 		4AAB58402FBE602F00B12F04 /* .storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4AAB583A2FBE602F00B12F04 /* .storyboard */; };
 		4AAB58412FBE602F00B12F04 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AAB583D2FBE602F00B12F04 /* ShareViewController.swift */; };
 		4AAB58422FBE608200B12F04 /* ReisespesenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A5874452F8DFD3700B46E99 /* ReisespesenView.swift */; };
@@ -51,9 +49,11 @@
 		6F77A456E276467CC7BBC0FC /* FahrtenbuchPlusUpgradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACFB8D3809D682C7B898C2E5 /* FahrtenbuchPlusUpgradeView.swift */; };
 		738B14F05190145C301F5FED /* TripFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9C0F5B1DFB4476FECEEB1DD /* TripFormView.swift */; };
 		87E04108CED397827B41B1A1 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 87990AAD4420F4FB67ECFC23 /* Foundation.framework */; };
+		8DAA375E18297DD8BDE20EAD /* ZipArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD9588E6DFDCFFAE484A9CDF /* ZipArchive.swift */; };
 		BE0F0001CAFECAFE /* RecurringTripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE0F0002CAFECAFE /* RecurringTripView.swift */; };
 		C283FA734A1EC80B1DEDD06A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 87990AAD4420F4FB67ECFC23 /* Foundation.framework */; };
 		C4C4F476D93F90BC3AA1D40E /* TSAClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB71360D15C8F4D1DEFA5459 /* TSAClient.swift */; };
+		F704793C799B9F7364A1F1BA /* OdometerPhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 057EC46195EB9546BB511AA2 /* OdometerPhotoStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -121,7 +121,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		057EC46195EB9546BB511AA2 /* OdometerPhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdometerPhotoStore.swift; sourceTree = "<group>"; };
 		48863A77D42797ED17F9EAC5 /* FahrtkostenTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FahrtkostenTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		49EA120D07AD46304F6A19F4 /* OdometerReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdometerReminderManager.swift; sourceTree = "<group>"; };
 		4A01B7132FB4B65100CC57DF /* FahrtkostenWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FahrtkostenWidgetExtension.entitlements; sourceTree = "<group>"; };
 		4A01B71A2FB4C29F00CC57DF /* FahrtkostenWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "FahrtkostenWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4A0948A62FBA1CC000C21556 /* FahrtkostenShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FahrtkostenShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -148,11 +150,6 @@
 		4A8674E62F82E6AC00885EED /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		4A9BCCBC2FB23F9F00031673 /* FahrtenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FahrtenView.swift; sourceTree = "<group>"; };
 		4AA4965E2F939FE000C0003B /* BackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupManager.swift; sourceTree = "<group>"; };
-		6251B4A8D53E55781142EA5F /* OdometerPhotoCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdometerPhotoCaptureView.swift; sourceTree = "<group>"; };
-		FD4938046E51DA0FB9D9840B /* OdometerPhotosListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdometerPhotosListView.swift; sourceTree = "<group>"; };
-		49EA120D07AD46304F6A19F4 /* OdometerReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdometerReminderManager.swift; sourceTree = "<group>"; };
-		FD9588E6DFDCFFAE484A9CDF /* ZipArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipArchive.swift; sourceTree = "<group>"; };
-		057EC46195EB9546BB511AA2 /* OdometerPhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdometerPhotoStore.swift; sourceTree = "<group>"; };
 		4AAB58392FBE602F00B12F04 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = Base; path = Base.lproj/.storyboard; sourceTree = "<group>"; };
 		4AAB583B2FBE602F00B12F04 /* FahrtkostenShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FahrtkostenShareExtension.entitlements; sourceTree = "<group>"; };
 		4AAB583D2FBE602F00B12F04 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
@@ -163,6 +160,7 @@
 		4AE9A94F2FB37022003B89DF /* FahrtkostenWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FahrtkostenWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4AE9A9512FB37022003B89DF /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		4AE9A9532FB37022003B89DF /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		6251B4A8D53E55781142EA5F /* OdometerPhotoCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdometerPhotoCaptureView.swift; sourceTree = "<group>"; };
 		7DFAF53B8A44BA612246813A /* FahrtkostenUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FahrtkostenUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		87990AAD4420F4FB67ECFC23 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		ACFB8D3809D682C7B898C2E5 /* FahrtenbuchPlusUpgradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FahrtenbuchPlusUpgradeView.swift; sourceTree = "<group>"; };
@@ -172,6 +170,8 @@
 		BE0F0002CAFECAFE /* RecurringTripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurringTripView.swift; sourceTree = "<group>"; };
 		C952B13C8606E50302F1A6DD /* MapsRouteViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MapsRouteViews.swift; sourceTree = "<group>"; };
 		F9C0F5B1DFB4476FECEEB1DD /* TripFormView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TripFormView.swift; sourceTree = "<group>"; };
+		FD4938046E51DA0FB9D9840B /* OdometerPhotosListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OdometerPhotosListView.swift; sourceTree = "<group>"; };
+		FD9588E6DFDCFFAE484A9CDF /* ZipArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipArchive.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -782,7 +782,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 184;
+				CURRENT_PROJECT_VERSION = 186;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -817,7 +817,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 184;
+				CURRENT_PROJECT_VERSION = 186;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -851,7 +851,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = FahrtkostenShareExtension/FahrtkostenShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 184;
+				CURRENT_PROJECT_VERSION = 186;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FahrtkostenShareExtension/Info.plist;
@@ -881,7 +881,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = FahrtkostenShareExtension/FahrtkostenShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 184;
+				CURRENT_PROJECT_VERSION = 186;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FahrtkostenShareExtension/Info.plist;
@@ -1039,7 +1039,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Fahrtkosten/Fahrtkosten.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 184;
+				CURRENT_PROJECT_VERSION = 186;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1078,7 +1078,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Fahrtkosten/Fahrtkosten.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 184;
+				CURRENT_PROJECT_VERSION = 186;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1115,7 +1115,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = FahrtkostenWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 184;
+				CURRENT_PROJECT_VERSION = 186;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FahrtkostenWidget/Info.plist;
@@ -1148,7 +1148,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = FahrtkostenWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 184;
+				CURRENT_PROJECT_VERSION = 186;
 				DEVELOPMENT_TEAM = 2HE885H8JT;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FahrtkostenWidget/Info.plist;

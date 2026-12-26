@@ -107,27 +107,34 @@ private struct IntentDataAccess {
     /// zurückgesetzt wird. Gibt eine Beschreibung fürs Protokoll zurück, oder nil, wenn das
     /// Flag (noch) nicht als verwaist gilt.
     static func recoverOrphanedStartFlagIfStale() -> String? {
-        guard local.bool(forKey: "gpsIsRecording") else { return nil }
-        guard LocationTracker.shared.tripStartDate == nil else { return nil }
-        let startedAt = local.object(forKey: "gpsStartedAt") as? Double
-        let maxAge: TimeInterval = 12 * 3600
-        let age = startedAt.map { Date().timeIntervalSince1970 - $0 }
-        guard startedAt == nil || (age ?? 0) > maxAge else { return nil }
+        // Ganzer Lese-Entscheiden-Schreiben-Ablauf unter einer Sperre: ohne sie könnte ein
+        // zweiter, parallel laufender Prozess (z. B. die Haupt-App beim regulären Schreiben
+        // des laufenden GPS-Status) genau zwischen Lesen und Zurücksetzen hier einen neuen,
+        // eigentlich gültigen Stand schreiben, der dann sofort wieder überschrieben würde
+        // (Analyse 2026-12-26).
+        AppGroupGPSStateLock.withLock {
+            guard local.bool(forKey: "gpsIsRecording") else { return nil }
+            guard LocationTracker.shared.tripStartDate == nil else { return nil }
+            let startedAt = local.object(forKey: "gpsStartedAt") as? Double
+            let maxAge: TimeInterval = 12 * 3600
+            let age = startedAt.map { Date().timeIntervalSince1970 - $0 }
+            guard startedAt == nil || (age ?? 0) > maxAge else { return nil }
 
-        let km = local.double(forKey: "gpsKm")
-        var detail = "kein gpsStartedAt vorhanden"
-        if let startedAt {
-            detail = "gestartet vor \(Int((age ?? 0) / 3600))h"
-            if km > 0 {
-                saveGPSTrip(
-                    km: km, note: "GPS via Kurzbefehl (verwaistes Flag erkannt, geborgen)",
-                    startDate: Date(timeIntervalSince1970: startedAt), routeCoordinates: []
-                )
+            let km = local.double(forKey: "gpsKm")
+            var detail = "kein gpsStartedAt vorhanden"
+            if let startedAt {
+                detail = "gestartet vor \(Int((age ?? 0) / 3600))h"
+                if km > 0 {
+                    saveGPSTrip(
+                        km: km, note: "GPS via Kurzbefehl (verwaistes Flag erkannt, geborgen)",
+                        startDate: Date(timeIntervalSince1970: startedAt), routeCoordinates: []
+                    )
+                }
             }
+            local.set(false, forKey: "gpsIsRecording")
+            local.removeObject(forKey: "gpsStartedAt")
+            return detail
         }
-        local.set(false, forKey: "gpsIsRecording")
-        local.removeObject(forKey: "gpsStartedAt")
-        return detail
     }
 
     /// Trägt Start-/Zielort nachträglich ein. `from` nur, solange noch der Platzhalter steht
@@ -416,24 +423,30 @@ struct GPSFahrtStoppenIntent: AppIntent {
         // Kein tripStartDate in diesem Prozess – aber solange die Aufzeichnung lief, wurden
         // km/Startzeit laufend (für CarPlay) in die App Group geschrieben. Daraus lässt sich
         // die Fahrt trotzdem retten (ohne Route/Adresse, aber mit korrekten Kilometern),
-        // statt sie beim Prozess-Neustart stillschweigend zu verwerfen.
-        let recovered: (km: Double, startedAt: Double?) = await MainActor.run {
-            (IntentDataAccess.local.double(forKey: "gpsKm"),
-             IntentDataAccess.local.object(forKey: "gpsStartedAt") as? Double)
+        // statt sie beim Prozess-Neustart stillschweigend zu verwerfen. Lesen, Entscheiden und
+        // Zurücksetzen des Flags laufen dafür unter einer Sperre als ein einziger Vorgang,
+        // sonst könnte ein paralleler Prozess dazwischen einen neuen, gültigen Stand schreiben,
+        // der hier sofort wieder überschrieben würde (Analyse 2026-12-26).
+        let recoveredKm: Double? = await MainActor.run {
+            AppGroupGPSStateLock.withLock {
+                let km = IntentDataAccess.local.double(forKey: "gpsKm")
+                let startedAt = IntentDataAccess.local.object(forKey: "gpsStartedAt") as? Double
+                guard let startedAt, km > 0 else {
+                    IntentDataAccess.local.set(false, forKey: "gpsIsRecording")
+                    return nil
+                }
+                IntentDataAccess.saveGPSTrip(
+                    km: km, note: "GPS via Kurzbefehl (nach Prozess-Neustart wiederhergestellt)",
+                    startDate: Date(timeIntervalSince1970: startedAt), routeCoordinates: []
+                )
+                IntentDataAccess.local.set(false, forKey: "gpsIsRecording")
+                IntentDataAccess.local.removeObject(forKey: "gpsStartedAt")
+                return km
+            }
         }
-        guard let startedAt = recovered.startedAt, recovered.km > 0 else {
+        guard let km = recoveredKm else {
             await AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, keine aktive Aufzeichnung und keine wiederherstellbaren Daten (vermutlich Prozess-Neustart seit dem Start) – veraltete Markierung zurückgesetzt", level: .gps)
-            await MainActor.run { IntentDataAccess.local.set(false, forKey: "gpsIsRecording") }
             return .result()
-        }
-        let km = recovered.km
-        await MainActor.run {
-            IntentDataAccess.saveGPSTrip(
-                km: km, note: "GPS via Kurzbefehl (nach Prozess-Neustart wiederhergestellt)",
-                startDate: Date(timeIntervalSince1970: startedAt), routeCoordinates: []
-            )
-            IntentDataAccess.local.set(false, forKey: "gpsIsRecording")
-            IntentDataAccess.local.removeObject(forKey: "gpsStartedAt")
         }
         await AppLogger.shared.log("Kurzbefehl: Fahrt aus gespeichertem Zwischenstand wiederhergestellt (Prozess-Neustart), \(String(format: "%.2f", km)) km", level: .gps)
 

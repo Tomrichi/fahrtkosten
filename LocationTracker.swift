@@ -278,7 +278,8 @@ final class LocationTracker: NSObject, ObservableObject {
         // diesen Wert ließe sich die Fahrt dann nicht mehr aus den laufend gespeicherten
         // gpsKm/gpsElapsed-Werten rekonstruieren.
         if let ud = UserDefaults(suiteName: Self.appGroup) {
-            ud.set(startedAt!.timeIntervalSince1970, forKey: "gpsStartedAt")
+            let startedAtValue = startedAt!.timeIntervalSince1970
+            AppGroupGPSStateLock.withLock { ud.set(startedAtValue, forKey: "gpsStartedAt") }
         }
         Task { @MainActor in LiveActivityManager.shared.start() }
         AppLogger.shared.log("GPS-Aufzeichnung gestartet")
@@ -567,12 +568,14 @@ final class LocationTracker: NSObject, ObservableObject {
 
     private func writeGPSStateToAppGroup(recording: Bool) {
         guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
-        ud.set(recording,      forKey: "gpsIsRecording")
-        ud.set(isPaused,       forKey: "gpsIsPaused")
-        ud.set(totalKm,        forKey: "gpsKm")
-        ud.set(elapsedSeconds, forKey: "gpsElapsed")
-        ud.set(currentSpeedKmh, forKey: "gpsSpeedKmh")
-        if !recording { ud.removeObject(forKey: "gpsStartedAt") }
+        AppGroupGPSStateLock.withLock {
+            ud.set(recording,      forKey: "gpsIsRecording")
+            ud.set(isPaused,       forKey: "gpsIsPaused")
+            ud.set(totalKm,        forKey: "gpsKm")
+            ud.set(elapsedSeconds, forKey: "gpsElapsed")
+            ud.set(currentSpeedKmh, forKey: "gpsSpeedKmh")
+            if !recording { ud.removeObject(forKey: "gpsStartedAt") }
+        }
         // Live Activity aktualisieren
         if recording {
             Task { @MainActor in LiveActivityManager.shared.update(
@@ -807,9 +810,67 @@ final class LocationTracker: NSObject, ObservableObject {
     /// laufend mitgeschriebenen gpsKm/gpsStartedAt-Werten), statt sie für immer offen zu
     /// lassen (Bugreport 2026-12-26).
     private func recoverOrphanedBeaconTripIfNeeded() {
-        guard let ud = UserDefaults(suiteName: Self.appGroup), ud.bool(forKey: "gpsIsRecording") else { return }
+        guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
+        let isRecording = AppGroupGPSStateLock.withLock { ud.bool(forKey: "gpsIsRecording") }
+        guard isRecording else { return }
         AppLogger.shared.log("iBeacon: keine Aufzeichnung in diesem Prozess bekannt, aber laut App Group noch eine Fahrt aktiv – stoppe verwaiste Fahrt", level: .gps)
         Task { _ = try? await GPSFahrtStoppenIntent().perform() }
+    }
+
+    /// Prüft in `beaconExitCheckDelay`-Abständen wiederholt den Abstand zum Fahrzeug, statt nur
+    /// einmalig – bleibt der erste Check mangels verlässlichem Fix ergebnislos (z. B. Tiefgarage,
+    /// Funkloch), musste bisher bis zum harten `beaconExitMaxGraceSeconds`-Sicherheitsnetz
+    /// gewartet werden, auch wenn ein zweiter Versuch dazwischen längst eine klare Antwort
+    /// geliefert hätte (Analyse 2026-12-26). Endet implizit, sobald `beaconExitPending` durch
+    /// eine Rückkehr (handleBeaconEnter), einen bestätigten Stopp oder das Sicherheitsnetz
+    /// zurückgesetzt wird.
+    private func scheduleBeaconExitDistanceCheck(wasLight: Bool, exitLocation: CLLocation?) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitCheckDelay) { [weak self] in
+            guard let self, self.beaconExitPending else { return }
+
+            func evaluate(_ fix: CLLocation?) {
+                guard self.beaconExitPending else { return }
+                // Das Auto (mit Telefon darin) legt bei echter Fahrt in den 60s bis zu dieser
+                // Prüfung meist schon selbst >100m zurück – ein reines Bluetooth-Aussetzer
+                // (Funkloch, Tunnel) sähe dann fälschlich wie "Nutzer hat das Auto verlassen"
+                // aus und beendete die Fahrt mitten in der Fahrt (Bugreport 2026-12-19: 0,54-km-
+                // Phantomfahrt nach 28s Fahrzeit). Ein frischer Fix mit klarer Fahrgeschwindigkeit
+                // zeigt zuverlässiger, dass noch gefahren wird, als der reine Abstand zur letzten
+                // bekannten Position.
+                let stillMoving = (fix?.speed ?? -1) >= Self.beaconMovementSpeedThreshold
+                let stillNear: Bool
+                if stillMoving {
+                    stillNear = true
+                } else if let exitLocation, let fix {
+                    stillNear = fix.distance(from: exitLocation) < Self.beaconExitDistanceThreshold
+                } else {
+                    stillNear = true   // kein verlässlicher Fix, lieber erneut prüfen
+                }
+                if stillNear {
+                    AppLogger.shared.log("iBeacon: noch unter \(Int(Self.beaconExitDistanceThreshold))m entfernt, noch in Fahrt, oder kein Fix – prüfe in \(Int(Self.beaconExitCheckDelay))s erneut", level: .gps)
+                    self.scheduleBeaconExitDistanceCheck(wasLight: wasLight, exitLocation: exitLocation)
+                    return
+                }
+                self.beaconExitPending = false
+                self.beaconExitStreakStart = nil
+                AppLogger.shared.log("iBeacon: Abstand zum Fahrzeug bestätigt, stoppe Fahrt", level: .gps)
+                self.finalizeBeaconTrip(wasLight: wasLight)
+            }
+
+            if self.isTracking, !wasLight {
+                // Während einer laufenden durchgehenden Aufzeichnung NICHT requestSingleFix()
+                // verwenden: das würde über lightFixCompletion (siehe didUpdateLocations) für
+                // die Dauer der Anfrage sämtliche eingehenden Standort-Updates abfangen und von
+                // der normalen Routenaufzeichnung fernhalten, statt sie zusätzlich zu dieser
+                // Prüfung auch ganz normal als Fahrtpunkt zu übernehmen (Bugreport 2026-12-20:
+                // Fahrt blieb bei 0 km/1 Punkt stehen). Die laufende Aufzeichnung aktualisiert
+                // currentLocation ohnehin fortlaufend selbst – ein zusätzlicher Fix ist hier
+                // unnötig und schadet nur.
+                evaluate(self.currentLocation ?? self.manager.location)
+            } else {
+                self.requestSingleFix(timeout: 10) { fix in evaluate(fix) }
+            }
+        }
     }
 
     private func handleBeaconExit() {
@@ -854,51 +915,7 @@ final class LocationTracker: NSObject, ObservableObject {
         if beaconExitStreakStart == nil { beaconExitStreakStart = Date() }
         AppLogger.shared.log("iBeacon: Region verlassen, prüfe in \(Int(Self.beaconExitCheckDelay))s den Abstand (Sicherheitsnetz nach \(Int(Self.beaconExitMaxGraceSeconds))s)", level: .gps)
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitCheckDelay) { [weak self] in
-            guard let self, self.beaconExitPending else { return }
-
-            func evaluate(_ fix: CLLocation?) {
-                guard self.beaconExitPending else { return }
-                // Das Auto (mit Telefon darin) legt bei echter Fahrt in den 60s bis zu dieser
-                // Prüfung meist schon selbst >100m zurück – ein reines Bluetooth-Aussetzer
-                // (Funkloch, Tunnel) sähe dann fälschlich wie "Nutzer hat das Auto verlassen"
-                // aus und beendete die Fahrt mitten in der Fahrt (Bugreport 2026-12-19: 0,54-km-
-                // Phantomfahrt nach 28s Fahrzeit). Ein frischer Fix mit klarer Fahrgeschwindigkeit
-                // zeigt zuverlässiger, dass noch gefahren wird, als der reine Abstand zur letzten
-                // bekannten Position.
-                let stillMoving = (fix?.speed ?? -1) >= Self.beaconMovementSpeedThreshold
-                let stillNear: Bool
-                if stillMoving {
-                    stillNear = true
-                } else if let exitLocation, let fix {
-                    stillNear = fix.distance(from: exitLocation) < Self.beaconExitDistanceThreshold
-                } else {
-                    stillNear = true   // kein verlässlicher Fix, lieber bis zum Sicherheitsnetz warten
-                }
-                if stillNear {
-                    AppLogger.shared.log("iBeacon: noch unter \(Int(Self.beaconExitDistanceThreshold))m entfernt, noch in Fahrt, oder kein Fix – warte auf Sicherheitsnetz", level: .gps)
-                    return
-                }
-                self.beaconExitPending = false
-                self.beaconExitStreakStart = nil
-                AppLogger.shared.log("iBeacon: Abstand zum Fahrzeug bestätigt, stoppe Fahrt", level: .gps)
-                self.finalizeBeaconTrip(wasLight: wasLight)
-            }
-
-            if self.isTracking, !wasLight {
-                // Während einer laufenden durchgehenden Aufzeichnung NICHT requestSingleFix()
-                // verwenden: das würde über lightFixCompletion (siehe didUpdateLocations) für
-                // die Dauer der Anfrage sämtliche eingehenden Standort-Updates abfangen und von
-                // der normalen Routenaufzeichnung fernhalten, statt sie zusätzlich zu dieser
-                // Prüfung auch ganz normal als Fahrtpunkt zu übernehmen (Bugreport 2026-12-20:
-                // Fahrt blieb bei 0 km/1 Punkt stehen). Die laufende Aufzeichnung aktualisiert
-                // currentLocation ohnehin fortlaufend selbst – ein zusätzlicher Fix ist hier
-                // unnötig und schadet nur.
-                evaluate(self.currentLocation ?? self.manager.location)
-            } else {
-                self.requestSingleFix(timeout: 10) { fix in evaluate(fix) }
-            }
-        }
+        scheduleBeaconExitDistanceCheck(wasLight: wasLight, exitLocation: exitLocation)
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconExitMaxGraceSeconds) { [weak self] in
             guard let self, self.beaconExitPending else { return }
             self.beaconExitPending = false
@@ -984,7 +1001,14 @@ extension LocationTracker: CLLocationManagerDelegate {
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let oldStatus = authStatus
         authStatus = manager.authorizationStatus
+        if oldStatus != authStatus {
+            // Diagnose-relevant, z. B. eine stille Rückstufung "Immer" → "Nur bei Nutzung" durch
+            // ein iOS-Update oder einen nie beantworteten Erinnerungs-Dialog würde automatische
+            // Starts sonst ohne jede sichtbare Spur im Protokoll scheitern lassen.
+            AppLogger.shared.log("Standortberechtigung geändert: \(oldStatus.logText) → \(authStatus.logText)", level: .gps)
+        }
         if case .waitingForPermission = phase {
             switch manager.authorizationStatus {
             case .authorizedAlways, .authorizedWhenInUse: startInternal()
@@ -1019,7 +1043,16 @@ extension LocationTracker: CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didDetermineState state: CLRegionState, for region: CLRegion) {
-        guard region.identifier == Self.beaconRegionIdentifier, state == .outside else { return }
+        guard region.identifier == Self.beaconRegionIdentifier else { return }
+        let stateText: String
+        switch state {
+        case .inside:  stateText = "innerhalb"
+        case .outside: stateText = "außerhalb"
+        case .unknown: stateText = "unbekannt"
+        @unknown default: stateText = "unbekannt(\(state))"
+        }
+        AppLogger.shared.log("iBeacon: Zustandsabfrage nach Monitoring-Start: \(stateText)", level: .gps)
+        guard state == .outside else { return }
         recoverOrphanedBeaconTripIfNeeded()
     }
 

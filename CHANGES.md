@@ -2,6 +2,13 @@
 
 ---
 
+## Version 1.17.55 Build 186 (Dezember 2026)
+
+- **Geändert: GPS-Status in der App Group jetzt gegen gleichzeitige Zugriffe aus mehreren Prozessen abgesichert.** Kurzbefehl-Automationen, CarPlay und die Haupt-App laufen in eigenen Prozessen, die denselben GPS-Status (läuft/Startzeit/Kilometer) lesen und schreiben. Diese Zugriffe liefen bisher ungesperrt und konnten sich in seltenen Fällen gegenseitig überschreiben. Alle betroffenen Lese-Ändern-Schreiben-Abläufe laufen jetzt wie schon beim Fahrten-Speichern unter einer eigenen Sperre.
+- **Geändert: Abstandsprüfung nach Verlassen der iBeacon-Reichweite wiederholt sich jetzt.** Schlug die einmalige Prüfung nach 60 Sekunden mangels verlässlichem GPS-Fix (z. B. Tiefgarage, Funkloch) fehl, musste bisher bis zum harten Sicherheitsnetz nach 180 Sekunden gewartet werden. Die Prüfung wiederholt sich jetzt alle 60 Sekunden, bis entweder der Abstand bestätigt oder das Sicherheitsnetz erreicht wird.
+- **Geändert: Lückenloseres Diagnose-Protokoll für GPS & iBeacon.** Jede Änderung der Standortberechtigung (z. B. eine stille Rückstufung von "Immer" auf "Nur bei Nutzung") sowie jede Zustandsabfrage nach einem Neustart des Region-Monitorings werden jetzt protokolliert, auch wenn dabei keine Aktion nötig war.
+- **Fix: Veraltete polnische/tschechische Datenschutz-Hinweise zur GPS-Pause korrigiert.** Die polnische und tschechische Übersetzung der Datenschutzerklärung beschrieben noch eine längst entfernte automatische Pause-/Stopp-Logik (5/30 Minuten). Jetzt an den aktuellen, rein manuellen Pause-Mechanismus angeglichen (wie in der deutschen und englischen Fassung).
+
 ## Version 1.17.55 Build 184 (Dezember 2026)
 
 - **Fix: iBeacon-Fahrten im langsamen Verkehr (z. B. hinter einem Vorausfahrer mit ~10 km/h) manchmal nicht erkannt.** Die Bewegungsbestätigung verließ sich bisher ausschließlich auf einen einzelnen GPS-Fix mit mindestens 9 km/h Momentangeschwindigkeit – bei Geschwindigkeiten knapp an dieser Schwelle liefert GPS stark verrauschte Momentanwerte, wodurch ein solcher Fix innerhalb der 2-Minuten-Wartezeit ausbleiben konnte, obwohl durchgehend gefahren wurde (Bugreport 2026-12-26). Zusätzlich zur Momentangeschwindigkeit zählt jetzt auch die über mehrere Fixe zurückgelegte Strecke (mindestens 60 m) als gleichwertiger Nachweis für echte Bewegung.

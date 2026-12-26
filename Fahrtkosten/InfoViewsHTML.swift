@@ -623,7 +623,7 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li>Współrzędne GPS są przetwarzane <strong>wyłącznie w pamięci RAM</strong> i usuwane natychmiast po zakończeniu podróży.</li>
   <li>Trwale przechowywane są tylko: obliczone <strong>kilometry</strong>, rzeczywisty <strong>czas podróży</strong> oraz <strong>adresy</strong> uzyskane przez geokodowanie (jako tekst).</li>
   <li>Profil ruchu <strong>nie</strong> jest tworzony.</li>
-  <li>Inteligentna pauza: postój ponad 5 minut → nagrywanie pauzuje automatycznie; po 30 minutach → automatyczne zatrzymanie.</li>
+  <li>Pauza jest opcją ręczną podczas nagrywania (np. na postój); jeśli wstrzymane nagrywanie nie zostanie wznowione w ciągu 15 minut, zatrzymuje się automatycznie.</li>
 </ul>
 <p><strong>Uprawnienia:</strong> Nagrywanie w tle wymaga „Zawsze zezwalaj" na lokalizację. Dostęp do lokalizacji możesz cofnąć w dowolnym momencie w <em>Ustawieniach iPhone → Prywatność → Usługi lokalizacji → Fahrtkosten</em>.</p>
 <p class="basis">Podstawa prawna: art. 6 ust. 1 lit. a RODO (wyraźna zgoda przez aktywację funkcji GPS)</p>
@@ -827,7 +827,7 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li>Souřadnice GPS jsou zpracovávány <strong>výhradně v paměti RAM</strong> a po ukončení cesty jsou okamžitě vymazány.</li>
   <li>Trvale jsou ukládány pouze: vypočítané <strong>kilometry</strong>, skutečná <strong>doba jízdy</strong> a <strong>adresy</strong> zjištěné geokódováním (jako text).</li>
   <li>Profil pohybu <strong>není</strong> vytvářen.</li>
-  <li>Inteligentní pauza: stání déle než 5 minut → nahrávání se automaticky pozastaví; po 30 minutách → automatické zastavení.</li>
+  <li>Pauza je ruční volba během nahrávání (např. pro zastávku); pokud pozastavené nahrávání není do 15 minut obnoveno, automaticky se zastaví.</li>
 </ul>
 <p><strong>Oprávnění:</strong> Nahrávání na pozadí vyžaduje „Vždy povolit" polohu. Přístup k poloze můžete kdykoli zrušit v <em>Nastavení iPhone → Soukromí → Poloha → Fahrtkosten</em>.</p>
 <p class="basis">Právní základ: čl. 6 odst. 1 písm. a) GDPR (výslovný souhlas aktivací funkce GPS)</p>
@@ -1268,13 +1268,35 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 184 – aktuell -->
+<!-- 1.17.55 Build 186 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">iBeacon/GPS-Automatik gehärtet: Absicherung, Abstandsprüfung, Protokoll</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 186</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>GPS-Status in der App Group jetzt gegen gleichzeitige Zugriffe aus mehreren Prozessen abgesichert:</strong> Kurzbefehl-Automationen, CarPlay und die Haupt-App laufen in eigenen Prozessen, die denselben GPS-Status (läuft/Startzeit/Kilometer) lesen und schreiben. Diese Zugriffe liefen bisher ungesperrt und konnten sich in seltenen Fällen gegenseitig überschreiben. Alle betroffenen Lese-Ändern-Schreiben-Abläufe laufen jetzt wie schon beim Fahrten-Speichern unter einer eigenen Sperre.</li>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Abstandsprüfung nach Verlassen der iBeacon-Reichweite wiederholt sich jetzt:</strong> Schlug die einmalige Prüfung nach 60 Sekunden mangels verlässlichem GPS-Fix (z. B. Tiefgarage, Funkloch) fehl, musste bisher bis zum harten Sicherheitsnetz nach 180 Sekunden gewartet werden. Die Prüfung wiederholt sich jetzt alle 60 Sekunden, bis entweder der Abstand bestätigt oder das Sicherheitsnetz erreicht wird.</li>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Lückenloseres Diagnose-Protokoll für GPS &amp; iBeacon:</strong> Jede Änderung der Standortberechtigung sowie jede Zustandsabfrage nach einem Neustart des Region-Monitorings werden jetzt protokolliert, auch wenn dabei keine Aktion nötig war.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Veraltete polnische/tschechische Datenschutz-Hinweise zur GPS-Pause korrigiert:</strong> Die polnische und tschechische Übersetzung der Datenschutzerklärung beschrieben noch eine längst entfernte automatische Pause-/Stopp-Logik (5/30 Minuten). Jetzt an den aktuellen, rein manuellen Pause-Mechanismus angeglichen.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 184 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: iBeacon-Fahrten im langsamen Verkehr manchmal nicht erkannt</div>
     </div>

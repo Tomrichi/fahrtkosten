@@ -52,7 +52,15 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // einem anderen/toten Prozess) würde den Auto-Start sonst dauerhaft blockieren, obwohl
         // in diesem Prozess gar keine Aufzeichnung existiert.
         if isRecording && LocationTracker.shared.tripStartDate == nil {
-            if let ud = UserDefaults(suiteName: Self.appGroup) { ud.set(false, forKey: "gpsIsRecording") }
+            if let ud = UserDefaults(suiteName: Self.appGroup) {
+                // Innerhalb der Sperre erneut bestätigen, statt dem äußeren, ungesperrten
+                // Schnappschuss blind zu vertrauen – sonst könnte ein paralleler Prozess
+                // zwischen dem Lesen oben und dem Zurücksetzen hier einen gerade erst
+                // gültig gestarteten Stand überschreiben (Analyse 2026-12-26).
+                AppGroupGPSStateLock.withLock {
+                    if ud.bool(forKey: "gpsIsRecording") { ud.set(false, forKey: "gpsIsRecording") }
+                }
+            }
             isRecording = false
         }
         if autoStart && !isRecording && !LocationTracker.shared.isLightSessionActive {
@@ -110,21 +118,30 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             // CarPlay mitgeschriebenen gpsKm/gpsStartedAt-Werten lässt sich die Fahrt trotzdem
             // retten, statt sie als leere 0-km-Fahrt zu speichern oder ganz zu verwerfen.
             if LocationTracker.shared.tripStartDate == nil {
-                let recoveredKm = ud.double(forKey: "gpsKm")
-                guard let startedAt = ud.object(forKey: "gpsStartedAt") as? Double, recoveredKm > 0 else { return }
-                var trip = Trip(
-                    from: "Startort", to: "Zielort",
-                    date: Date(timeIntervalSince1970: startedAt), km: recoveredKm,
-                    note: "GPS via CarPlay (nach Prozess-Neustart wiederhergestellt)",
-                    startTime: Date(timeIntervalSince1970: startedAt), endTime: Date()
-                )
-                applyDefaultFuelData(to: &trip)
-                CarPlayDataAccess.saveTrip(trip)
-                ud.set(false, forKey: "gpsIsRecording")
-                ud.removeObject(forKey: "gpsStartedAt")
-                ud.set(trip.id.uuidString, forKey: "gpsReviewTripID")
-                ud.synchronize()
-                NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+                // Lesen, Fahrt retten und Flag zurücksetzen als ein Vorgang unter Sperre – sonst
+                // könnte ein paralleler Prozess (z. B. ein gerade erst neu gestarteter
+                // Kurzbefehl) dazwischen einen neuen, gültigen Stand schreiben, der hier sofort
+                // wieder überschrieben würde (Analyse 2026-12-26).
+                let savedTripID: String? = AppGroupGPSStateLock.withLock {
+                    let recoveredKm = ud.double(forKey: "gpsKm")
+                    guard let startedAt = ud.object(forKey: "gpsStartedAt") as? Double, recoveredKm > 0 else { return nil }
+                    var trip = Trip(
+                        from: "Startort", to: "Zielort",
+                        date: Date(timeIntervalSince1970: startedAt), km: recoveredKm,
+                        note: "GPS via CarPlay (nach Prozess-Neustart wiederhergestellt)",
+                        startTime: Date(timeIntervalSince1970: startedAt), endTime: Date()
+                    )
+                    applyDefaultFuelData(to: &trip)
+                    CarPlayDataAccess.saveTrip(trip)
+                    ud.set(false, forKey: "gpsIsRecording")
+                    ud.removeObject(forKey: "gpsStartedAt")
+                    ud.set(trip.id.uuidString, forKey: "gpsReviewTripID")
+                    ud.synchronize()
+                    return trip.id.uuidString
+                }
+                if savedTripID != nil {
+                    NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+                }
                 return
             }
 
