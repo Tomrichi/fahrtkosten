@@ -1,6 +1,6 @@
 # Verfahrensdokumentation: Änderungssicherheit im Fahrtenbuchmodus der App „Fahrtkosten"
 
-Stand: 20. Dezember 2026 · Version 1.17.55 (Build 163) · Autor: Thomas Wagner
+Stand: 26. Dezember 2026 · Version 1.17.55 (Build 187) · Autor: Thomas Wagner
 
 Dieses Dokument richtet sich an Steuerberater, Betriebsprüfer und Finanzbehörden und
 beschreibt technisch, wie die App „Fahrtkosten" im Fahrtenbuchmodus Fahrtdaten erfasst,
@@ -144,7 +144,50 @@ noch nicht bestandskräftig veranlagt ist (§ 147 Abs. 4 AO, z. B. während eine
 Prüfung). Es wird empfohlen, in diesem Zeitraum regelmäßig ein vollständiges App-Backup an
 einem von der App unabhängigen Ort zu sichern.
 
-## 10. Einschränkungen
+## 10. Unabhängigkeit von App und Abo
+
+Die Nachvollziehbarkeit der Daten über die oben beschriebenen Mechanismen hängt bewusst
+weder am Fortbestand der App noch am laufenden Abo.
+
+**Zugriff auf bereits erfasste Fahrten:** Die Anzeige des Änderungsprotokolls in der App ist
+ohne jeden Kauf nutzbar. Der allgemeine Spesen-Export (CSV/PDF) ist Teil des einmaligen
+Pro-Kaufs und bleibt bei Apple bzw. Google dauerhaft freigeschaltet, unabhängig vom
+Fortbestand eines später laufenden Abos. Der dedizierte Fahrtenbuch-Export (inklusive
+Hashkette, Signatur und beiden Zeitstempeln) setzt dagegen einen aktiven
+Fahrtenbuch-Plus-Zugang voraus: entweder ein laufendes Abo „Fahrtenbuch Plus" oder den
+Bestandsschutz für Nutzer, die den Pro-Kauf bereits vor dem 21.12.2026 getätigt haben. Ohne
+aktiven Fahrtenbuch-Plus-Zugang – etwa bei einem Pro-Kauf nach diesem Stichtag ohne
+laufendes Abo – ist dieser dedizierte Export gesperrt. Unabhängig davon bleiben sämtliche
+gespeicherten Daten, einschließlich des vollständigen Änderungsprotokolls mit Hashkette,
+Signaturen und Zeitstempeln, jederzeit über ein lokales App-Backup (Abschnitt 9) einsehbar
+und sicherbar, auch ohne aktiven Fahrtenbuch-Plus-Zugang.
+
+**Einstellung der Weiterentwicklung:** Einmal installierte Apps funktionieren technisch
+unabhängig vom jeweiligen Store weiter; die Store-Betreiber deaktivieren installierte Apps
+nicht aus der Ferne, nur weil sie aus dem Verkauf genommen werden. Ein laufendes Abo wird
+über die Abrechnungsinfrastruktur von Apple bzw. Google abgewickelt, nicht über einen
+eigenen Server, und liefe bei einer Einstellung der Weiterentwicklung zunächst unverändert
+weiter. Nur ein aktives Herausnehmen des Abo-Produkts aus dem Verkauf oder eine Schließung
+des Entwickler-Accounts würde eine Verlängerung verhindern – betroffen wären davon nur
+künftig neu aufzunehmende Fahrten, nicht der Zugriff auf bereits vorhandene.
+
+**Lesbarkeit der Backup-Datei:** Ein App-Backup ist eine klartextlesbare JSON-Datei mit
+beschrifteten Feldern, kein verschlüsseltes oder proprietäres Format – enthält das Backup
+zusätzlich Tachofotos, wird daraus ein ZIP-Archiv, das die JSON-Datei zusammen mit den
+Bilddateien bündelt. In beiden Fällen lässt sich die enthaltene JSON-Datei (im ZIP-Fall nach
+dem Entpacken) mit jedem Texteditor öffnen und auch ohne die App auswerten; ohne die App
+fehlt lediglich die automatische Aufbereitung als CSV oder PDF, die sich ersatzweise mit
+einem eigenen Auswertungsskript gegen die JSON-Struktur nachbilden lässt.
+
+**Unabhängige Prüfbarkeit:** Die in Abschnitt 4 beschriebene Hashkette lässt sich anhand der
+dort dokumentierten Bildungsregel mit jeder Programmiersprache nachrechnen. Der
+gerätegebundene private Signaturschlüssel (Abschnitt 5) verlässt das Gerät nie, der
+zugehörige öffentliche Schlüssel (`devicePublicKey`) wird dagegen bewusst mit jedem
+Protokolleintrag exportiert, damit sich die Signatur auch mit Standard-Kryptowerkzeugen wie
+OpenSSL unabhängig von der App verifizieren lässt. Die beiden externen Zeitstempel
+(freetsa.org, DFN-Verein, Abschnitt 6) sind eigenständige, von der App unabhängige Nachweise.
+
+## 11. Einschränkungen
 
 Der Fahrtenbuchmodus macht die App nicht automatisch zu einem behördlich zertifizierten
 Fahrtenbuch – eine solche Zertifizierung gibt es für keine Software, die Finanzverwaltung
