@@ -672,6 +672,12 @@ final class LocationTracker: NSObject, ObservableObject {
         region.notifyOnEntry = true
         region.notifyOnExit  = true
         manager.startMonitoring(for: region)
+        // Fragt den aktuellen Zustand aktiv ab, statt nur auf eine künftige didEnter-/
+        // didExitRegion-Transition zu warten: Nach einem Prozess-Neustart während einer Fahrt
+        // (iOS hat den vorherigen Prozess beendet) würde sonst eine bereits erfolgte Ausfahrt
+        // aus der kurzen Beacon-Reichweite nie nachträglich erkannt, solange keine neue
+        // Transition mehr stattfindet – die Fahrt bliebe für immer offen (Bugreport 2026-12-26).
+        manager.requestState(for: region)
         AppLogger.shared.log("iBeacon: Region-Monitoring gestartet (\(uuid.uuidString))", level: .gps)
     }
 
@@ -783,6 +789,18 @@ final class LocationTracker: NSObject, ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconMovementTimeout, execute: timeout)
     }
 
+    /// Prüft, ob laut App Group noch eine Kurzbefehl-Fahrt als aktiv markiert ist, obwohl dieser
+    /// Prozess selbst nichts von einer laufenden Aufzeichnung weiß (isActive=false) – das
+    /// bedeutet, iOS hat den vorherigen Prozess zwischen Start und jetzt beendet. Stoppt die
+    /// Fahrt in diesem Fall genauso wie ein regulärer Kurzbefehl-Stopp (Rettung aus den
+    /// laufend mitgeschriebenen gpsKm/gpsStartedAt-Werten), statt sie für immer offen zu
+    /// lassen (Bugreport 2026-12-26).
+    private func recoverOrphanedBeaconTripIfNeeded() {
+        guard let ud = UserDefaults(suiteName: Self.appGroup), ud.bool(forKey: "gpsIsRecording") else { return }
+        AppLogger.shared.log("iBeacon: keine Aufzeichnung in diesem Prozess bekannt, aber laut App Group noch eine Fahrt aktiv – stoppe verwaiste Fahrt", level: .gps)
+        Task { _ = try? await GPSFahrtStoppenIntent().perform() }
+    }
+
     private func handleBeaconExit() {
         // Die kurze Bluetooth-Reichweite eines Fahrzeug-Beacons wird beim tatsächlichen
         // Losfahren oft schon verlassen, bevor CoreLocation überhaupt einen Standort-Fix mit
@@ -808,7 +826,16 @@ final class LocationTracker: NSObject, ObservableObject {
             AppLogger.shared.log("iBeacon: Region verlassen während Bewegungsbestätigung wartet, Bestätigung läuft weiter", level: .gps)
             return
         }
-        guard isActive || isLightSessionActive else { return }
+        guard isActive || isLightSessionActive else {
+            // Dieser Prozess kennt keine laufende Aufzeichnung (isActive=false) – das ist genau
+            // der Fall, wenn iOS den Prozess zwischen Start und diesem Beacon-Austritt beendet
+            // und für das Austritts-Ereignis neu gestartet hat: die frische LocationTracker-
+            // Instanz hat kein isActive mehr, obwohl laut App Group noch eine Kurzbefehl-Fahrt
+            // läuft. Ohne diese Prüfung verpufft der Austritt hier spurlos, die Fahrt bliebe für
+            // immer "aktiv" und würde nie gespeichert (Bugreport 2026-12-26).
+            recoverOrphanedBeaconTripIfNeeded()
+            return
+        }
         beaconExitPending = true
         let exitLocation = manager.location
         let wasLight = isLightSessionActive
@@ -966,6 +993,11 @@ extension LocationTracker: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
         guard region.identifier == Self.beaconRegionIdentifier else { return }
         handleBeaconExit()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didDetermineState state: CLRegionState, for region: CLRegion) {
+        guard region.identifier == Self.beaconRegionIdentifier, state == .outside else { return }
+        recoverOrphanedBeaconTripIfNeeded()
     }
 
     func locationManager(_ manager: CLLocationManager, didRange beacons: [CLBeacon], satisfying beaconConstraint: CLBeaconIdentityConstraint) {

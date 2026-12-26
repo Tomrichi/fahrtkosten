@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 183 (Dezember 2026)
+
+- **Fix: Automatischer GPS-Stopp (iBeacon) blieb nach einem Prozess-Neustart während der Fahrt manchmal für immer aus, Fahrt wurde nie gespeichert.** Wurde der App-Prozess von iOS mitten in einer laufenden automatischen Fahrt beendet und danach neu gestartet, kannte die neue Prozessinstanz die laufende Aufzeichnung nicht mehr (nur ein rein internes Merkmal, das App-Group-Flag dagegen schon) – ein folgender Beacon-Austritt verpuffte dadurch spurlos, die Fahrt blieb innerlich für immer "aktiv" und wurde nie gespeichert (Bugreport 2026-12-26). Der aktuelle Beacon-Zustand wird jetzt bei jedem App-Start aktiv abgefragt statt nur auf ein künftiges Ereignis zu warten, und ein Beacon-Austritt ohne bekannte Aufzeichnung im Prozess stößt jetzt denselben Rettungs-Stopp an wie ein regulärer Kurzbefehl-Stopp.
+
 ## Version 1.17.55 Build 181 (Dezember 2026)
 
 - **Fix: Automatischer GPS-Start (iBeacon/Kurzbefehl) blieb nach einer nie sauber beendeten Fahrt dauerhaft blockiert.** Wurde eine frühere automatische Fahrt nie über einen der bekannten Stopp-Wege beendet (z. B. weil iOS den Prozess mitten in einer sehr langen Fahrt beendet hat und danach kein Austritt/keine Trennung mehr erkannt wurde), blieb das interne "Fahrt läuft"-Flag für immer gesetzt – jeder künftige automatische Start wurde danach stillschweigend übersprungen, ohne jede Fehlermeldung. Ein solches Flag wird jetzt erkannt (keine reale Aufzeichnung mehr im Prozess und seit über 12 Stunden kein Lebenszeichen) und vor dem neuen Start automatisch zurückgesetzt, die noch vorhandenen Kilometer/Startzeit der alten Fahrt werden dabei als eigene Fahrt gerettet statt verworfen.

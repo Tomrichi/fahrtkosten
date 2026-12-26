@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 181 – aktuell -->
+<!-- 1.17.55 Build 183 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: Automatischer GPS-Stopp blieb nach Prozess-Neustart während der Fahrt manchmal aus</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 183</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Automatischer GPS-Stopp (iBeacon) blieb nach einem Prozess-Neustart während der Fahrt manchmal für immer aus, Fahrt wurde nie gespeichert:</strong> Wurde der App-Prozess von iOS mitten in einer laufenden automatischen Fahrt beendet und danach neu gestartet, kannte die neue Prozessinstanz die laufende Aufzeichnung nicht mehr – ein folgender Beacon-Austritt verpuffte dadurch spurlos, die Fahrt blieb innerlich für immer "aktiv" und wurde nie gespeichert. Der aktuelle Beacon-Zustand wird jetzt bei jedem App-Start aktiv abgefragt statt nur auf ein künftiges Ereignis zu warten, und ein Beacon-Austritt ohne bekannte Aufzeichnung im Prozess stößt jetzt denselben Rettungs-Stopp an wie ein regulärer Kurzbefehl-Stopp.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 181 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: Automatischer GPS-Start blieb nach nie beendeter Fahrt dauerhaft blockiert</div>
     </div>
