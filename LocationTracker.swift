@@ -591,6 +591,15 @@ final class LocationTracker: NSObject, ObservableObject {
     /// zu sein (z. B. Kofferraum beladen) – bewusst höher als die 2 km/h-Rauschschwelle beim
     /// laufenden Tracking weiter oben, die nur GPS-Jitter im Stand herausfiltert.
     private static let beaconMovementSpeedThreshold: CLLocationSpeed = 2.5   // m/s ≈ 9 km/h
+    /// Zweites, vom einzelnen Geschwindigkeitswert unabhängiges Bewegungskriterium: die
+    /// zurückgelegte Strecke seit dem ersten Fix in dieser Bewegungsbestätigung. Bei Fahrten
+    /// knapp an/unter der Geschwindigkeitsschwelle (z. B. im Stop-and-go hinter einem
+    /// langsamen Vorausfahrer mit nur ~10 km/h) liefert GPS bei niedriger Geschwindigkeit sehr
+    /// verrauschte Momentanwerte – ein einzelner Fix über der Schwelle kommt dann u. U. nie
+    /// zustande, obwohl tatsächlich durchgehend gefahren wird (Bugreport 2026-12-26). Die
+    /// Strecke über mehrere Fixe hinweg ist robuster gegen dieses Rauschen als ein einzelner
+    /// Momentanwert.
+    private static let beaconMovementDistanceThreshold: CLLocationDistance = 60
     /// Wie lange nach Betreten der Beacon-Region auf eine Bewegungsbestätigung gewartet wird,
     /// bevor der Versuch aufgegeben wird (keine Fahrt gestartet).
     private static let beaconMovementTimeout: TimeInterval = 120
@@ -633,6 +642,7 @@ final class LocationTracker: NSObject, ObservableObject {
     /// einen Fix geliefert und die App damit beim System registriert hat (siehe
     /// beginBeaconMovementConfirmation()).
     private var beaconMovementFixReceived = false
+    private var beaconMovementBaselineLocation: CLLocation?
     private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
     private var beaconExitPending = false
     /// Zeitpunkt des ERSTEN Austritts einer laufenden Austritts-Serie (siehe
@@ -758,6 +768,7 @@ final class LocationTracker: NSObject, ObservableObject {
         // bis irgendein anderes Systemereignis die App zufällig erneut aufweckt (die echte
         // Fahrt wäre dann längst vorbei). Gleiches Prinzip wie bei GPSFahrtStartenIntent.
         beaconMovementFixReceived = false
+        beaconMovementBaselineLocation = nil
         nonisolated(unsafe) var bgTaskID: UIBackgroundTaskIdentifier = .invalid
         bgTaskID = UIApplication.shared.beginBackgroundTask(withName: "BeaconBewegungsbestaetigung") {
             UIApplication.shared.endBackgroundTask(bgTaskID)
@@ -926,11 +937,23 @@ extension LocationTracker: CLLocationManagerDelegate {
         // bevor offiziell eine Fahrt gestartet wird (siehe handleBeaconEnter).
         if beaconAwaitingMovementConfirmation {
             beaconMovementFixReceived = true
-            if let fast = newLocations.first(where: { $0.speed >= Self.beaconMovementSpeedThreshold }) {
+            let accurateFixes = newLocations.filter { $0.horizontalAccuracy > 0 && $0.horizontalAccuracy < 65 }
+            if beaconMovementBaselineLocation == nil {
+                beaconMovementBaselineLocation = accurateFixes.first
+            }
+            let fastFix = newLocations.first(where: { $0.speed >= Self.beaconMovementSpeedThreshold })
+            let farFix = fastFix == nil ? beaconMovementBaselineLocation.flatMap { baseline in
+                accurateFixes.first(where: { $0.distance(from: baseline) >= Self.beaconMovementDistanceThreshold })
+            } : nil
+            if let confirmed = fastFix ?? farFix {
                 beaconAwaitingMovementConfirmation = false
                 beaconMovementTimeoutWorkItem?.cancel()
                 manager.stopUpdatingLocation()
-                AppLogger.shared.log("iBeacon: Bewegung bestätigt (\(String(format: "%.1f", fast.speed * 3.6)) km/h), starte Fahrt", level: .gps)
+                let detail = fastFix != nil
+                    ? "\(String(format: "%.1f", confirmed.speed * 3.6)) km/h"
+                    : "Strecke ≥\(Int(Self.beaconMovementDistanceThreshold))m"
+                AppLogger.shared.log("iBeacon: Bewegung bestätigt (\(detail)), starte Fahrt", level: .gps)
+                beaconMovementBaselineLocation = nil
                 Task { _ = try? await GPSFahrtStartenIntent().perform() }
             }
             return

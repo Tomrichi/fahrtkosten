@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 183 – aktuell -->
+<!-- 1.17.55 Build 184 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: iBeacon-Fahrten im langsamen Verkehr manchmal nicht erkannt</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 184</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>iBeacon-Fahrten im langsamen Verkehr (z. B. hinter einem Vorausfahrer mit ~10 km/h) manchmal nicht erkannt:</strong> Die Bewegungsbestätigung verließ sich bisher ausschließlich auf einen einzelnen GPS-Fix mit mindestens 9 km/h Momentangeschwindigkeit – bei Geschwindigkeiten knapp an dieser Schwelle liefert GPS stark verrauschte Momentanwerte, wodurch ein solcher Fix innerhalb der 2-Minuten-Wartezeit ausbleiben konnte, obwohl durchgehend gefahren wurde. Zusätzlich zur Momentangeschwindigkeit zählt jetzt auch die über mehrere Fixe zurückgelegte Strecke (mindestens 60 m) als gleichwertiger Nachweis für echte Bewegung.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 183 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: Automatischer GPS-Stopp blieb nach Prozess-Neustart während der Fahrt manchmal aus</div>
     </div>

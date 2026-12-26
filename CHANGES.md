@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 184 (Dezember 2026)
+
+- **Fix: iBeacon-Fahrten im langsamen Verkehr (z. B. hinter einem Vorausfahrer mit ~10 km/h) manchmal nicht erkannt.** Die Bewegungsbestätigung verließ sich bisher ausschließlich auf einen einzelnen GPS-Fix mit mindestens 9 km/h Momentangeschwindigkeit – bei Geschwindigkeiten knapp an dieser Schwelle liefert GPS stark verrauschte Momentanwerte, wodurch ein solcher Fix innerhalb der 2-Minuten-Wartezeit ausbleiben konnte, obwohl durchgehend gefahren wurde (Bugreport 2026-12-26). Zusätzlich zur Momentangeschwindigkeit zählt jetzt auch die über mehrere Fixe zurückgelegte Strecke (mindestens 60 m) als gleichwertiger Nachweis für echte Bewegung.
+
 ## Version 1.17.55 Build 183 (Dezember 2026)
 
 - **Fix: Automatischer GPS-Stopp (iBeacon) blieb nach einem Prozess-Neustart während der Fahrt manchmal für immer aus, Fahrt wurde nie gespeichert.** Wurde der App-Prozess von iOS mitten in einer laufenden automatischen Fahrt beendet und danach neu gestartet, kannte die neue Prozessinstanz die laufende Aufzeichnung nicht mehr (nur ein rein internes Merkmal, das App-Group-Flag dagegen schon) – ein folgender Beacon-Austritt verpuffte dadurch spurlos, die Fahrt blieb innerlich für immer "aktiv" und wurde nie gespeichert (Bugreport 2026-12-26). Der aktuelle Beacon-Zustand wird jetzt bei jedem App-Start aktiv abgefragt statt nur auf ein künftiges Ereignis zu warten, und ein Beacon-Austritt ohne bekannte Aufzeichnung im Prozess stößt jetzt denselben Rettungs-Stopp an wie ein regulärer Kurzbefehl-Stopp.
