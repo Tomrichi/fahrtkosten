@@ -1053,6 +1053,13 @@ extension LocationTracker: CLLocationManagerDelegate {
         }
         AppLogger.shared.log("iBeacon: Zustandsabfrage nach Monitoring-Start: \(stateText)", level: .gps)
         guard state == .outside else { return }
+        // Diese Antwort kann deutlich verzögert eintreffen (siehe requestState in
+        // updateBeaconMonitoring) – trifft sie erst ein, während im selben Prozess längst
+        // regulär eine Fahrt läuft, darf sie diese nicht als "verwaist" stoppen. Nur wenn dieser
+        // Prozess selbst nichts von einer laufenden Aufzeichnung weiß, wie es
+        // recoverOrphanedBeaconTripIfNeeded eigentlich voraussetzt (Bugreport 2026-12-27: echte,
+        // gerade gestartete Fahrt wurde nach 37s fälschlich als verwaist gestoppt).
+        guard !isActive && !isLightSessionActive else { return }
         recoverOrphanedBeaconTripIfNeeded()
     }
 

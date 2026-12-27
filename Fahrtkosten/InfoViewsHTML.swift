@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 189 – aktuell -->
+<!-- 1.17.55 Build 190 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: gerade gestartete iBeacon-Fahrt manchmal fälschlich sofort beendet</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 190</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Gerade erst gestartete iBeacon-Fahrt wurde manchmal nach wenigen Sekunden fälschlich als "verwaist" beendet:</strong> Die mit Build 186 eingeführte aktive Zustandsabfrage nach Monitoring-Start kann deutlich verzögert antworten – kam die Antwort "außerhalb", nachdem im selben Prozess längst regulär eine Fahrt gestartet war, wurde diese fälschlich als Prozess-Neustart-Fall erkannt und sofort gestoppt. Die Zustandsabfrage prüft jetzt vorher, ob der aktuelle Prozess die Fahrt selbst kennt, bevor sie sie als verwaist stoppt.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 189 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Automatische Fahrterkennung über iBeacon robuster gemacht</div>
     </div>
