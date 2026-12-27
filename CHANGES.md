@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 189 (Dezember 2026)
+
+- **Geändert: Automatische Fahrterkennung über iBeacon robuster gemacht.** GPS-Status wird jetzt gegen gleichzeitige Zugriffe aus mehreren Prozessen abgesichert, die Abstandsprüfung beim Verlassen des Fahrzeugs wiederholt sich bei fehlendem GPS-Empfang statt nur einmal zu prüfen, und mehr Vorgänge werden im Diagnoseprotokoll festgehalten. (Versionshinweise zu den inhaltlich bereits mit Build 186 ausgelieferten Änderungen, jetzt mit aktuellem Build auf TestFlight sichtbar.)
+
 ## Version 1.17.55 Build 187 (Dezember 2026)
 
 - **Fix: Veraltete Angaben in der Verfahrensdokumentation für Steuerberater/Finanzbehörden korrigiert.** Der Export-Abschnitt stellte den Zugriff auf das Änderungsprotokoll pauschal als reine Pro-Funktion dar; tatsächlich erfordert der dedizierte Fahrtenbuch-Export mit Hashkette, Signatur und Zeitstempeln einen aktiven Fahrtenbuch-Plus-Zugang (Abo oder Bestandsschutz vor dem 21.12.2026), während der allgemeine Spesen-Export weiterhin zum Pro-Kauf gehört. Außerdem wurde die Backup-Beschreibung ergänzt (ZIP-Archiv statt reinem JSON, sobald Tachofotos enthalten sind) und der Datumskopf aktualisiert.

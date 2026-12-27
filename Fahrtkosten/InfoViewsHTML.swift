@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 186 – aktuell -->
+<!-- 1.17.55 Build 189 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Automatische Fahrterkennung über iBeacon robuster gemacht</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 189</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Automatische Fahrterkennung über iBeacon robuster gemacht:</strong> GPS-Status wird jetzt gegen gleichzeitige Zugriffe aus mehreren Prozessen abgesichert, die Abstandsprüfung beim Verlassen des Fahrzeugs wiederholt sich bei fehlendem GPS-Empfang statt nur einmal zu prüfen, und mehr Vorgänge werden im Diagnoseprotokoll festgehalten.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 186 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">iBeacon/GPS-Automatik gehärtet: Absicherung, Abstandsprüfung, Protokoll</div>
     </div>
