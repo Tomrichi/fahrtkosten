@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 187 (Dezember 2026)
+
+- **Fix: Veraltete Angaben in der Verfahrensdokumentation für Steuerberater/Finanzbehörden korrigiert.** Der Export-Abschnitt stellte den Zugriff auf das Änderungsprotokoll pauschal als reine Pro-Funktion dar; tatsächlich erfordert der dedizierte Fahrtenbuch-Export mit Hashkette, Signatur und Zeitstempeln einen aktiven Fahrtenbuch-Plus-Zugang (Abo oder Bestandsschutz vor dem 21.12.2026), während der allgemeine Spesen-Export weiterhin zum Pro-Kauf gehört. Außerdem wurde die Backup-Beschreibung ergänzt (ZIP-Archiv statt reinem JSON, sobald Tachofotos enthalten sind) und der Datumskopf aktualisiert.
+
 ## Version 1.17.55 Build 186 (Dezember 2026)
 
 - **Geändert: GPS-Status in der App Group jetzt gegen gleichzeitige Zugriffe aus mehreren Prozessen abgesichert.** Kurzbefehl-Automationen, CarPlay und die Haupt-App laufen in eigenen Prozessen, die denselben GPS-Status (läuft/Startzeit/Kilometer) lesen und schreiben. Diese Zugriffe liefen bisher ungesperrt und konnten sich in seltenen Fällen gegenseitig überschreiben. Alle betroffenen Lese-Ändern-Schreiben-Abläufe laufen jetzt wie schon beim Fahrten-Speichern unter einer eigenen Sperre.
