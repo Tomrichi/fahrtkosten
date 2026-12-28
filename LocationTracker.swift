@@ -643,6 +643,8 @@ final class LocationTracker: NSObject, ObservableObject {
     private var beaconMovementBaselineLocation: CLLocation?
     private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
     private var beaconMovementBgTaskID: UIBackgroundTaskIdentifier = .invalid
+    private var beaconMovementConfirmationStartedAt: Date?
+    private var beaconMovementSavedDistanceFilter: CLLocationDistance?
     private var beaconExitPending = false
     /// Zeitpunkt des ERSTEN Austritts einer laufenden Austritts-Serie (siehe
     /// beaconExitStreakMaxDuration) – bleibt über mehrere kurze Austritt/Eintritt-Zyklen hinweg
@@ -753,11 +755,21 @@ final class LocationTracker: NSObject, ObservableObject {
         guard !beaconAwaitingMovementConfirmation else { return }
         AppLogger.shared.log("iBeacon: warte auf Bewegungsbestätigung, Berechtigung: \(authStatus.logText)", level: .gps)
         beaconAwaitingMovementConfirmation = true
+        beaconMovementConfirmationStartedAt = Date()
         // Ohne dieses Flag liefert iOS keine weiteren Standort-Updates mehr, sobald die App nach
         // dem kurzen Aufweck-Fenster durch den Beacon-Eintritt wieder in den Hintergrund fällt –
         // die Bewegungsbestätigung würde dann praktisch nie eintreffen (siehe requestAndStart(),
         // das dasselbe Flag erst NACH erfolgreicher Bestätigung setzt).
         manager.allowsBackgroundLocationUpdates = true
+        // Steht das Fahrzeug noch, kommt mit dem sonst üblichen distanceFilter=10 nach dem
+        // ersten Fix schlicht kein weiteres Update mehr rein, solange sich nichts um 10m bewegt
+        // – iOS stuft die App dadurch als nicht mehr aktiv nutzend ein und suspendiert sie, der
+        // Bewegungs-Timeout läuft dann teils erst nach mehreren Minuten statt nach 120s
+        // (Bugreport 2026-12-28: echte Fahrt dadurch komplett verloren). Während der
+        // Bewegungsbestätigung deshalb durchgehende Updates ohne Distanzschwelle, danach wieder
+        // der gesicherte ursprüngliche Wert.
+        beaconMovementSavedDistanceFilter = manager.distanceFilter
+        manager.distanceFilter = kCLDistanceFilterNone
         manager.startUpdatingLocation()
         beaconMovementBaselineLocation = nil
         // Bleibt über das GESAMTE Bewegungsfenster aktiv, nicht nur für die ersten Sekunden bis
@@ -773,13 +785,30 @@ final class LocationTracker: NSObject, ObservableObject {
         }
         let timeout = DispatchWorkItem { [weak self] in
             guard let self, self.beaconAwaitingMovementConfirmation else { return }
-            self.beaconAwaitingMovementConfirmation = false
-            self.manager.stopUpdatingLocation()
-            self.endBeaconMovementBackgroundTask()
-            AppLogger.shared.log("iBeacon: Keine Bewegung erkannt, Start verworfen (vermutlich nur kurz am Auto)", level: .gps)
+            self.discardBeaconMovementConfirmation()
         }
         beaconMovementTimeoutWorkItem = timeout
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconMovementTimeout, execute: timeout)
+    }
+
+    /// Bricht eine laufende Bewegungsbestätigung ab (keine Bewegung erkannt) – sowohl vom
+    /// regulär geplanten Timeout als auch von der Echtzeit-Fallback-Prüfung in
+    /// didUpdateLocations aus aufgerufen (Bugreport 2026-12-28: Der geplante Timeout allein kam
+    /// teils erst Minuten zu spät an, wenn der Prozess zwischenzeitlich suspendiert war).
+    private func discardBeaconMovementConfirmation() {
+        beaconAwaitingMovementConfirmation = false
+        beaconMovementConfirmationStartedAt = nil
+        manager.stopUpdatingLocation()
+        restoreDistanceFilterAfterBeaconMovementConfirmation()
+        endBeaconMovementBackgroundTask()
+        AppLogger.shared.log("iBeacon: Keine Bewegung erkannt, Start verworfen (vermutlich nur kurz am Auto)", level: .gps)
+    }
+
+    private func restoreDistanceFilterAfterBeaconMovementConfirmation() {
+        if let saved = beaconMovementSavedDistanceFilter {
+            manager.distanceFilter = saved
+        }
+        beaconMovementSavedDistanceFilter = nil
     }
 
     private func endBeaconMovementBackgroundTask() {
@@ -938,6 +967,17 @@ extension LocationTracker: CLLocationManagerDelegate {
         // iBeacon: wartet auf eine Bewegungsbestätigung nach Betreten der Fahrzeug-Region,
         // bevor offiziell eine Fahrt gestartet wird (siehe handleBeaconEnter).
         if beaconAwaitingMovementConfirmation {
+            // Echtzeit-Fallback: Der geplante DispatchWorkItem-Timeout allein kam teils erst
+            // Minuten zu spät an, wenn der Prozess zwischenzeitlich suspendiert war und erst
+            // durch ein zufälliges anderes Ereignis wieder lief (Bugreport 2026-12-28). Jedes
+            // eingehende Standort-Update prüft die Zeit daher selbst gegen den Startzeitpunkt,
+            // statt sich allein auf den Timer zu verlassen.
+            if let startedAt = beaconMovementConfirmationStartedAt,
+               Date().timeIntervalSince(startedAt) >= Self.beaconMovementTimeout {
+                beaconMovementTimeoutWorkItem?.cancel()
+                discardBeaconMovementConfirmation()
+                return
+            }
             let accurateFixes = newLocations.filter { $0.horizontalAccuracy > 0 && $0.horizontalAccuracy < 65 }
             if beaconMovementBaselineLocation == nil {
                 beaconMovementBaselineLocation = accurateFixes.first
@@ -948,8 +988,10 @@ extension LocationTracker: CLLocationManagerDelegate {
             } : nil
             if let confirmed = fastFix ?? farFix {
                 beaconAwaitingMovementConfirmation = false
+                beaconMovementConfirmationStartedAt = nil
                 beaconMovementTimeoutWorkItem?.cancel()
                 manager.stopUpdatingLocation()
+                restoreDistanceFilterAfterBeaconMovementConfirmation()
                 endBeaconMovementBackgroundTask()
                 let detail = fastFix != nil
                     ? "\(String(format: "%.1f", confirmed.speed * 3.6)) km/h"

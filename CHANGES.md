@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 192 (Dezember 2026)
+
+- **Geändert: Weitere Absicherung gegen App-Suspendierung während der iBeacon-Bewegungsbestätigung.** Während der bis zu 2-minütigen Bewegungsbestätigung liefert GPS jetzt durchgehend Updates ohne Distanzschwelle statt erst wieder nach 10m Bewegung – stand das Fahrzeug noch, kam sonst nach dem ersten Fix kein weiteres Update mehr rein, und iOS konnte die App währenddessen suspendieren. Zusätzlich prüft jetzt jedes eingehende Standort-Update selbst, ob die 2 Minuten bereits überschritten sind, statt sich allein auf den separat geplanten Timer zu verlassen, der nach einer zwischenzeitlichen Suspendierung teils erst Minuten zu spät feuerte.
+
 ## Version 1.17.55 Build 191 (Dezember 2026)
 
 - **Fix: Echte iBeacon-Fahrt während der Bewegungsbestätigung manchmal komplett verloren, ohne jeden Hinweis im Protokoll.** Die App wurde während der bis zu 2-minütigen Bewegungsbestätigung nach Betreten der Fahrzeug-Region teilweise schon nach dem ersten GPS-Fix wieder von iOS suspendiert, wenn der Empfang direkt danach kurz aussetzte – weitere Standort-Updates kamen dann nicht mehr an, und der 120s-Timeout lief oft erst viele Minuten später, sobald ein zufälliges anderes Beacon-Ereignis die App kurz aufweckte (Bugreport 2026-12-28: Fahrt nach 2 Versuchen über insgesamt 14 Minuten komplett verworfen, obwohl durchgehend gefahren wurde). Die App bleibt jetzt über das gesamte Bewegungsfenster als aktiver Hintergrundprozess angemeldet statt nur für die ersten Sekunden.

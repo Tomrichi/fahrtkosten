@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 191 – aktuell -->
+<!-- 1.17.55 Build 192 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Weitere Absicherung gegen App-Suspendierung bei iBeacon-Fahrten</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 192</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Weitere Absicherung gegen App-Suspendierung während der iBeacon-Bewegungsbestätigung:</strong> Während der bis zu 2-minütigen Bewegungsbestätigung liefert GPS jetzt durchgehend Updates ohne Distanzschwelle statt erst wieder nach 10m Bewegung – stand das Fahrzeug noch, kam sonst nach dem ersten Fix kein weiteres Update mehr rein, und iOS konnte die App währenddessen suspendieren. Zusätzlich prüft jetzt jedes eingehende Standort-Update selbst, ob die 2 Minuten bereits überschritten sind, statt sich allein auf den separat geplanten Timer zu verlassen.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 191 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: echte iBeacon-Fahrt während Bewegungsbestätigung manchmal verloren</div>
     </div>
