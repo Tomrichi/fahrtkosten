@@ -138,6 +138,8 @@ final class LocationTracker: NSObject, ObservableObject {
     }
 
     private var carPlayAutoStopWorkItem: DispatchWorkItem?
+    private var carPlayAutoStopBgTaskID: UIBackgroundTaskIdentifier = .invalid
+    private var carPlayAutoStopSavedDistanceFilter: CLLocationDistance?
 
     /// Plant das automatische Stoppen nach Trennen von CarPlay, aber erst nach einer kurzen
     /// Gnadenfrist: (Wireless-)CarPlay trennt sich manchmal für wenige Sekunden und verbindet
@@ -145,17 +147,55 @@ final class LocationTracker: NSObject, ObservableObject {
     /// beenden. Lebt hier im Singleton statt im CarPlaySceneDelegate, weil Letzterer von
     /// CarPlay nach dem Trennen jederzeit deallokiert werden kann und ein verzögerter Block,
     /// der auf ihn als `self` angewiesen wäre, dann nie ausgeführt würde.
+    ///
+    /// Das Auto steht während dieser Gnadenfrist bereits (bzw. kommt gerade zum Stehen) – mit
+    /// dem sonst üblichen distanceFilter=10 käme danach kein weiteres Standort-Update mehr rein,
+    /// und iOS könnte die App schon vor Ablauf der Frist suspendieren, ohne dass der
+    /// automatische Stopp je feuert (Bugreport 2026-12-28: CarPlay-Fahrt blieb endlos als
+    /// "aktiv" stehen). Dieselben zwei Maßnahmen wie beim iBeacon-Bewegungsfenster: durchgehende
+    /// Updates ohne Distanzschwelle plus Background-Task über die gesamte Wartezeit.
     func scheduleCarPlayAutoStop(after seconds: TimeInterval, action: @escaping () -> Void) {
         carPlayAutoStopWorkItem?.cancel()
-        let item = DispatchWorkItem(block: action)
+        endCarPlayAutoStopBackgroundTask()
+
+        AppLogger.shared.log("CarPlay: Trennung erkannt, automatischer Stopp in \(Int(seconds))s geplant", level: .gps)
+        carPlayAutoStopSavedDistanceFilter = manager.distanceFilter
+        manager.distanceFilter = kCLDistanceFilterNone
+        carPlayAutoStopBgTaskID = UIApplication.shared.beginBackgroundTask(withName: "CarPlayAutoStop") { [weak self] in
+            self?.endCarPlayAutoStopBackgroundTask()
+        }
+
+        let item = DispatchWorkItem { [weak self] in
+            self?.restoreDistanceFilterAfterCarPlayAutoStop()
+            self?.endCarPlayAutoStopBackgroundTask()
+            action()
+        }
         carPlayAutoStopWorkItem = item
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: item)
     }
 
     /// Verbindet sich CarPlay innerhalb der Gnadenfrist wieder, wird der geplante Auto-Stopp verworfen.
     func cancelPendingCarPlayAutoStop() {
+        if carPlayAutoStopWorkItem != nil {
+            AppLogger.shared.log("CarPlay: erneut verbunden, geplanter automatischer Stopp verworfen", level: .gps)
+        }
         carPlayAutoStopWorkItem?.cancel()
         carPlayAutoStopWorkItem = nil
+        restoreDistanceFilterAfterCarPlayAutoStop()
+        endCarPlayAutoStopBackgroundTask()
+    }
+
+    private func restoreDistanceFilterAfterCarPlayAutoStop() {
+        if let saved = carPlayAutoStopSavedDistanceFilter {
+            manager.distanceFilter = saved
+        }
+        carPlayAutoStopSavedDistanceFilter = nil
+    }
+
+    private func endCarPlayAutoStopBackgroundTask() {
+        guard carPlayAutoStopBgTaskID != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(carPlayAutoStopBgTaskID)
+        carPlayAutoStopBgTaskID = .invalid
     }
 
     /// Stoppt sofort ohne Geocoding (keine Netzwerk-Abfrage) – für Kontexte mit sehr knappem

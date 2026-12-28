@@ -104,14 +104,20 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // zu Ende – sonst bliebe eine beim Trennen pausierte Fahrt für immer unbeendet, da es
         // ohne CarPlay-Bildschirm keine "Weiter"-Taste mehr gibt, um sie fortzusetzen.
         let gps = readGPSState()
-        guard gps.recording else { return }
+        guard gps.recording else {
+            AppLogger.shared.log("CarPlay: Verbindung getrennt, keine aktive GPS-Aufzeichnung", level: .gps)
+            return
+        }
 
         LocationTracker.shared.scheduleCarPlayAutoStop(after: 15) {
             // Erneut prüfen: falls der Nutzer zwischenzeitlich manuell über CarPlay gestoppt
             // hat (z. B. kurz vor dem endgültigen Trennen), hier nichts tun.
             guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
             let stillRecording = ud.bool(forKey: "gpsIsRecording")
-            guard stillRecording else { return }
+            guard stillRecording else {
+                AppLogger.shared.log("CarPlay: automatischer Stopp übersprungen (zwischenzeitlich bereits anderweitig gestoppt)", level: .gps)
+                return
+            }
 
             // Kein tripStartDate in diesem Prozess → wurde zwischen Verbinden und Trennen von
             // iOS neu gestartet (z. B. bei einer sehr langen Fahrt). Aus den laufend für
@@ -140,7 +146,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                     return trip.id.uuidString
                 }
                 if savedTripID != nil {
+                    AppLogger.shared.log("CarPlay: automatischer Stopp nach Prozess-Neustart, Fahrt aus App-Group-Status wiederhergestellt", level: .gps)
                     NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+                } else {
+                    AppLogger.shared.log("CarPlay: automatischer Stopp nach Prozess-Neustart übersprungen, keine verwertbaren GPS-Daten", level: .gps)
                 }
                 return
             }
@@ -163,6 +172,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 // App sie beim nächsten Öffnen zur Kontrolle im Bearbeiten-Sheet anzeigen kann.
                 ud.set(trip.id.uuidString, forKey: "gpsReviewTripID")
                 ud.synchronize()
+                AppLogger.shared.log("CarPlay: automatischer Stopp ausgeführt, Fahrt gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
                 NotificationCenter.default.post(
                     name: NSNotification.Name("carPlayStopGPS"), object: nil
                 )
@@ -329,6 +339,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
         ud.set(true, forKey: "carPlayStartGPS")
         ud.synchronize()
+        AppLogger.shared.log("CarPlay: automatischer GPS-Start", level: .gps)
         LocationTracker.shared.requestAndStart()
         // Notification für den Fall, dass die App-UI parallel offen ist (no-op dank Guard in requestAndStart)
         NotificationCenter.default.post(name: NSNotification.Name("carPlayStartGPS"), object: nil)
@@ -342,6 +353,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         guard let ud = UserDefaults(suiteName: Self.appGroup) else { return }
         ud.set(true, forKey: "carPlayStartGPS")
         ud.synchronize()
+        AppLogger.shared.log("CarPlay: automatischer GPS-Start (GPS-light)", level: .gps)
         LocationTracker.shared.startLightSession()
         NotificationCenter.default.post(name: NSNotification.Name("carPlayStartGPS"), object: nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
@@ -375,6 +387,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             applyDefaultFuelData(to: &trip)
             trip.routeCoordinatesEncoded = encodeRoute(LocationTracker.shared.routeCoordinates)
             CarPlayDataAccess.saveTrip(trip)
+            AppLogger.shared.log("CarPlay: Fahrt manuell über CarPlay gestoppt, gespeichert, \(String(format: "%.2f", km)) km", level: .gps)
             self?.renderDashboard()
         }
 
@@ -399,6 +412,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         // km = 0 da wir in CarPlay keine Tastatur haben
         // Nutzer wird über Alert informiert
         CarPlayDataAccess.finishActiveTrip(finished)
+        AppLogger.shared.log("CarPlay: Siri-Fahrt über CarPlay gestoppt, gespeichert (0 km, Nachtrag nötig)", level: .gps)
         renderDashboard()
 
         // Kurze Bestätigung als neues Template

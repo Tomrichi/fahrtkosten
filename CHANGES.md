@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 194 (Dezember 2026)
+
+- **Geändert: CarPlay-Fahrt konnte nach dem Trennen endlos als "aktiv" stehen bleiben.** Der automatische Stopp nach Trennen von CarPlay (15 Sekunden Gnadenfrist, falls sich CarPlay nicht sofort wieder verbindet) hatte bislang keinerlei Absicherung gegen eine App-Suspendierung während dieser Wartezeit – steht das Fahrzeug bereits, kamen mit dem sonst üblichen GPS-Distanzfilter keine weiteren Standort-Updates mehr rein, und iOS konnte die App suspendieren, bevor der automatische Stopp je feuerte. Jetzt bleibt die App über die gesamte Gnadenfrist als aktiver Hintergrundprozess angemeldet, mit durchgehenden GPS-Updates ohne Distanzschwelle. Zusätzlich protokolliert der gesamte CarPlay-Start/Stopp-Ablauf jetzt im Diagnoseprotokoll, damit ein künftiger Fall sofort erkennbar ist.
+
 ## Version 1.17.55 Build 192 (Dezember 2026)
 
 - **Geändert: Weitere Absicherung gegen App-Suspendierung während der iBeacon-Bewegungsbestätigung.** Während der bis zu 2-minütigen Bewegungsbestätigung liefert GPS jetzt durchgehend Updates ohne Distanzschwelle statt erst wieder nach 10m Bewegung – stand das Fahrzeug noch, kam sonst nach dem ersten Fix kein weiteres Update mehr rein, und iOS konnte die App währenddessen suspendieren. Zusätzlich prüft jetzt jedes eingehende Standort-Update selbst, ob die 2 Minuten bereits überschritten sind, statt sich allein auf den separat geplanten Timer zu verlassen, der nach einer zwischenzeitlichen Suspendierung teils erst Minuten zu spät feuerte.

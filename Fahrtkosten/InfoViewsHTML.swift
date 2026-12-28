@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 192 – aktuell -->
+<!-- 1.17.55 Build 194 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: CarPlay-Fahrt blieb nach dem Trennen manchmal endlos aktiv</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 194</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>CarPlay-Fahrt konnte nach dem Trennen endlos als "aktiv" stehen bleiben:</strong> Der automatische Stopp nach Trennen von CarPlay (15 Sekunden Gnadenfrist) hatte bislang keinerlei Absicherung gegen eine App-Suspendierung während dieser Wartezeit – steht das Fahrzeug bereits, kamen mit dem sonst üblichen GPS-Distanzfilter keine weiteren Standort-Updates mehr rein, und iOS konnte die App suspendieren, bevor der automatische Stopp je feuerte. Jetzt bleibt die App über die gesamte Gnadenfrist als aktiver Hintergrundprozess angemeldet, mit durchgehenden GPS-Updates ohne Distanzschwelle.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 192 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Weitere Absicherung gegen App-Suspendierung bei iBeacon-Fahrten</div>
     </div>
