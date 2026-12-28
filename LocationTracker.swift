@@ -640,13 +640,9 @@ final class LocationTracker: NSObject, ObservableObject {
     private static let beaconProximityTimeout: TimeInterval = 8
 
     private var beaconAwaitingMovementConfirmation = false
-    /// Wird bei jedem Standort-Update während der Bewegungsbestätigung gesetzt, unabhängig von
-    /// dessen Geschwindigkeit – dient nur dazu, zu erkennen, dass CoreLocation überhaupt schon
-    /// einen Fix geliefert und die App damit beim System registriert hat (siehe
-    /// beginBeaconMovementConfirmation()).
-    private var beaconMovementFixReceived = false
     private var beaconMovementBaselineLocation: CLLocation?
     private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
+    private var beaconMovementBgTaskID: UIBackgroundTaskIdentifier = .invalid
     private var beaconExitPending = false
     /// Zeitpunkt des ERSTEN Austritts einer laufenden Austritts-Serie (siehe
     /// beaconExitStreakMaxDuration) – bleibt über mehrere kurze Austritt/Eintritt-Zyklen hinweg
@@ -763,44 +759,33 @@ final class LocationTracker: NSObject, ObservableObject {
         // das dasselbe Flag erst NACH erfolgreicher Bestätigung setzt).
         manager.allowsBackgroundLocationUpdates = true
         manager.startUpdatingLocation()
-        // Der Beacon-Eintritt weckt die App oft nur für ein kurzes Zeitfenster. Bekommt
-        // CoreLocation darin keinen einzigen Standort-Fix (z. B. kalter GPS-Start in der
-        // Tiefgarage), registriert sich die App nicht rechtzeitig als aktiver Hintergrund-
-        // Standort-Verbraucher und wird von iOS direkt danach wieder suspendiert – die
-        // Bewegungsbestätigung bliebe dann unter Umständen stunden- statt sekundenlang aus,
-        // bis irgendein anderes Systemereignis die App zufällig erneut aufweckt (die echte
-        // Fahrt wäre dann längst vorbei). Gleiches Prinzip wie bei GPSFahrtStartenIntent.
-        beaconMovementFixReceived = false
         beaconMovementBaselineLocation = nil
-        nonisolated(unsafe) var bgTaskID: UIBackgroundTaskIdentifier = .invalid
-        bgTaskID = UIApplication.shared.beginBackgroundTask(withName: "BeaconBewegungsbestaetigung") {
-            UIApplication.shared.endBackgroundTask(bgTaskID)
-        }
-        // Eine feste, kurze Pause reichte hier nicht: wird der Prozess erst durch den
-        // Beacon-Eintritt neu gestartet, kann CoreLocation in 5s oft noch keinen einzigen Fix
-        // liefern, der die App beim System als aktiven Hintergrund-Standort-Verbraucher
-        // registriert – der Prozess wird dann direkt danach suspendiert, und der 120s-Timeout
-        // weiter unten läuft nie (Bugreport 2026-12-22: iBeacon-Fahrt erneut nicht
-        // aufgezeichnet). Aktiv auf den ersten Fix warten, wie bei GPSFahrtStartenIntent.
-        Task { [weak self] in
-            for _ in 0 ..< 20 {
-                try? await Task.sleep(nanoseconds: 500_000_000)
-                guard let self, self.beaconAwaitingMovementConfirmation else { break }
-                if self.beaconMovementFixReceived { break }
-            }
-            if bgTaskID != .invalid {
-                UIApplication.shared.endBackgroundTask(bgTaskID)
-                bgTaskID = .invalid
-            }
+        // Bleibt über das GESAMTE Bewegungsfenster aktiv, nicht nur für die ersten Sekunden bis
+        // zum ersten Fix: Ein einzelner früher Fix reichte iOS zeitweise nicht aus, um die App
+        // durchgehend wach zu halten, wenn der GPS-Empfang direkt danach kurz aussetzt (z. B.
+        // GPS-Lücke in der Nähe des Hauses) – die App wurde dann trotzdem zwischenzeitlich
+        // suspendiert, `didUpdateLocations` kam nicht mehr an, und der 120s-Timeout lief erst
+        // Minuten später, nachdem ein zufälliges anderes Beacon-Ereignis die App kurz aufgeweckt
+        // hatte – eine echte, laufende Fahrt ging dabei komplett verloren (Bugreport 2026-12-28).
+        endBeaconMovementBackgroundTask()
+        beaconMovementBgTaskID = UIApplication.shared.beginBackgroundTask(withName: "BeaconBewegungsbestaetigung") { [weak self] in
+            self?.endBeaconMovementBackgroundTask()
         }
         let timeout = DispatchWorkItem { [weak self] in
             guard let self, self.beaconAwaitingMovementConfirmation else { return }
             self.beaconAwaitingMovementConfirmation = false
             self.manager.stopUpdatingLocation()
+            self.endBeaconMovementBackgroundTask()
             AppLogger.shared.log("iBeacon: Keine Bewegung erkannt, Start verworfen (vermutlich nur kurz am Auto)", level: .gps)
         }
         beaconMovementTimeoutWorkItem = timeout
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.beaconMovementTimeout, execute: timeout)
+    }
+
+    private func endBeaconMovementBackgroundTask() {
+        guard beaconMovementBgTaskID != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(beaconMovementBgTaskID)
+        beaconMovementBgTaskID = .invalid
     }
 
     /// Prüft, ob laut App Group noch eine Kurzbefehl-Fahrt als aktiv markiert ist, obwohl dieser
@@ -953,7 +938,6 @@ extension LocationTracker: CLLocationManagerDelegate {
         // iBeacon: wartet auf eine Bewegungsbestätigung nach Betreten der Fahrzeug-Region,
         // bevor offiziell eine Fahrt gestartet wird (siehe handleBeaconEnter).
         if beaconAwaitingMovementConfirmation {
-            beaconMovementFixReceived = true
             let accurateFixes = newLocations.filter { $0.horizontalAccuracy > 0 && $0.horizontalAccuracy < 65 }
             if beaconMovementBaselineLocation == nil {
                 beaconMovementBaselineLocation = accurateFixes.first
@@ -966,6 +950,7 @@ extension LocationTracker: CLLocationManagerDelegate {
                 beaconAwaitingMovementConfirmation = false
                 beaconMovementTimeoutWorkItem?.cancel()
                 manager.stopUpdatingLocation()
+                endBeaconMovementBackgroundTask()
                 let detail = fastFix != nil
                     ? "\(String(format: "%.1f", confirmed.speed * 3.6)) km/h"
                     : "Strecke ≥\(Int(Self.beaconMovementDistanceThreshold))m"

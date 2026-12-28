@@ -2,6 +2,10 @@
 
 ---
 
+## Version 1.17.55 Build 191 (Dezember 2026)
+
+- **Fix: Echte iBeacon-Fahrt während der Bewegungsbestätigung manchmal komplett verloren, ohne jeden Hinweis im Protokoll.** Die App wurde während der bis zu 2-minütigen Bewegungsbestätigung nach Betreten der Fahrzeug-Region teilweise schon nach dem ersten GPS-Fix wieder von iOS suspendiert, wenn der Empfang direkt danach kurz aussetzte – weitere Standort-Updates kamen dann nicht mehr an, und der 120s-Timeout lief oft erst viele Minuten später, sobald ein zufälliges anderes Beacon-Ereignis die App kurz aufweckte (Bugreport 2026-12-28: Fahrt nach 2 Versuchen über insgesamt 14 Minuten komplett verworfen, obwohl durchgehend gefahren wurde). Die App bleibt jetzt über das gesamte Bewegungsfenster als aktiver Hintergrundprozess angemeldet statt nur für die ersten Sekunden.
+
 ## Version 1.17.55 Build 190 (Dezember 2026)
 
 - **Fix: Gerade erst gestartete iBeacon-Fahrt wurde manchmal nach wenigen Sekunden fälschlich als "verwaist" beendet.** Die mit Build 186 eingeführte aktive Zustandsabfrage nach Monitoring-Start kann deutlich verzögert antworten – kam die Antwort "außerhalb", nachdem im selben Prozess längst regulär eine Fahrt gestartet war, wurde diese fälschlich als Prozess-Neustart-Fall erkannt und sofort gestoppt (Bugreport 2026-12-27: Fahrt nach 37s mit nur 0.01 km beendet, Start = Ziel). Die Zustandsabfrage prüft jetzt vorher, ob der aktuelle Prozess die Fahrt selbst kennt, bevor sie sie als verwaist stoppt.

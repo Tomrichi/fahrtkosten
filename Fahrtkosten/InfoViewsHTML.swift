@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 190 – aktuell -->
+<!-- 1.17.55 Build 191 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: echte iBeacon-Fahrt während Bewegungsbestätigung manchmal verloren</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 191</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Echte iBeacon-Fahrt während der Bewegungsbestätigung manchmal komplett verloren, ohne jeden Hinweis im Protokoll:</strong> Die App wurde während der bis zu 2-minütigen Bewegungsbestätigung nach Betreten der Fahrzeug-Region teilweise schon nach dem ersten GPS-Fix wieder von iOS suspendiert, wenn der Empfang direkt danach kurz aussetzte – weitere Standort-Updates kamen dann nicht mehr an, und der Timeout lief oft erst viele Minuten später, sobald ein zufälliges anderes Beacon-Ereignis die App kurz aufweckte. Die App bleibt jetzt über das gesamte Bewegungsfenster als aktiver Hintergrundprozess angemeldet statt nur für die ersten Sekunden.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 190 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: gerade gestartete iBeacon-Fahrt manchmal fälschlich sofort beendet</div>
     </div>
