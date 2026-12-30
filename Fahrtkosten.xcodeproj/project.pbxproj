@@ -413,7 +413,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 4A8674A22F82E1CF00885EED /* Build configuration list for PBXNativeTarget "Fahrtkosten" */;
 			buildPhases = (
-				4A420D842F859AF30090B362 /* Run Script */,
 				4A8674932F82E1CD00885EED /* Sources */,
 				4A8674942F82E1CD00885EED /* Frameworks */,
 				4A8674952F82E1CD00885EED /* Resources */,
@@ -591,28 +590,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		4A420D842F859AF30090B362 /* Run Script */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 8;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Run Script";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-			shellPath = /bin/sh;
-			shellScript = "export PATH=\"/usr/bin:/usr/local/bin:$PATH\"\n\nif [ \"${CONFIGURATION}\" == \"Release\" ] && [ \"${ACTION}\" == \"install\" ]; then\n    buildNumber=$((CURRENT_PROJECT_VERSION + 1))\n    cd \"$PROJECT_DIR\"\n    agvtool new-version -all $buildNumber\n\nfi\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3B1250E2B56CE3323CD701EF /* Sources */ = {
