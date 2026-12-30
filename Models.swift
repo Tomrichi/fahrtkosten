@@ -345,7 +345,7 @@ struct ChangeLogEntry: Identifiable, Codable {
         return obj
     }
 
-    private static func describeJSONValue(_ value: Any) -> String {
+    private nonisolated static func describeJSONValue(_ value: Any) -> String {
         if let s = value as? String { return s }
         if let n = value as? NSNumber { return n.stringValue }
         if value is NSNull { return "–" }
