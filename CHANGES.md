@@ -2,6 +2,13 @@
 
 ---
 
+## Version 1.17.55 Build 196 (Dezember 2026)
+
+- **Fix: iBeacon-Fahrt im Hintergrund nicht erkannt.** iOS suspendierte die App während der Bewegungsbestätigung weiterhin, der 120-Sekunden-Timeout lief teils erst nach 10 bzw. 49 Minuten (Bugreport 2026-12-30, Rückfahrt verloren). Die App hält jetzt eine Standort-Session mit "Immer"-Berechtigung, startet GPS sofort beim Betreten der Beacon-Region statt erst nach der 8-sekündigen Nähe-Prüfung und zeigt dabei den Standort-Hinweis an. Wacht sie trotzdem verspätet auf, startet die Fahrt noch, sofern gerade gefahren wird. Das Protokoll nennt jetzt Wartezeit und Anzahl der Standort-Fixe.
+- **Fix: "Startort"/"Zielort" statt Adressen im Kontroll-Formular.** Die kurz nach dem Speichern ermittelten Adressen erscheinen jetzt auch im bereits geöffneten Formular. Eigene Eingaben bleiben erhalten.
+- **Geändert: iBeacon-Fahrt endet nach dem Abstellen deutlich schneller.** Bisher vergingen in Fahrzeugnähe immer 3 Minuten. Jetzt endet die Fahrt, sobald man 30 m vom letzten Fahrpunkt entfernt ist oder das Auto 45 Sekunden steht (Prüfung alle 10 Sekunden), beim Öffnen der App schon nach 10 Sekunden Stillstand. Das Sicherheitsnetz nach 180 Sekunden bleibt.
+- **Fix: Fahrt konnte beim Wechsel der Startart abbrechen.** Wurde während der iBeacon-Bewegungsbestätigung manuell eine Fahrt gestartet, fing die Bestätigung deren Standort-Updates ab.
+
 ## Version 1.17.55 Build 195 (Dezember 2026)
 
 - **Geändert: Automatischer Fahrt-Start über iBeacon wurde übersprungen, wenn man beim Aktivieren/Neustart des Monitorings schon in Reichweite des Beacons war.** iOS meldet einen Regions-Eintritt nur bei einem frischen Übergang von außerhalb nach innerhalb – war man beim (Neu-)Start des iBeacon-Monitorings (z. B. gerade erst in den Einstellungen aktiviert) bereits in Reichweite, blieb die Bewegungsbestätigung bisher dauerhaft unausgelöst, obwohl kurz danach tatsächlich losgefahren wurde. Die aktive Zustandsabfrage nach Monitoring-Start löst jetzt auch bei "bereits innerhalb" dieselbe Bewegungsbestätigung wie ein echter Regions-Eintritt aus.

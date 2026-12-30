@@ -128,6 +128,12 @@ struct TripFormView: View {
         if case .gpsResult(_, _, _, let d) = mode { return d }
         return 0
     }
+    /// Aktuell gespeicherte Adressen [von, nach] der bearbeiteten Fahrt.
+    private var storedAddress: [String]? {
+        guard let id = editingTrip?.id, let t = store.trips.first(where: { $0.id == id }) else { return nil }
+        return [t.from, t.to]
+    }
+
     private var editingTrip: Trip? {
         if case .edit(let t) = mode { return t }
         return nil
@@ -860,6 +866,13 @@ struct TripFormView: View {
             }
             .onChange(of: to) { _, _ in
                 if !isGPS && !isEdit { scheduleAutoCalculate() }
+            }
+            // Nachgetragene GPS-Adresse ins offene Formular übernehmen, sofern dort noch der
+            // Stand vom Öffnen steht – eigene Eingaben bleiben unangetastet.
+            .onChange(of: storedAddress) { old, new in
+                guard let old, let new else { return }
+                if from == old[0] { from = new[0] }
+                if to   == old[1] { to   = new[1] }
             }
             // Einstellungsänderung live übernehmen (nur im Add-Modus)
             .onChange(of: defaultFuelTypeKey) { _, _ in

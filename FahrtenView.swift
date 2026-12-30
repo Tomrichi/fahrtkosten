@@ -602,6 +602,11 @@ struct FahrtenView: View {
                     checkForGPSReviewTrip()
                 }
             }
+            // Adresse kommt erst nach dem Speichern der Fahrt – ohne Nachladen zeigten Liste und
+            // offenes Kontroll-Sheet weiter "Startort"/"Zielort" (Bugreport 2026-12-30).
+            .onReceive(NotificationCenter.default.publisher(for: .gpsTripAddressUpdated)) { _ in
+                store.reloadFromWatch()
+            }
             .task {
                 // Deckt den Fall ab, dass die App komplett geschlossen war, als CarPlay oder ein
                 // Kurzbefehl die GPS-Fahrt automatisch gestoppt und gespeichert hat – dann kommt

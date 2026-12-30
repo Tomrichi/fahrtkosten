@@ -158,6 +158,7 @@ private struct IntentDataAccess {
             FahrtenbuchChainAppender.logTripUpdated(before: before, after: trips[idx])
             saveTrips(trips)
         }
+        NotificationCenter.default.post(name: .gpsTripAddressUpdated, object: nil)
     }
 }
 

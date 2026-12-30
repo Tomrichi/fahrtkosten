@@ -1268,13 +1268,35 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 195 – aktuell -->
+<!-- 1.17.55 Build 196 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">iBeacon: Fahrten starten zuverlässiger und erscheinen nach dem Abstellen schneller</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 196</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>iBeacon-Fahrt im Hintergrund nicht erkannt:</strong> iOS konnte die App anhalten, während sie nach dem Einsteigen auf Bewegung wartete. Die Fahrt wurde dann nicht aufgezeichnet. GPS startet jetzt sofort, sobald das iPhone den Beacon erkennt, und die App bleibt dafür als Standort-App angemeldet. Der Standort-Hinweis von iOS kann deshalb auch kurz erscheinen, wenn du nur am Auto vorbeigehst.</li>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Fahrt endet nach dem Abstellen schneller:</strong> Bisher dauerte es in der Nähe des Autos immer 3 Minuten, bis eine iBeacon-Fahrt gespeichert wurde. Sobald der Beacon außer Reichweite ist, reicht jetzt ein Abstand von 30 Metern oder ein Stillstand von 45 Sekunden. Öffnest du die App, genügen 10 Sekunden Stillstand.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Startort und Zielort statt Adressen:</strong> Die ermittelten Adressen erscheinen jetzt auch dann, wenn das Formular der Fahrt schon geöffnet ist. Deine eigenen Eingaben bleiben erhalten.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Manuell gestartete Fahrt konnte abbrechen:</strong> Wer eine Fahrt von Hand startete, während die iBeacon-Automatik noch auf Bewegung wartete, verlor unter Umständen die Aufzeichnung.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 195 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: iBeacon-Fahrt-Start übersprungen, wenn beim Aktivieren schon in Reichweite</div>
     </div>
