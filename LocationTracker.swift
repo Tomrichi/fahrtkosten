@@ -1119,15 +1119,29 @@ extension LocationTracker: CLLocationManagerDelegate {
         @unknown default: stateText = "unbekannt(\(state))"
         }
         AppLogger.shared.log("iBeacon: Zustandsabfrage nach Monitoring-Start: \(stateText)", level: .gps)
-        guard state == .outside else { return }
-        // Diese Antwort kann deutlich verzögert eintreffen (siehe requestState in
-        // updateBeaconMonitoring) – trifft sie erst ein, während im selben Prozess längst
-        // regulär eine Fahrt läuft, darf sie diese nicht als "verwaist" stoppen. Nur wenn dieser
-        // Prozess selbst nichts von einer laufenden Aufzeichnung weiß, wie es
-        // recoverOrphanedBeaconTripIfNeeded eigentlich voraussetzt (Bugreport 2026-12-27: echte,
-        // gerade gestartete Fahrt wurde nach 37s fälschlich als verwaist gestoppt).
-        guard !isActive && !isLightSessionActive else { return }
-        recoverOrphanedBeaconTripIfNeeded()
+        switch state {
+        case .outside:
+            // Diese Antwort kann deutlich verzögert eintreffen (siehe requestState in
+            // updateBeaconMonitoring) – trifft sie erst ein, während im selben Prozess längst
+            // regulär eine Fahrt läuft, darf sie diese nicht als "verwaist" stoppen. Nur wenn
+            // dieser Prozess selbst nichts von einer laufenden Aufzeichnung weiß, wie es
+            // recoverOrphanedBeaconTripIfNeeded eigentlich voraussetzt (Bugreport 2026-12-27:
+            // echte, gerade gestartete Fahrt wurde nach 37s fälschlich als verwaist gestoppt).
+            guard !isActive && !isLightSessionActive else { return }
+            recoverOrphanedBeaconTripIfNeeded()
+        case .inside:
+            // didEnterRegion feuert laut CoreLocation nur bei einem frischen Übergang
+            // außerhalb→innerhalb – war man beim (Neu-)Start des Monitorings (z. B. gerade erst
+            // in den Einstellungen aktiviert, oder App-Neustart) schon in Reichweite, bliebe die
+            // ganze Bewegungsbestätigung sonst für immer unausgelöst, obwohl man kurz danach
+            // tatsächlich losfährt (Bugreport 2026-12-30). handleBeaconEnter() hat dieselben
+            // Schutz-Guards wie ein echter Region-Eintritt, ein Doppelstart ist also ausgeschlossen.
+            handleBeaconEnter()
+        case .unknown:
+            break
+        @unknown default:
+            break
+        }
     }
 
     func locationManager(_ manager: CLLocationManager, didRange beacons: [CLBeacon], satisfying beaconConstraint: CLBeaconIdentityConstraint) {

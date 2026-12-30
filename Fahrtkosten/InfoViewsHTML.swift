@@ -1268,13 +1268,32 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 194 – aktuell -->
+<!-- 1.17.55 Build 195 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">Fix: iBeacon-Fahrt-Start übersprungen, wenn beim Aktivieren schon in Reichweite</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 195</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Automatischer Fahrt-Start über iBeacon wurde übersprungen, wenn man beim Aktivieren/Neustart des Monitorings schon in Reichweite des Beacons war:</strong> iOS meldet einen Regions-Eintritt nur bei einem frischen Übergang von außerhalb nach innerhalb – war man beim (Neu-)Start des iBeacon-Monitorings bereits in Reichweite, blieb die Bewegungsbestätigung bisher dauerhaft unausgelöst, obwohl kurz danach tatsächlich losgefahren wurde. Die aktive Zustandsabfrage nach Monitoring-Start löst jetzt auch bei "bereits innerhalb" dieselbe Bewegungsbestätigung wie ein echter Regions-Eintritt aus.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 194 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Fix: CarPlay-Fahrt blieb nach dem Trennen manchmal endlos aktiv</div>
     </div>
