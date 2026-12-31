@@ -7,6 +7,7 @@
 - **Fix: iBeacon-Fahrten im Hintergrund weiterhin nicht oder nur bruchstückhaft aufgezeichnet.** Build 196 (Standort-Session) hat das nicht behoben. Ursache jetzt im Simulator mit iOS 27.3 nachgestellt: iOS hält eine App trotz "Immer"-Berechtigung nach rund 30 Sekunden an, wenn GPS erst im Hintergrund gestartet wurde. Solange die iBeacon-Automatik eingeschaltet ist, läuft deshalb ab dem Öffnen der App durchgehend eine grobe, sparsame Standortabfrage. Die Positionen werden nicht gespeichert. Einstellungstext und Datenschutzhinweise sind ergänzt.
 - **Neu: Mitteilung "Auto erkannt".** Hat iOS die App beendet, kann sie die Fahrt nicht selbst aufzeichnen. Am Auto erinnert dann eine Mitteilung daran, die App kurz zu öffnen (höchstens alle 30 Minuten).
 - **Fix: 0,01 km nach einer Aufzeichnungslücke.** Fehlen zwischendurch Standort-Punkte, zählt jetzt mindestens die Luftlinie.
+- **Geändert: Datenschutzhinweise in allen vier Sprachen korrigiert.** Sie nannten GPS-Koordinaten als nicht gespeichert, obwohl die Route mit der Fahrt gespeichert wird. Außerdem berichtigt: iCloud-Abgleich mit Pro, Tankerkönig-Suchradius (50 km) und automatische Abfrage, Start- und Zielkoordinaten an Apple, Abo Fahrtenbuch Plus.
 
 ## Version 1.17.55 Build 196 (Dezember 2026)
 

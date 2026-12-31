@@ -155,14 +155,14 @@ let datenschutzHTML_de = #"""
 <body>
 
 <h1>Datenschutzerklärung</h1>
-<p class="meta">Fahrtkosten App · Version 1.16.11 · Stand 9. Juni 2026 · Build 21<br>
+<p class="meta">Fahrtkosten App · Version 1.17.55 · Stand 31. Dezember 2026<br>
 Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 
 <h2>Auf einen Blick</h2>
 <p><span class="badge ok">✅ Keine Registrierung oder Benutzerkonto erforderlich</span></p>
-<p><span class="badge ok">✅ Alle Reise- und Kostendaten ausschließlich lokal auf deinem Gerät</span></p>
+<p><span class="badge ok">✅ Reise- und Kostendaten auf deinem Gerät, mit Pro zusätzlich in deiner eigenen iCloud</span></p>
 <p><span class="badge ok">✅ Kein Tracking, keine Werbung, keine Analyse-SDKs</span></p>
-<p><span class="badge ok">✅ GPS-Rohdaten werden nicht dauerhaft gespeichert</span></p>
+<p><span class="badge ok">✅ GPS-Routen werden nur mit deinen Fahrten gespeichert, nicht beim Entwickler</span></p>
 <p><span class="badge ok">✅ Keine Weitergabe deiner Daten an den Entwickler</span></p>
 <p><span class="badge ok">✅ Belegscan (OCR) erfolgt vollständig lokal auf deinem Gerät – kein Cloud-Dienst</span></p>
 <p><span class="badge ok">✅ Globale Suchfunktion arbeitet ausschließlich lokal – keine externen Abfragen</span></p>
@@ -185,7 +185,7 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <ul>
   <li><strong>Zweckbindung:</strong> Daten werden ausschließlich für die Reisekostenabrechnung erhoben.</li>
   <li><strong>Datensparsamkeit:</strong> Es werden nur die für den jeweiligen Zweck notwendigen Daten verarbeitet.</li>
-  <li><strong>Lokale Speicherung:</strong> Alle Daten verbleiben auf deinem Gerät und werden nicht an Server des Entwicklers übertragen.</li>
+  <li><strong>Lokale Speicherung:</strong> Deine Einträge werden auf deinem Gerät gespeichert und nicht an Server des Entwicklers übertragen. Mit Fahrtkosten Pro werden sie zusätzlich über deine eigene iCloud abgeglichen.</li>
   <li><strong>Transparenz:</strong> Diese Erklärung beschreibt vollständig, welche Daten wie verarbeitet werden.</li>
 </ul>
 
@@ -193,8 +193,8 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 
 <h2>3. Erhobene und verarbeitete Daten</h2>
 
-<h3>3.1 Fahrten &amp; Reisedaten (lokal)</h3>
-<p>Die App speichert folgende Daten ausschließlich lokal auf deinem Gerät (iOS Data Protection, vollverschlüsselt):</p>
+<h3>3.1 Fahrten &amp; Reisedaten</h3>
+<p>Die App speichert folgende Daten auf deinem Gerät. Mit Fahrtkosten Pro werden sie zusätzlich über deine eigene iCloud zwischen deinen Apple-Geräten abgeglichen. Der Entwickler hat darauf keinen Zugriff.</p>
 <ul>
   <li><strong>Fahrten:</strong> Datum, Start- und Zielort, Kilometer, Abfahrts- und Ankunftszeit, berechnete Fahrzeit, Kraftstoffart, Spritpreis, Kraftstoffverbrauch, berechnete Erstattung, Notiz</li>
   <li><strong>Arbeitszeit &amp; Spesen:</strong> Datum, Region (Inland / Schweiz / Ausland), Arbeitszeit (Start/Ende), Pausenminuten, Verpflegungspauschalstufe, Abzüge für Drittmahlzeiten, eigenes Frühstück, „Am Werk gearbeitet"-Kennzeichen für die Monteurszulage, Notiz</li>
@@ -207,12 +207,11 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung / Bereitstellung der App-Funktionalität)</p>
 
 <h3>3.2 Standortdaten (GPS-Aufzeichnung)</h3>
-<p>Die GPS-Funktion ist <strong>optional</strong> und wird nur auf ausdrückliche Aktivierung genutzt.</p>
+<p>Die GPS-Funktion ist <strong>optional</strong>. Du startest die Aufzeichnung selbst oder schaltest eine Automatik ein (CarPlay, Kurzbefehle oder iBeacon). Dann beginnt und endet sie ohne weiteres Zutun, auch im Hintergrund.</p>
 <ul>
   <li><strong>iBeacon-Automatik (optional):</strong> Solange sie eingeschaltet ist, fragt die App auch im Hintergrund laufend deinen ungefähren Standort ab, damit iOS sie für die Fahrterkennung nicht anhält. Diese Positionen werden weder gespeichert noch übertragen. Ausschalten kannst du das unter Einstellungen → iBeacon-Automatik.</li>
-  <li>GPS-Koordinaten werden <strong>ausschließlich im Arbeitsspeicher (RAM)</strong> verarbeitet und nach Abschluss der Fahrt sofort verworfen.</li>
-  <li>Dauerhaft gespeichert werden nur: die berechneten <strong>Kilometer</strong>, die tatsächliche <strong>Fahrzeit</strong> sowie die per Geocoding ermittelten <strong>Adressen</strong> (Text).</li>
-  <li>Ein Bewegungsprofil wird <strong>nicht</strong> angelegt.</li>
+  <li>Mit einer GPS-Fahrt werden gespeichert: <strong>Kilometer</strong>, <strong>Fahrzeit</strong>, <strong>Adressen</strong> und die gefahrene <strong>Route</strong> als vereinfachte Folge von GPS-Punkten.</li>
+  <li>Die Route bleibt mit der Fahrt auf deinem Gerät gespeichert und wird mit Fahrtkosten Pro über deine eigene iCloud abgeglichen. Der Entwickler erhält sie nicht und wertet sie nicht aus.</li>
   <li>Pause ist eine manuelle Option während der Aufzeichnung (z.&nbsp;B. für einen Zwischenstopp); bleibt eine pausierte Aufzeichnung länger als 15 Minuten ohne Fortsetzung, stoppt sie automatisch.</li>
 </ul>
 <p><strong>Berechtigungen:</strong> Für die Hintergrundaufzeichnung ist „Standort immer erlauben" erforderlich. Du kannst den Standortzugriff jederzeit unter <em>iPhone-Einstellungen → Datenschutz &amp; Sicherheit → Ortungsdienste → Fahrtkosten</em> widerrufen.</p>
@@ -223,10 +222,10 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch aktive Nutzung der Scan-Funktion)</p>
 
 <h3>3.4 Spritpreisabfrage – Tankerkönig API</h3>
-<p>Beim Anlegen einer neuen Fahrt können auf Wunsch aktuelle Kraftstoffpreise in der Nähe abgerufen werden. Dafür werden deine aktuellen <strong>Standortkoordinaten</strong> sowie die gewählte Kraftstoffart einmalig an die <strong>Tankerkönig API</strong> übermittelt.</p>
+<p>Beim Anlegen einer neuen Fahrt ruft die App aktuelle Kraftstoffpreise in der Nähe ab, sofern der Standortzugriff erlaubt ist. Dafür werden deine aktuellen <strong>Standortkoordinaten</strong> und die gewählte Kraftstoffart an die <strong>Tankerkönig API</strong> übermittelt. Für Elektrofahrzeuge findet keine Abfrage statt.</p>
 <div class="box">
   <strong>Dienstanbieter:</strong> Tankerkönig-World GmbH, Deutschland<br>
-  <strong>Übermittelte Daten:</strong> Geografische Koordinaten, Kraftstoffart, Suchradius (5 km)<br>
+  <strong>Übermittelte Daten:</strong> Geografische Koordinaten, Kraftstoffart, Suchradius (50 km)<br>
   <strong>Übertragung:</strong> Verschlüsselt via HTTPS · Drittland-Übermittlung: Keine (Server DE/EU)
 </div>
 <p class="basis">Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch aktive Nutzung der Funktion)</p>
@@ -236,11 +235,11 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung)</p>
 
 <h3>3.6 Apple MapKit (Adressermittlung)</h3>
-<p>Nach Abschluss einer GPS-Fahrt wird der Endpunkt zur Adressermittlung über CLGeocoder an Apple-Server übertragen. Apple verknüpft diese Anfragen laut eigenen Angaben nicht mit deiner Apple ID. Mehr Infos: <a href="https://www.apple.com/legal/privacy/de-ww/">apple.com/legal/privacy</a></p>
+<p>Um Adressen zu ermitteln, werden Start- und Zielkoordinaten einer GPS-Fahrt an Apple übertragen. Für die Routenberechnung werden Start und Ziel ebenfalls an Apple übermittelt. Mehr Infos: <a href="https://www.apple.com/legal/privacy/de-ww/">apple.com/legal/privacy</a></p>
 <p class="basis">Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an nutzerfreundlicher Adressanzeige)</p>
 
-<h3>3.7 App-Kauf (Einmalkauf)</h3>
-<p>Fahrtkosten ist ein Einmalkauf im Apple App Store. Der Kaufvorgang wird ausschließlich über Apple abgewickelt. Die App verarbeitet <strong>keine Zahlungsdaten</strong>.</p>
+<h3>3.7 Käufe und Abonnement</h3>
+<p>Fahrtkosten Pro (Einmalkauf) und Fahrtenbuch Plus (Abonnement) werden ausschließlich über Apple abgewickelt. Die App verarbeitet <strong>keine Zahlungsdaten</strong>.</p>
 <p class="basis">Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung)</p>
 
 <h3>3.8 Fehlerprotokolle</h3>
@@ -254,14 +253,14 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <tr>
     <th>Datenkategorie</th><th>Speicherort</th><th>Weitergabe</th><th>Rechtsgrundlage</th>
   </tr>
-  <tr><td>Reise- und Kostendaten</td><td>Lokal (iOS, verschlüsselt)</td><td>Keine</td><td>Art. 6 I b</td></tr>
-  <tr><td>GPS-Koordinaten (Aufzeichnung)</td><td>Nur RAM (nicht dauerhaft)</td><td>Keine</td><td>Art. 6 I a</td></tr>
+  <tr><td>Reise- und Kostendaten</td><td>Lokal, mit Pro auch eigene iCloud</td><td>Keine an den Entwickler</td><td>Art. 6 I b</td></tr>
+  <tr><td>GPS-Route (Aufzeichnung)</td><td>Lokal, mit Pro auch eigene iCloud</td><td>Start und Ziel an Apple</td><td>Art. 6 I a</td></tr>
   <tr><td>Belegfotos (OCR-Scan)</td><td>Nur RAM (nicht dauerhaft)</td><td>Keine (lokal via Vision)</td><td>Art. 6 I a</td></tr>
   <tr><td>GPS-Koordinaten (Spritpreisabfrage)</td><td>Temporär (nur API-Abfrage)</td><td>Tankerkönig API (DE/EU)</td><td>Art. 6 I a</td></tr>
   <tr><td>Adressen (Geocoding)</td><td>Lokal (nach Fahrt als Text)</td><td>Kurzzeitig an Apple MapKit</td><td>Art. 6 I f</td></tr>
   <tr><td>Suchanfragen</td><td>Nur Arbeitsspeicher</td><td>Keine</td><td>Art. 6 I b</td></tr>
-  <tr><td>Private Ausgaben</td><td>Lokal (iOS, verschlüsselt)</td><td>Keine</td><td>Art. 6 I b</td></tr>
-  <tr><td>Kaufstatus (Einmalkauf)</td><td>Lokal (UserDefaults)</td><td>Keine</td><td>Art. 6 I b</td></tr>
+  <tr><td>Private Ausgaben</td><td>Lokal, mit Pro auch eigene iCloud</td><td>Keine an den Entwickler</td><td>Art. 6 I b</td></tr>
+  <tr><td>Kaufstatus</td><td>Lokal</td><td>Keine</td><td>Art. 6 I b</td></tr>
   <tr><td>Fehlerprotokoll</td><td>Lokal (iOS)</td><td>Optional per E-Mail</td><td>Art. 6 I a</td></tr>
 </table>
 
@@ -272,7 +271,7 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li><strong>iOS Data Protection:</strong> Alle lokal gespeicherten Daten sind durch hardwarebasierte Verschlüsselung (AES-256) geschützt.</li>
   <li><strong>Kein eigener Server:</strong> Deine Reisedaten werden nicht an Server des Entwicklers übertragen.</li>
   <li><strong>HTTPS-Übertragung:</strong> Alle externen API-Abfragen erfolgen ausschließlich verschlüsselt über HTTPS/TLS.</li>
-  <li><strong>GPS-Rohdaten nicht persistiert:</strong> Nach der Aufzeichnung werden nur aggregierte Werte gespeichert.</li>
+  <li><strong>GPS-Route:</strong> Gespeichert wird eine vereinfachte Route mit der jeweiligen Fahrt. Die groben Positionen der iBeacon-Automatik werden nicht gespeichert.</li>
 </ul>
 
 <hr>
@@ -305,7 +304,7 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   Anfragen werden innerhalb von 30 Tagen beantwortet.
 </div>
 
-<p class="meta" style="margin-top:32px;">Fahrtkosten · Version 1.16.11 · Thomas Wagner · 9. Juni 2026</p>
+<p class="meta" style="margin-top:32px;">Fahrtkosten · Version 1.17.55 · Thomas Wagner · 31. Dezember 2026</p>
 
 </body>
 </html>
@@ -363,14 +362,14 @@ let datenschutzHTML_en = #"""
 <body>
 
 <h1>Privacy Policy</h1>
-<p class="meta">Fahrtkosten App · Version 1.16.11 · June 9, 2026<br>
+<p class="meta">Fahrtkosten App · Version 1.17.55 · December 31, 2026<br>
 Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 
 <h2>At a Glance</h2>
 <p><span class="badge ok">✅ No registration or user account required</span></p>
-<p><span class="badge ok">✅ All travel and cost data stored exclusively on your device</span></p>
+<p><span class="badge ok">✅ Travel and cost data stored on your device, with Pro also in your own iCloud</span></p>
 <p><span class="badge ok">✅ No tracking, no ads, no analytics SDKs</span></p>
-<p><span class="badge ok">✅ Raw GPS data is not permanently stored</span></p>
+<p><span class="badge ok">✅ GPS routes are stored only with your trips, not by the developer</span></p>
 <p><span class="badge ok">✅ No data shared with the developer</span></p>
 <p><span class="badge ok">✅ Receipt scan (OCR) runs entirely locally – no cloud service</span></p>
 <p><span class="badge ok">✅ Global search works locally only – no external queries</span></p>
@@ -393,7 +392,7 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <ul>
   <li><strong>Purpose limitation:</strong> Data is collected exclusively for travel expense accounting.</li>
   <li><strong>Data minimisation:</strong> Only data necessary for the respective purpose is processed.</li>
-  <li><strong>Local storage:</strong> All data remains on your device and is not transmitted to developer servers.</li>
+  <li><strong>Local storage:</strong> Your entries are stored on your device and are not transmitted to developer servers. With Fahrtkosten Pro, they are also synced through your own iCloud.</li>
   <li><strong>Transparency:</strong> This policy fully describes what data is processed and how.</li>
 </ul>
 
@@ -401,8 +400,8 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 
 <h2>3. Data Collected and Processed</h2>
 
-<h3>3.1 Trip &amp; Travel Data (local)</h3>
-<p>The app stores the following data exclusively locally on your device (iOS Data Protection, fully encrypted):</p>
+<h3>3.1 Trip &amp; Travel Data</h3>
+<p>The app stores the following data on your device. With Fahrtkosten Pro, it is also synced between your Apple devices through your own iCloud. The developer has no access to it.</p>
 <ul>
   <li><strong>Trips:</strong> Date, origin and destination, kilometres, departure and arrival time, calculated travel time, fuel type, fuel price, consumption, calculated reimbursement, note</li>
   <li><strong>Working hours &amp; subsistence:</strong> Date, region (domestic / Switzerland / abroad), working hours (start/end), break minutes, meal allowance level, deductions for employer-provided meals, note</li>
@@ -415,12 +414,11 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Legal basis: Art. 6(1)(b) GDPR (performance of contract / provision of app functionality)</p>
 
 <h3>3.2 Location Data (GPS Recording)</h3>
-<p>The GPS feature is <strong>optional</strong> and only activated on explicit request.</p>
+<p>The GPS feature is <strong>optional</strong>. You start recording yourself or switch on an automation (CarPlay, Shortcuts or iBeacon). Recording then starts and stops without further action, including in the background.</p>
 <ul>
   <li><strong>iBeacon automation (optional):</strong> While it is switched on, the app continuously requests your approximate location, including in the background, so that iOS does not suspend it and trips can be detected. These positions are neither stored nor transmitted. You can switch this off under Settings → iBeacon-Automatik.</li>
-  <li>GPS coordinates are processed <strong>exclusively in RAM</strong> and discarded immediately after the trip ends.</li>
-  <li>Only the following are stored permanently: the calculated <strong>kilometres</strong>, the actual <strong>travel time</strong>, and the <strong>addresses</strong> determined via geocoding (as text).</li>
-  <li>No movement profile is created.</li>
+  <li>The following is stored with a GPS trip: <strong>kilometres</strong>, <strong>travel time</strong>, <strong>addresses</strong> and the <strong>route</strong> driven as a simplified series of GPS points.</li>
+  <li>The route remains stored with the trip on your device and, with Fahrtkosten Pro, is synced through your own iCloud. The developer does not receive or analyse it.</li>
   <li>Pause is a manual option during recording (e.g. for a stopover); if a paused recording is not resumed within 15 minutes, it stops automatically.</li>
 </ul>
 <p><strong>Permissions:</strong> Background recording requires "Always allow" location. You can revoke access at any time under <em>iPhone Settings → Privacy &amp; Security → Location Services → Fahrtkosten</em>.</p>
@@ -431,10 +429,10 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Legal basis: Art. 6(1)(a) GDPR (consent through active use of the scan feature)</p>
 
 <h3>3.4 Fuel Price Query – Tankerkönig API</h3>
-<p>When creating a new trip, you can optionally retrieve current fuel prices nearby. Your current <strong>location coordinates</strong> and selected fuel type are transmitted once to the <strong>Tankerkönig API</strong>.</p>
+<p>When you create a new trip, the app retrieves current fuel prices nearby if location access is allowed. Your current <strong>location coordinates</strong> and the selected fuel type are transmitted to the <strong>Tankerkönig API</strong>. No query is made for electric vehicles.</p>
 <div class="box">
   <strong>Service provider:</strong> Tankerkönig-World GmbH, Germany<br>
-  <strong>Data transmitted:</strong> Geographic coordinates, fuel type, search radius (5 km)<br>
+  <strong>Data transmitted:</strong> Geographic coordinates, fuel type, search radius (50 km)<br>
   <strong>Transfer:</strong> Encrypted via HTTPS · Third-country transfer: None (servers DE/EU)
 </div>
 <p class="basis">Legal basis: Art. 6(1)(a) GDPR (consent through active use of the feature)</p>
@@ -444,11 +442,11 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Legal basis: Art. 6(1)(b) GDPR (performance of contract)</p>
 
 <h3>3.6 Apple MapKit (Address Lookup)</h3>
-<p>After completing a GPS trip, the endpoint is transmitted to Apple servers for address lookup via CLGeocoder. According to Apple, these requests are not linked to your Apple ID. More info: <a href="https://www.apple.com/legal/privacy/en-ww/">apple.com/legal/privacy</a></p>
+<p>To determine addresses, the start and end coordinates of a GPS trip are transmitted to Apple. The start and destination are also transmitted to Apple for route calculation. More info: <a href="https://www.apple.com/legal/privacy/en-ww/">apple.com/legal/privacy</a></p>
 <p class="basis">Legal basis: Art. 6(1)(f) GDPR (legitimate interest in user-friendly address display)</p>
 
-<h3>3.7 App Purchase (One-Time)</h3>
-<p>Fahrtkosten is a one-time purchase in the Apple App Store. The purchase is handled exclusively by Apple. The app does <strong>not</strong> process any payment data.</p>
+<h3>3.7 Purchases and Subscription</h3>
+<p>Fahrtkosten Pro (one-time purchase) and Fahrtenbuch Plus (subscription) are handled exclusively by Apple. The app does <strong>not</strong> process any payment data.</p>
 <p class="basis">Legal basis: Art. 6(1)(b) GDPR (performance of contract)</p>
 
 <h3>3.8 Error Logs</h3>
@@ -462,14 +460,14 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <tr>
     <th>Data Category</th><th>Storage</th><th>Sharing</th><th>Legal Basis</th>
   </tr>
-  <tr><td>Travel &amp; cost data</td><td>Local (iOS, encrypted)</td><td>None</td><td>Art. 6(1)(b)</td></tr>
-  <tr><td>GPS coordinates (recording)</td><td>RAM only (not permanent)</td><td>None</td><td>Art. 6(1)(a)</td></tr>
+  <tr><td>Travel &amp; cost data</td><td>Local, with Pro also your own iCloud</td><td>None to the developer</td><td>Art. 6(1)(b)</td></tr>
+  <tr><td>GPS route (recording)</td><td>Local, with Pro also your own iCloud</td><td>Start and end to Apple</td><td>Art. 6(1)(a)</td></tr>
   <tr><td>Receipt photos (OCR scan)</td><td>RAM only (not permanent)</td><td>None (local via Vision)</td><td>Art. 6(1)(a)</td></tr>
   <tr><td>GPS coordinates (fuel query)</td><td>Temporary (API call only)</td><td>Tankerkönig API (DE/EU)</td><td>Art. 6(1)(a)</td></tr>
   <tr><td>Addresses (geocoding)</td><td>Local (text after trip)</td><td>Briefly via Apple MapKit</td><td>Art. 6(1)(f)</td></tr>
   <tr><td>Search queries</td><td>RAM only</td><td>None</td><td>Art. 6(1)(b)</td></tr>
-  <tr><td>Private expenses</td><td>Local (iOS, encrypted)</td><td>None</td><td>Art. 6(1)(b)</td></tr>
-  <tr><td>Purchase status</td><td>Local (UserDefaults)</td><td>None</td><td>Art. 6(1)(b)</td></tr>
+  <tr><td>Private expenses</td><td>Local, with Pro also your own iCloud</td><td>None to the developer</td><td>Art. 6(1)(b)</td></tr>
+  <tr><td>Purchase status</td><td>Local</td><td>None</td><td>Art. 6(1)(b)</td></tr>
   <tr><td>Error log</td><td>Local (iOS)</td><td>Optional by e-mail</td><td>Art. 6(1)(a)</td></tr>
 </table>
 
@@ -480,7 +478,7 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li><strong>iOS Data Protection:</strong> All locally stored data is protected by hardware-based encryption (AES-256).</li>
   <li><strong>No own server:</strong> Your travel data is not transmitted to developer servers.</li>
   <li><strong>HTTPS transfer:</strong> All external API calls are exclusively encrypted via HTTPS/TLS.</li>
-  <li><strong>Raw GPS data not persisted:</strong> Only aggregated values are stored after recording.</li>
+  <li><strong>GPS route:</strong> A simplified route is stored with each trip. The approximate positions used by the iBeacon automation are not stored.</li>
 </ul>
 
 <hr>
@@ -513,7 +511,7 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   Enquiries will be answered within 30 days.
 </div>
 
-<p class="meta" style="margin-top:32px;">Fahrtkosten · Version 1.15.4 · Thomas Wagner · May 26, 2026</p>
+<p class="meta" style="margin-top:32px;">Fahrtkosten · Version 1.17.55 · Thomas Wagner · December 31, 2026</p>
 
 </body>
 </html>
@@ -568,14 +566,14 @@ let datenschutzHTML_pl = #"""
 <body>
 
 <h1>Polityka prywatności</h1>
-<p class="meta">Fahrtkosten App · Wersja 1.16.11 · 9 Cze 2026<br>
+<p class="meta">Fahrtkosten App · Wersja 1.17.55 · 31 grudnia 2026<br>
 Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 
 <h2>W skrócie</h2>
 <p><span class="badge ok">✅ Nie wymagana rejestracja ani konto użytkownika</span></p>
-<p><span class="badge ok">✅ Wszystkie dane podróży i kosztów wyłącznie na Twoim urządzeniu</span></p>
+<p><span class="badge ok">✅ Dane podróży i kosztów na Twoim urządzeniu, w wersji Pro także w Twoim własnym iCloud</span></p>
 <p><span class="badge ok">✅ Brak śledzenia, reklam i analitycznych SDK</span></p>
-<p><span class="badge ok">✅ Surowe dane GPS nie są trwale przechowywane</span></p>
+<p><span class="badge ok">✅ Trasy GPS są zapisywane tylko wraz z Twoimi podróżami, nie u dewelopera</span></p>
 <p><span class="badge ok">✅ Żadne dane nie są przekazywane deweloperowi</span></p>
 <p><span class="badge ok">✅ Skanowanie paragonów (OCR) odbywa się lokalnie – brak usługi chmurowej</span></p>
 <p><span class="badge ok">✅ Globalne wyszukiwanie działa wyłącznie lokalnie</span></p>
@@ -598,7 +596,7 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <ul>
   <li><strong>Ograniczenie celu:</strong> Dane są zbierane wyłącznie do rozliczania kosztów podróży.</li>
   <li><strong>Minimalizacja danych:</strong> Przetwarzane są tylko dane niezbędne dla danego celu.</li>
-  <li><strong>Przechowywanie lokalne:</strong> Wszystkie dane pozostają na Twoim urządzeniu i nie są przesyłane na serwery dewelopera.</li>
+  <li><strong>Przechowywanie lokalne:</strong> Twoje wpisy są zapisywane na Twoim urządzeniu i nie są przesyłane na serwery dewelopera. W wersji Fahrtkosten Pro są dodatkowo synchronizowane przez Twoje własne konto iCloud.</li>
   <li><strong>Przejrzystość:</strong> Niniejsza polityka w pełni opisuje, jakie dane są przetwarzane i w jaki sposób.</li>
 </ul>
 
@@ -606,8 +604,8 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 
 <h2>3. Zbierane i przetwarzane dane</h2>
 
-<h3>3.1 Dane podróży i kosztów (lokalne)</h3>
-<p>Aplikacja przechowuje następujące dane wyłącznie lokalnie na Twoim urządzeniu (iOS Data Protection, pełne szyfrowanie):</p>
+<h3>3.1 Dane podróży i kosztów</h3>
+<p>Aplikacja zapisuje poniższe dane na Twoim urządzeniu. W wersji Fahrtkosten Pro są one dodatkowo synchronizowane między Twoimi urządzeniami Apple przez Twoje własne konto iCloud. Deweloper nie ma do nich dostępu.</p>
 <ul>
   <li><strong>Podróże:</strong> Data, miejsce wyjazdu i docelowe, kilometry, godzina wyjazdu i przyjazdu, czas podróży, rodzaj paliwa, cena paliwa, zużycie, obliczony zwrot, notatka</li>
   <li><strong>Czas pracy i diety:</strong> Data, region (kraj / Szwajcaria / zagranica), godziny pracy (start/koniec), minuty przerwy, poziom diety, potrącenia za posiłki służbowe, notatka</li>
@@ -620,12 +618,11 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Podstawa prawna: art. 6 ust. 1 lit. b RODO (wykonanie umowy / świadczenie funkcjonalności aplikacji)</p>
 
 <h3>3.2 Dane lokalizacji (nagrywanie GPS)</h3>
-<p>Funkcja GPS jest <strong>opcjonalna</strong> i aktywowana wyłącznie na wyraźne żądanie.</p>
+<p>Funkcja GPS jest <strong>opcjonalna</strong>. Nagrywanie uruchamiasz samodzielnie lub włączasz automatykę (CarPlay, Skróty lub iBeacon). Wtedy nagrywanie rozpoczyna się i kończy bez dalszych działań, także w tle.</p>
 <ul>
   <li><strong>Automatyka iBeacon (opcjonalna):</strong> Gdy jest włączona, aplikacja stale pobiera przybliżoną lokalizację, także w tle, aby system iOS jej nie wstrzymał i mogła wykrywać podróże. Te pozycje nie są zapisywane ani przesyłane. Funkcję można wyłączyć w Ustawieniach → iBeacon-Automatik.</li>
-  <li>Współrzędne GPS są przetwarzane <strong>wyłącznie w pamięci RAM</strong> i usuwane natychmiast po zakończeniu podróży.</li>
-  <li>Trwale przechowywane są tylko: obliczone <strong>kilometry</strong>, rzeczywisty <strong>czas podróży</strong> oraz <strong>adresy</strong> uzyskane przez geokodowanie (jako tekst).</li>
-  <li>Profil ruchu <strong>nie</strong> jest tworzony.</li>
+  <li>Wraz z podróżą GPS zapisywane są: <strong>kilometry</strong>, <strong>czas podróży</strong>, <strong>adresy</strong> oraz przejechana <strong>trasa</strong> jako uproszczony ciąg punktów GPS.</li>
+  <li>Trasa pozostaje zapisana wraz z podróżą na Twoim urządzeniu, a w wersji Fahrtkosten Pro jest synchronizowana przez Twoje własne konto iCloud. Deweloper jej nie otrzymuje ani nie analizuje.</li>
   <li>Pauza jest opcją ręczną podczas nagrywania (np. na postój); jeśli wstrzymane nagrywanie nie zostanie wznowione w ciągu 15 minut, zatrzymuje się automatycznie.</li>
 </ul>
 <p><strong>Uprawnienia:</strong> Nagrywanie w tle wymaga „Zawsze zezwalaj" na lokalizację. Dostęp do lokalizacji możesz cofnąć w dowolnym momencie w <em>Ustawieniach iPhone → Prywatność → Usługi lokalizacji → Fahrtkosten</em>.</p>
@@ -636,10 +633,10 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Podstawa prawna: art. 6 ust. 1 lit. a RODO (zgoda przez aktywne korzystanie z funkcji skanowania)</p>
 
 <h3>3.4 Zapytanie o ceny paliwa – API Tankerkönig</h3>
-<p>Przy tworzeniu nowej podróży możesz opcjonalnie pobrać aktualne ceny paliwa w pobliżu. Twoje bieżące <strong>współrzędne lokalizacji</strong> i wybrany rodzaj paliwa są jednorazowo przesyłane do <strong>API Tankerkönig</strong>.</p>
+<p>Przy tworzeniu nowej podróży aplikacja pobiera aktualne ceny paliwa w pobliżu, jeśli dostęp do lokalizacji jest dozwolony. W tym celu Twoje bieżące <strong>współrzędne lokalizacji</strong> i wybrany rodzaj paliwa są przesyłane do <strong>API Tankerkönig</strong>. W przypadku pojazdów elektrycznych zapytanie nie jest wysyłane.</p>
 <div class="box">
   <strong>Usługodawca:</strong> Tankerkönig-World GmbH, Niemcy<br>
-  <strong>Przesyłane dane:</strong> Współrzędne geograficzne, rodzaj paliwa, promień wyszukiwania (5 km)<br>
+  <strong>Przesyłane dane:</strong> Współrzędne geograficzne, rodzaj paliwa, promień wyszukiwania (50 km)<br>
   <strong>Przesyłanie:</strong> Szyfrowane przez HTTPS · Transfer do państw trzecich: Brak (serwery DE/UE)
 </div>
 <p class="basis">Podstawa prawna: art. 6 ust. 1 lit. a RODO (zgoda przez aktywne korzystanie z funkcji)</p>
@@ -649,11 +646,11 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Podstawa prawna: art. 6 ust. 1 lit. b RODO (wykonanie umowy)</p>
 
 <h3>3.6 Apple MapKit (wyszukiwanie adresów)</h3>
-<p>Po zakończeniu podróży GPS punkt końcowy jest przesyłany do serwerów Apple w celu wyszukania adresu przez CLGeocoder. Według Apple te żądania nie są powiązane z Twoim Apple ID. Więcej informacji: <a href="https://www.apple.com/legal/privacy/pl-ww/">apple.com/legal/privacy</a></p>
+<p>W celu ustalenia adresów współrzędne początku i końca podróży GPS są przesyłane do Apple. Punkt początkowy i cel są również przesyłane do Apple w celu obliczenia trasy. Więcej informacji: <a href="https://www.apple.com/legal/privacy/pl-ww/">apple.com/legal/privacy</a></p>
 <p class="basis">Podstawa prawna: art. 6 ust. 1 lit. f RODO (uzasadniony interes – przyjazne wyświetlanie adresów)</p>
 
-<h3>3.7 Zakup aplikacji (jednorazowy)</h3>
-<p>Fahrtkosten to jednorazowy zakup w Apple App Store. Transakcja jest realizowana wyłącznie przez Apple. Aplikacja <strong>nie</strong> przetwarza żadnych danych płatniczych.</p>
+<h3>3.7 Zakupy i subskrypcja</h3>
+<p>Fahrtkosten Pro (zakup jednorazowy) i Fahrtenbuch Plus (subskrypcja) są obsługiwane wyłącznie przez Apple. Aplikacja <strong>nie</strong> przetwarza żadnych danych płatniczych.</p>
 <p class="basis">Podstawa prawna: art. 6 ust. 1 lit. b RODO (wykonanie umowy)</p>
 
 <h3>3.8 Dzienniki błędów</h3>
@@ -667,14 +664,14 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <tr>
     <th>Kategoria danych</th><th>Przechowywanie</th><th>Udostępnianie</th><th>Podstawa prawna</th>
   </tr>
-  <tr><td>Dane podróży i kosztów</td><td>Lokalnie (iOS, zaszyfrowane)</td><td>Brak</td><td>Art. 6(1)(b)</td></tr>
-  <tr><td>Współrzędne GPS (nagrywanie)</td><td>Tylko RAM (nietrwałe)</td><td>Brak</td><td>Art. 6(1)(a)</td></tr>
+  <tr><td>Dane podróży i kosztów</td><td>Lokalnie, w wersji Pro także własne iCloud</td><td>Brak przekazywania deweloperowi</td><td>Art. 6(1)(b)</td></tr>
+  <tr><td>Trasa GPS (nagrywanie)</td><td>Lokalnie, w wersji Pro także własne iCloud</td><td>Początek i koniec do Apple</td><td>Art. 6(1)(a)</td></tr>
   <tr><td>Zdjęcia paragonów (OCR)</td><td>Tylko RAM (nietrwałe)</td><td>Brak (lokalnie przez Vision)</td><td>Art. 6(1)(a)</td></tr>
   <tr><td>Współrzędne GPS (ceny paliwa)</td><td>Tymczasowo (tylko zapytanie API)</td><td>Tankerkönig API (DE/UE)</td><td>Art. 6(1)(a)</td></tr>
   <tr><td>Adresy (geokodowanie)</td><td>Lokalnie (tekst po podróży)</td><td>Krótko przez Apple MapKit</td><td>Art. 6(1)(f)</td></tr>
   <tr><td>Zapytania wyszukiwania</td><td>Tylko RAM</td><td>Brak</td><td>Art. 6(1)(b)</td></tr>
-  <tr><td>Wydatki prywatne</td><td>Lokalnie (iOS, zaszyfrowane)</td><td>Brak</td><td>Art. 6(1)(b)</td></tr>
-  <tr><td>Status zakupu</td><td>Lokalnie (UserDefaults)</td><td>Brak</td><td>Art. 6(1)(b)</td></tr>
+  <tr><td>Wydatki prywatne</td><td>Lokalnie, w wersji Pro także własne iCloud</td><td>Brak przekazywania deweloperowi</td><td>Art. 6(1)(b)</td></tr>
+  <tr><td>Status zakupu</td><td>Lokalnie</td><td>Brak</td><td>Art. 6(1)(b)</td></tr>
   <tr><td>Dziennik błędów</td><td>Lokalnie (iOS)</td><td>Opcjonalnie e-mailem</td><td>Art. 6(1)(a)</td></tr>
 </table>
 
@@ -685,7 +682,7 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li><strong>iOS Data Protection:</strong> Wszystkie lokalnie przechowywane dane są chronione sprzętowym szyfrowaniem (AES-256).</li>
   <li><strong>Brak własnego serwera:</strong> Dane podróży nie są przesyłane na serwery dewelopera.</li>
   <li><strong>Przesyłanie HTTPS:</strong> Wszystkie zewnętrzne wywołania API są szyfrowane przez HTTPS/TLS.</li>
-  <li><strong>Surowe dane GPS nie są zapisywane:</strong> Po nagraniu zapisywane są tylko zagregowane wartości.</li>
+  <li><strong>Trasa GPS:</strong> Wraz z podróżą zapisywana jest uproszczona trasa. Przybliżone pozycje używane przez automatykę iBeacon nie są zapisywane.</li>
 </ul>
 
 <hr>
@@ -718,7 +715,7 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   Zapytania będą odpowiedzone w ciągu 30 dni.
 </div>
 
-<p class="meta" style="margin-top:32px;">Fahrtkosten · Wersja 1.15.4 · Thomas Wagner · 26 Maj 2026</p>
+<p class="meta" style="margin-top:32px;">Fahrtkosten · Wersja 1.17.55 · Thomas Wagner · 31 grudnia 2026</p>
 
 </body>
 </html>
@@ -773,14 +770,14 @@ let datenschutzHTML_cs = #"""
 <body>
 
 <h1>Zásady ochrany osobních údajů</h1>
-<p class="meta">Fahrtkosten App · Verze 1.16.11 · 9. června 2026<br>
+<p class="meta">Fahrtkosten App · Verze 1.17.55 · 31. prosince 2026<br>
 Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 
 <h2>Stručný přehled</h2>
 <p><span class="badge ok">✅ Není vyžadována registrace ani uživatelský účet</span></p>
-<p><span class="badge ok">✅ Veškerá data cest a nákladů výhradně na Vašem zařízení</span></p>
+<p><span class="badge ok">✅ Data cest a nákladů na Vašem zařízení, s Pro také ve Vašem vlastním iCloudu</span></p>
 <p><span class="badge ok">✅ Žádné sledování, reklamy ani analytické SDK</span></p>
-<p><span class="badge ok">✅ Surová GPS data nejsou trvale ukládána</span></p>
+<p><span class="badge ok">✅ GPS trasy se ukládají pouze s Vašimi cestami, nikoli u vývojáře</span></p>
 <p><span class="badge ok">✅ Žádná data nejsou sdílena s vývojářem</span></p>
 <p><span class="badge ok">✅ Skenování účtenek (OCR) probíhá zcela lokálně – bez cloudové služby</span></p>
 <p><span class="badge ok">✅ Globální vyhledávání pracuje výhradně lokálně</span></p>
@@ -803,7 +800,7 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <ul>
   <li><strong>Omezení účelu:</strong> Údaje jsou shromažďovány výhradně pro účtování cestovních nákladů.</li>
   <li><strong>Minimalizace údajů:</strong> Zpracovávají se pouze údaje nezbytné pro daný účel.</li>
-  <li><strong>Lokální úložiště:</strong> Veškerá data zůstávají na Vašem zařízení a nejsou přenášena na servery vývojáře.</li>
+  <li><strong>Místní ukládání:</strong> Vaše záznamy se ukládají na Vašem zařízení a nepřenášejí se na servery vývojáře. S Fahrtkosten Pro se navíc synchronizují přes Váš vlastní iCloud.</li>
   <li><strong>Transparentnost:</strong> Tyto zásady plně popisují, jaké údaje jsou zpracovávány a jakým způsobem.</li>
 </ul>
 
@@ -811,8 +808,8 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 
 <h2>3. Shromažďované a zpracovávané údaje</h2>
 
-<h3>3.1 Údaje o cestách a nákladech (lokální)</h3>
-<p>Aplikace ukládá následující údaje výhradně lokálně na Vašem zařízení (iOS Data Protection, plné šifrování):</p>
+<h3>3.1 Údaje o cestách a nákladech</h3>
+<p>Aplikace ukládá následující data na Vašem zařízení. S Fahrtkosten Pro se navíc synchronizují mezi Vašimi zařízeními Apple přes Váš vlastní iCloud. Vývojář k nim nemá přístup.</p>
 <ul>
   <li><strong>Cesty:</strong> Datum, místo odjezdu a cíl, kilometry, čas odjezdu a příjezdu, vypočítaná doba jízdy, druh paliva, cena paliva, spotřeba, vypočítaná náhrada, poznámka</li>
   <li><strong>Pracovní doba a diety:</strong> Datum, region (tuzemsko / Švýcarsko / zahraničí), pracovní doba (začátek/konec), minuty přestávky, úroveň stravného, srážky za jídla třetích stran, poznámka</li>
@@ -825,12 +822,11 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Právní základ: čl. 6 odst. 1 písm. b) GDPR (plnění smlouvy / poskytování funkcí aplikace)</p>
 
 <h3>3.2 Údaje o poloze (nahrávání GPS)</h3>
-<p>Funkce GPS je <strong>volitelná</strong> a aktivuje se výhradně na výslovnou žádost.</p>
+<p>Funkce GPS je <strong>volitelná</strong>. Nahrávání spustíte sami, nebo zapnete automatiku (CarPlay, Zkratky nebo iBeacon). Nahrávání pak začíná a končí bez dalšího zásahu, a to i na pozadí.</p>
 <ul>
   <li><strong>Automatika iBeacon (volitelná):</strong> Pokud je zapnutá, aplikace průběžně zjišťuje přibližnou polohu, a to i na pozadí, aby ji systém iOS nepozastavil a mohla rozpoznávat jízdy. Tyto polohy se neukládají ani nepřenášejí. Funkci lze vypnout v Nastavení → iBeacon-Automatik.</li>
-  <li>Souřadnice GPS jsou zpracovávány <strong>výhradně v paměti RAM</strong> a po ukončení cesty jsou okamžitě vymazány.</li>
-  <li>Trvale jsou ukládány pouze: vypočítané <strong>kilometry</strong>, skutečná <strong>doba jízdy</strong> a <strong>adresy</strong> zjištěné geokódováním (jako text).</li>
-  <li>Profil pohybu <strong>není</strong> vytvářen.</li>
+  <li>S GPS cestou se ukládají: <strong>kilometry</strong>, <strong>doba jízdy</strong>, <strong>adresy</strong> a ujetá <strong>trasa</strong> jako zjednodušená řada GPS bodů.</li>
+  <li>Trasa zůstává uložena spolu s cestou na Vašem zařízení a s Fahrtkosten Pro se synchronizuje přes Váš vlastní iCloud. Vývojář ji nedostává ani nevyhodnocuje.</li>
   <li>Pauza je ruční volba během nahrávání (např. pro zastávku); pokud pozastavené nahrávání není do 15 minut obnoveno, automaticky se zastaví.</li>
 </ul>
 <p><strong>Oprávnění:</strong> Nahrávání na pozadí vyžaduje „Vždy povolit" polohu. Přístup k poloze můžete kdykoli zrušit v <em>Nastavení iPhone → Soukromí → Poloha → Fahrtkosten</em>.</p>
@@ -841,10 +837,10 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Právní základ: čl. 6 odst. 1 písm. a) GDPR (souhlas aktivním použitím funkce skenování)</p>
 
 <h3>3.4 Dotaz na ceny paliva – API Tankerkönig</h3>
-<p>Při vytváření nové cesty můžete volitelně načíst aktuální ceny paliva v okolí. Vaše aktuální <strong>souřadnice polohy</strong> a vybraný druh paliva jsou jednorázově odeslány do <strong>API Tankerkönig</strong>.</p>
+<p>Při vytváření nové cesty aplikace načte aktuální ceny paliva v okolí, pokud je povolen přístup k poloze. Vaše aktuální <strong>souřadnice polohy</strong> a vybraný druh paliva se přitom odesílají do <strong>API Tankerkönig</strong>. U elektromobilů se dotaz neodesílá.</p>
 <div class="box">
   <strong>Poskytovatel služby:</strong> Tankerkönig-World GmbH, Německo<br>
-  <strong>Přenášená data:</strong> Zeměpisné souřadnice, druh paliva, poloměr vyhledávání (5 km)<br>
+  <strong>Přenášená data:</strong> Zeměpisné souřadnice, druh paliva, poloměr vyhledávání (50 km)<br>
   <strong>Přenos:</strong> Šifrovaně přes HTTPS · Přenos do třetích zemí: Žádný (servery DE/EU)
 </div>
 <p class="basis">Právní základ: čl. 6 odst. 1 písm. a) GDPR (souhlas aktivním použitím funkce)</p>
@@ -854,11 +850,11 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <p class="basis">Právní základ: čl. 6 odst. 1 písm. b) GDPR (plnění smlouvy)</p>
 
 <h3>3.6 Apple MapKit (vyhledávání adres)</h3>
-<p>Po ukončení GPS cesty je koncový bod přenesen na servery Apple pro vyhledání adresy přes CLGeocoder. Podle Apple nejsou tyto požadavky propojeny s Vaším Apple ID. Více informací: <a href="https://www.apple.com/legal/privacy/cs-ww/">apple.com/legal/privacy</a></p>
+<p>Pro zjištění adres se souřadnice začátku a konce GPS cesty přenášejí společnosti Apple. Pro výpočet trasy se společnosti Apple předává také výchozí místo a cíl. Více informací: <a href="https://www.apple.com/legal/privacy/cs-ww/">apple.com/legal/privacy</a></p>
 <p class="basis">Právní základ: čl. 6 odst. 1 písm. f) GDPR (oprávněný zájem – uživatelsky přívětivé zobrazení adresy)</p>
 
-<h3>3.7 Nákup aplikace (jednorázový)</h3>
-<p>Fahrtkosten je jednorázový nákup v Apple App Store. Nákup zajišťuje výhradně Apple. Aplikace <strong>nezpracovává</strong> žádné platební údaje.</p>
+<h3>3.7 Nákupy a předplatné</h3>
+<p>Fahrtkosten Pro (jednorázový nákup) a Fahrtenbuch Plus (předplatné) zajišťuje výhradně Apple. Aplikace <strong>nezpracovává</strong> žádné platební údaje.</p>
 <p class="basis">Právní základ: čl. 6 odst. 1 písm. b) GDPR (plnění smlouvy)</p>
 
 <h3>3.8 Protokoly chyb</h3>
@@ -872,14 +868,14 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <tr>
     <th>Kategorie údajů</th><th>Úložiště</th><th>Sdílení</th><th>Právní základ</th>
   </tr>
-  <tr><td>Data cest a nákladů</td><td>Lokálně (iOS, šifrovaně)</td><td>Žádné</td><td>Čl. 6(1)(b)</td></tr>
-  <tr><td>GPS souřadnice (nahrávání)</td><td>Pouze RAM (netrvalé)</td><td>Žádné</td><td>Čl. 6(1)(a)</td></tr>
+  <tr><td>Data cest a nákladů</td><td>Lokálně, s Pro také vlastní iCloud</td><td>Žádné vývojáři</td><td>Čl. 6(1)(b)</td></tr>
+  <tr><td>GPS trasa (nahrávání)</td><td>Lokálně, s Pro také vlastní iCloud</td><td>Začátek a konec společnosti Apple</td><td>Čl. 6(1)(a)</td></tr>
   <tr><td>Fotografie účtenek (OCR)</td><td>Pouze RAM (netrvalé)</td><td>Žádné (lokálně přes Vision)</td><td>Čl. 6(1)(a)</td></tr>
   <tr><td>GPS souřadnice (ceny paliva)</td><td>Dočasně (pouze API dotaz)</td><td>Tankerkönig API (DE/EU)</td><td>Čl. 6(1)(a)</td></tr>
   <tr><td>Adresy (geokódování)</td><td>Lokálně (text po cestě)</td><td>Krátce přes Apple MapKit</td><td>Čl. 6(1)(f)</td></tr>
   <tr><td>Vyhledávací dotazy</td><td>Pouze RAM</td><td>Žádné</td><td>Čl. 6(1)(b)</td></tr>
-  <tr><td>Soukromé výdaje</td><td>Lokálně (iOS, šifrovaně)</td><td>Žádné</td><td>Čl. 6(1)(b)</td></tr>
-  <tr><td>Stav nákupu</td><td>Lokálně (UserDefaults)</td><td>Žádné</td><td>Čl. 6(1)(b)</td></tr>
+  <tr><td>Soukromé výdaje</td><td>Lokálně, s Pro také vlastní iCloud</td><td>Žádné vývojáři</td><td>Čl. 6(1)(b)</td></tr>
+  <tr><td>Stav nákupu</td><td>Lokálně</td><td>Žádné</td><td>Čl. 6(1)(b)</td></tr>
   <tr><td>Protokol chyb</td><td>Lokálně (iOS)</td><td>Volitelně e-mailem</td><td>Čl. 6(1)(a)</td></tr>
 </table>
 
@@ -890,7 +886,7 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li><strong>iOS Data Protection:</strong> Veškerá lokálně uložená data jsou chráněna hardwarovým šifrováním (AES-256).</li>
   <li><strong>Žádný vlastní server:</strong> Vaše cestovní data nejsou přenášena na servery vývojáře.</li>
   <li><strong>Přenos HTTPS:</strong> Veškerá volání externích API jsou šifrována přes HTTPS/TLS.</li>
-  <li><strong>Surová GPS data nejsou ukládána:</strong> Po nahrávání jsou uloženy pouze souhrnné hodnoty.</li>
+  <li><strong>GPS trasa:</strong> S každou cestou se ukládá zjednodušená trasa. Přibližné polohy používané automatikou iBeacon se neukládají.</li>
 </ul>
 
 <hr>
@@ -923,7 +919,7 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   Dotazy budou zodpovězeny do 30 dnů.
 </div>
 
-<p class="meta" style="margin-top:32px;">Fahrtkosten · Verze 1.15.4 · Thomas Wagner · 26. května 2026</p>
+<p class="meta" style="margin-top:32px;">Fahrtkosten · Verze 1.17.55 · Thomas Wagner · 31. prosince 2026</p>
 
 </body>
 </html>
@@ -1168,7 +1164,7 @@ let hilfeHTML = #"""
 <details class="faq">
   <summary>Werden meine Daten in die Cloud übertragen?<span class="faq-chevron">›</span></summary>
   <div class="faq-body">
-    Nein. Alle Daten bleiben ausschließlich lokal auf deinem Gerät. Externe Dienste werden nur auf direkte Aktion genutzt: Tankerkönig für aktuelle Spritpreise und Apple MapKit für die Kilometerberechnung per Adresse. Die neue Suchfunktion arbeitet ebenfalls vollständig lokal.
+    Nur mit Fahrtkosten Pro, und dann in deine eigene iCloud, damit deine Apple-Geräte abgeglichen werden. Der Entwickler hat darauf keinen Zugriff. Ohne Pro bleiben deine Einträge auf deinem Gerät. Externe Dienste nutzt die App für aktuelle Spritpreise (Tankerkönig) sowie für Adressen und Routen (Apple). Die Suchfunktion arbeitet vollständig lokal.
   </div>
 </details>
 
@@ -1290,6 +1286,7 @@ let versionHistoryHTML_de = #"""
       <li><span class="badge-fix">FIX</span> <strong>iBeacon-Fahrten im Hintergrund nicht oder nur teilweise aufgezeichnet:</strong> iOS hielt die App kurz nach dem Erkennen des Beacons wieder an. Solange die iBeacon-Automatik eingeschaltet ist, fragt die App deshalb jetzt laufend deinen ungefähren Standort ab und bleibt so wach. Das kostet etwas Akku, gespeichert werden diese Positionen nicht. Öffne die App nach einem Neustart des iPhones und nach jedem Update einmal und wische sie nicht weg.</li>
       <li><span class="badge-new">NEU</span> <strong>Mitteilung „Auto erkannt“:</strong> Hat iOS die App beendet, erinnert dich am Auto eine Mitteilung daran, sie kurz zu öffnen. Dafür fragt die App einmalig, ob sie Mitteilungen senden darf.</li>
       <li><span class="badge-fix">FIX</span> <strong>Zu wenige Kilometer nach einer Aufzeichnungslücke:</strong> Fehlen unterwegs Standortpunkte, zählt für diesen Abschnitt jetzt mindestens die Luftlinie.</li>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Datenschutzhinweise aktualisiert:</strong> Die Hinweise beschreiben jetzt richtig, dass die GPS-Route mit der Fahrt gespeichert wird, was über deine iCloud abgeglichen wird und welche Daten an Apple und Tankerkönig gehen.</li>
     </ul>
   </div>
 </details>
