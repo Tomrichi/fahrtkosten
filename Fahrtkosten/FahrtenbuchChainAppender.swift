@@ -36,9 +36,11 @@ enum FahrtenbuchChainAppender {
     private static func append<E: Codable>(entityID: UUID, before: E?, after: E?) {
         guard local.object(forKey: "fahrtenbuchModusEnabled") as? Bool == true else { return }
 
-        var entries: [ChangeLogEntry] = local.data(forKey: "changeLog").flatMap {
-            try? JSONDecoder().decode([ChangeLogEntry].self, from: $0)
-        } ?? []
+        guard var entries = ChangeLogStore.load() else {
+            // Lieber ein fehlender Eintrag als eine überschriebene Historie.
+            AppLogger.shared.logError("Änderungsprotokoll nicht verfügbar, Eintrag für Fahrt \(entityID) fehlt")
+            return
+        }
 
         if RollbackGuard.checkForRollback(currentChainCount: entries.count) {
             let prevHash = entries.last?.hash ?? "genesis"
@@ -74,11 +76,7 @@ enum FahrtenbuchChainAppender {
             deviceSignature: FahrtenbuchSigner.sign(hash),
             devicePublicKey: FahrtenbuchSigner.publicKeyHex()
         ))
+        guard ChangeLogStore.save(entries) else { return }
         RollbackGuard.record(seq: seq, hash: hash)
-
-        guard let data = try? JSONEncoder().encode(entries) else { return }
-        local.set(data, forKey: "changeLog")
-        NSUbiquitousKeyValueStore.default.set(data, forKey: "changeLog")
-        NSUbiquitousKeyValueStore.default.synchronize()
     }
 }

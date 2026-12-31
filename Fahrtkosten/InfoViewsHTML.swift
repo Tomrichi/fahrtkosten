@@ -1276,6 +1276,28 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
+      <div class="preview-text">Sicherer Speicher für das Änderungsprotokoll, unterbrochene Fahrten werden gerettet</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 198</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Großes Änderungsprotokoll konnte neue Einträge gefährden:</strong> Ab etwa 200 Protokolleinträgen stieß die App an eine Speichergrenze von iOS. Das Protokoll liegt jetzt in einer eigenen Datei und zieht beim ersten Start unverändert um.</li>
+      <li><span class="badge-fix">FIX</span> <strong>iCloud-Abgleich blockiert:</strong> Ein großes Änderungsprotokoll verhinderte, dass Fahrten und Spesen zwischen deinen Geräten abgeglichen wurden. Das Protokoll bleibt jetzt auf dem Gerät und ist weiterhin im Backup enthalten.</li>
+      <li><span class="badge-new">NEU</span> <strong>Speicherhinweis:</strong> Die App warnt dich, wenn etwas nicht gespeichert werden kann oder der Speicher knapp wird.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Fahrt verloren, wenn iOS die App unterwegs beendet:</strong> Die App legt die Fahrt jetzt nach der Ankunft trotzdem an. Das fehlende Stück wird berechnet und die Fahrt in der Notiz als geschätzt markiert. Bitte prüfe dann die Kilometer.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 197 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
+      </div>
       <div class="preview-text">iBeacon: Fahrten werden im Hintergrund durchgehend aufgezeichnet</div>
     </div>
     <span class="build-info">Dezember 2026 · Build 197</span>

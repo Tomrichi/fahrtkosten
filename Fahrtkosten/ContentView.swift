@@ -125,6 +125,14 @@ struct ContentView: View {
                 backupMgr.runAutomaticBackupIfDue(store: store)
             }
         }
+        .alert("Speicherhinweis", isPresented: Binding(
+            get: { store.storageWarning != nil },
+            set: { if !$0 { store.storageWarning = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(store.storageWarning ?? "")
+        }
         .sheet(isPresented: $settingsController.showSettings) {
             EinstellungenView()
                 .environmentObject(store)

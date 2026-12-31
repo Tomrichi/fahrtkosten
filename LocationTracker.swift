@@ -612,6 +612,173 @@ final class LocationTracker: NSObject, ObservableObject {
         NotificationCenter.default.post(name: .gpsTripAddressUpdated, object: nil)
     }
 
+    // MARK: - Unterbrochene Fahrt retten
+    private var isRescuingTrip = false
+
+    /// Legt eine Fahrt an, deren Aufzeichnung verloren ging, weil iOS den Prozess unterwegs
+    /// beendet hat: Start und bisherige Kilometer aus der App Group, Ziel = jetziger Standort.
+    /// Das fehlende Stück ist geschätzt und in der Notiz so gekennzeichnet (Bugreport 2026-12-31:
+    /// Fahrt komplett verloren, weil noch 0 km aufgezeichnet waren). false, wenn nichts zu retten war.
+    @MainActor
+    func rescueInterruptedTrip() async -> Bool {
+        // true: Ein paralleler Aufruf (Region verlassen + Zustandsabfrage) rettet bereits.
+        guard !isRescuingTrip else { return true }
+        guard !isActive, let ud = UserDefaults(suiteName: Self.appGroup) else { return false }
+        guard let trip = AppGroupGPSStateLock.withLock({ InterruptedTrip(defaults: ud) }) else {
+            AppGroupGPSStateLock.withLock { ud.set(false, forKey: "gpsIsRecording") }
+            return false
+        }
+        isRescuingTrip = true
+        var bgTaskID: UIBackgroundTaskIdentifier = .invalid
+        bgTaskID = UIApplication.shared.beginBackgroundTask(withName: "FahrtRetten") {
+            UIApplication.shared.endBackgroundTask(bgTaskID)
+            bgTaskID = .invalid
+        }
+        defer {
+            isRescuingTrip = false
+            if bgTaskID != .invalid { UIApplication.shared.endBackgroundTask(bgTaskID) }
+        }
+
+        let isPlausiblyRecent = Date().timeIntervalSince(trip.startedAt) <= InterruptedTrip.maxPlausibleDuration
+        let destination = isPlausiblyRecent ? await currentLocationForRescue() : nil
+        // Kurzer Funkaussetzer des Beacons während der Fahrt: Hier wäre das Ziel falsch. Der
+        // Zwischenstand bleibt stehen und wird beim nächsten Beacon-Ereignis oder App-Start gerettet.
+        if let speed = destination?.speed, speed >= Self.beaconMovementSpeedThreshold {
+            AppLogger.shared.log("Unterbrochene Fahrt: Auto fährt noch, Rettung erst nach der Ankunft", level: .gps)
+            return true
+        }
+        let straightKm = trip.straightGapKm(to: destination)
+        let provisionalKm = trip.totalKm(gapKm: straightKm)
+
+        // Nur zurücksetzen, wenn inzwischen keine neue Fahrt gestartet wurde.
+        func clearState() {
+            AppGroupGPSStateLock.withLock {
+                guard !isActive, ud.object(forKey: "gpsStartedAt") as? Double == trip.startedAt.timeIntervalSince1970 else { return }
+                ud.set(false, forKey: "gpsIsRecording")
+                for key in ["gpsStartedAt", "gpsStartLat", "gpsStartLon", "gpsLastLat", "gpsLastLon", "gpsLastAt"] {
+                    ud.removeObject(forKey: key)
+                }
+            }
+        }
+        guard trip.recordedKm > 0 || trip.start != nil else {
+            clearState()
+            return false
+        }
+        if destination != nil, trip.start != nil, provisionalKm < InterruptedTrip.minimumKm {
+            clearState()
+            AppLogger.shared.log("Unterbrochene Aufzeichnung verworfen: Standort praktisch am Startpunkt (\(String(format: "%.2f", provisionalKm)) km)", level: .gps)
+            return true
+        }
+
+        // Sofort mit Luftlinie speichern, Route und Adressen erst danach: Beendet iOS die App
+        // während der Netzabfrage, ist die Fahrt trotzdem da.
+        let isComplete = destination != nil && trip.gapStart != nil
+        var saved = Trip(
+            from: "Startort", to: "Zielort", date: trip.startedAt, km: provisionalKm,
+            note: isComplete ? InterruptedTrip.noteStraightLine : InterruptedTrip.noteNoEnd,
+            startTime: trip.startedAt,
+            endTime: isComplete
+                ? trip.endTime(now: Date(), gapTravelTime: InterruptedTrip.assumedTravelTime(km: straightKm))
+                : (trip.last?.timestamp ?? trip.startedAt)
+        )
+        applyDefaultFuelData(to: &saved)
+        guard Self.appendRescuedTrip(saved) else { return false }
+        clearState()
+        AppLogger.shared.log("Unterbrochene Fahrt gerettet: \(String(format: "%.2f", trip.recordedKm)) km aufgezeichnet, \(String(format: "%.2f", straightKm)) km Luftlinie ergänzt\(isComplete ? "" : ", Ziel unbekannt")", level: .gps)
+
+        var update = saved
+        if let destination, let gapStart = trip.gapStart, straightKm > 0,
+           let route = await drivingRoute(from: gapStart, to: destination, timeout: 8) {
+            update.km = trip.totalKm(gapKm: route.km)
+            update.note = InterruptedTrip.noteRoute
+            update.endTime = trip.endTime(now: Date(), gapTravelTime: route.travelTime)
+            AppLogger.shared.log("Unterbrochene Fahrt: fehlende Strecke berechnet, \(String(format: "%.2f", update.km)) km gesamt", level: .gps)
+        }
+        if let geo = await geocodeWithTimeout(startLoc: trip.start, endLoc: destination, timeout: 8) {
+            if !geo.from.isEmpty { update.from = geo.from }
+            // Ohne Ziel liefert die Adressermittlung den Startort doppelt.
+            if destination != nil, !geo.to.isEmpty { update.to = geo.to }
+        }
+        Self.updateRescuedTrip(update)
+
+        // Erst jetzt zur Kontrolle vorlegen, sonst zeigte das Formular noch die Luftlinie.
+        ud.set(saved.id.uuidString, forKey: "gpsReviewTripID")
+        NotificationCenter.default.post(name: NSNotification.Name("carPlayStopGPS"), object: nil)
+        return true
+    }
+
+    private func currentLocationForRescue() async -> CLLocation? {
+        let fix: CLLocation?
+        if lightFixCompletion != nil {
+            fix = manager.location   // eine andere Abfrage läuft schon, deren Rückruf nicht überschreiben
+        } else {
+            fix = await withCheckedContinuation { continuation in
+                requestSingleFix(timeout: 10) { continuation.resume(returning: $0) }
+            }
+        }
+        // Der Wachhalter liefert nur grobe Positionen (bis zu Kilometer daneben), kein Ziel daraus machen.
+        guard let fix, fix.horizontalAccuracy > 0, fix.horizontalAccuracy <= 200,
+              Date().timeIntervalSince(fix.timestamp) <= 120 else { return nil }
+        return fix
+    }
+
+    private func drivingRoute(from: CLLocation, to: CLLocation, timeout: TimeInterval) async -> (km: Double, travelTime: TimeInterval)? {
+        let request = MKDirections.Request()
+        request.source = MKMapItem(location: from, address: nil)
+        request.destination = MKMapItem(location: to, address: nil)
+        request.transportType = .automobile
+        let directions = MKDirections(request: request)
+        let cancel = DispatchWorkItem { directions.cancel() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + timeout, execute: cancel)
+        defer { cancel.cancel() }
+        guard let route = try? await directions.calculate().routes.first else { return nil }
+        return (route.distance / 1000, route.expectedTravelTime)
+    }
+
+    /// Bewusst ohne AutoTripMerge: Eine geschätzte Strecke darf nicht unmarkiert in einer
+    /// sauber aufgezeichneten Fahrt aufgehen.
+    private static func appendRescuedTrip(_ trip: Trip) -> Bool {
+        changeStoredTrips { trips in
+            trips.append(trip)
+            FahrtenbuchChainAppender.logTripCreated(trip)
+            return true
+        }
+    }
+
+    private static func updateRescuedTrip(_ trip: Trip) {
+        let changed = changeStoredTrips { trips in
+            // Hat der Nutzer die Fahrt inzwischen selbst bearbeitet, gilt sein Stand.
+            guard let idx = trips.firstIndex(where: { $0.id == trip.id }), trips[idx].purpose.isEmpty,
+                  trips[idx].km != trip.km || trips[idx].from != trip.from || trips[idx].to != trip.to else { return false }
+            let before = trips[idx]
+            trips[idx].km = trip.km
+            trips[idx].from = trip.from
+            trips[idx].to = trip.to
+            trips[idx].note = trip.note
+            trips[idx].endTime = trip.endTime
+            FahrtenbuchChainAppender.logTripUpdated(before: before, after: trips[idx])
+            return true
+        }
+        if changed { NotificationCenter.default.post(name: .gpsTripAddressUpdated, object: nil) }
+    }
+
+    private static func changeStoredTrips(_ change: (inout [Trip]) -> Bool) -> Bool {
+        guard let ud = UserDefaults(suiteName: appGroup) else { return false }
+        return AppGroupTripsLock.withLock {
+            var trips: [Trip] = []
+            if let data = ud.data(forKey: "trips") {
+                // Nicht lesbar: lieber abbrechen, als alle Fahrten zu überschreiben.
+                guard let decoded = try? JSONDecoder().decode([Trip].self, from: data) else { return false }
+                trips = decoded
+            }
+            guard change(&trips), let data = try? JSONEncoder().encode(trips) else { return false }
+            ud.set(data, forKey: "trips")
+            NSUbiquitousKeyValueStore.default.set(data, forKey: "trips")
+            NSUbiquitousKeyValueStore.default.synchronize()
+            return true
+        }
+    }
+
     // MARK: - GPS-light (Start-/Zielfix statt durchgehender Aufzeichnung)
     // Für reine Bluetooth-Automation ohne CarPlay/Bildschirm ist durchgehendes Tracking im
     // Hintergrund unzuverlässig (siehe die Wiederherstellungs-Logik oben) und kostet mehr Akku
@@ -749,6 +916,22 @@ final class LocationTracker: NSObject, ObservableObject {
             ud.set(elapsedSeconds, forKey: "gpsElapsed")
             ud.set(currentSpeedKmh, forKey: "gpsSpeedKmh")
             if !recording { ud.removeObject(forKey: "gpsStartedAt") }
+            // Start und letzter Punkt für die Rettung, falls iOS den Prozess unterwegs beendet
+            // (siehe rescueInterruptedTrip).
+            for (prefix, location) in [("gpsStart", locations.first), ("gpsLast", locations.last)] {
+                if recording, let location {
+                    ud.set(location.coordinate.latitude,  forKey: prefix + "Lat")
+                    ud.set(location.coordinate.longitude, forKey: prefix + "Lon")
+                } else {
+                    ud.removeObject(forKey: prefix + "Lat")
+                    ud.removeObject(forKey: prefix + "Lon")
+                }
+            }
+            if recording, let last = locations.last {
+                ud.set(last.timestamp.timeIntervalSince1970, forKey: "gpsLastAt")
+            } else {
+                ud.removeObject(forKey: "gpsLastAt")
+            }
         }
         // Live Activity aktualisieren
         if recording {

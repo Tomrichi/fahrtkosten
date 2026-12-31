@@ -18,21 +18,20 @@ final class FahrtenbuchChainAppenderTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        local.removeObject(forKey: "changeLog")
+        ChangeLogStore.removeForTesting()
         local.set(false, forKey: "fahrtenbuchModusEnabled")
         RollbackGuard.resetForTesting()
     }
 
     override func tearDown() {
-        local.removeObject(forKey: "changeLog")
+        ChangeLogStore.removeForTesting()
         local.removeObject(forKey: "fahrtenbuchModusEnabled")
         RollbackGuard.resetForTesting()
         super.tearDown()
     }
 
     private func loadLog() -> [ChangeLogEntry] {
-        guard let data = local.data(forKey: "changeLog") else { return [] }
-        return (try? JSONDecoder().decode([ChangeLogEntry].self, from: data)) ?? []
+        ChangeLogStore.load() ?? []
     }
 
     func testLogTripCreatedDoesNothingWhenModeDisabled() {

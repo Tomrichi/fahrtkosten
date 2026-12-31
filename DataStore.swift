@@ -65,7 +65,16 @@ class DataStore: ObservableObject {
     /// Tachofotos nur über Backups (siehe AppBackup), nicht live.
     @Published var odometerPhotos:  [OdometerPhoto]  = [] { didSet { saveOdometerPhotos() } }
     /// Unveränderliches Änderungsprotokoll (Fahrtenbuchmodus) – nur Anhängen, nie Bearbeiten/Löschen.
-    @Published var changeLog: [ChangeLogEntry] = [] { didSet { save(changeLog, old: oldValue, key: "changeLog") } }
+    /// Liegt in einer eigenen Datei (siehe ChangeLogStore), nicht in den UserDefaults. Bewusst
+    /// NICHT über iCloud abgeglichen: Der KV-Store fasst insgesamt nur 1 MB, das Protokoll allein
+    /// sprengt das und blockierte damit den Abgleich aller anderen Listen (Analyse 2026-12-31).
+    @Published var changeLog: [ChangeLogEntry] = [] { didSet { saveChangeLog() } }
+    private var changeLogLoaded = false
+    private var suppressChangeLogSave = false
+    /// Hinweis an den Nutzer, wenn Daten nicht sicher gespeichert werden (siehe ContentView).
+    @Published var storageWarning: String?
+    private var storageWarningShown = false
+    private var savedSizes: [String: Int] = [:]
     /// IDs gelöschter Favoriten / Wiederkehrender Fahrten – damit ein Löschen auf einem
     /// Gerät beim iCloud-Abgleich auf den anderen nicht wieder zurückkommt.
     private var deletedFavoriteIDs      = Set<UUID>()
@@ -73,7 +82,7 @@ class DataStore: ObservableObject {
     /// Pro Liste (trips, meals, …): IDs gelöschter Einträge. Wächst nur, wird nie zurückgenommen –
     /// wiederhergestellte Einträge bekommen deshalb neue IDs (siehe BackupManager.restore).
     private var deletedIDs: [String: Set<UUID>] = [:]
-    private static let syncedListKeys = ["trips", "meals", "hotels", "vehicleCosts", "reiseSpesen", "privateExpenses", "changeLog"]
+    private static let syncedListKeys = ["trips", "meals", "hotels", "vehicleCosts", "reiseSpesen", "privateExpenses"]
     private static func deletedKey(_ key: String) -> String { "deleted.\(key)" }
 
     // MARK: - Einstellungen (lokal in UserDefaults)
@@ -425,10 +434,51 @@ class DataStore: ObservableObject {
         if let fresh: [Trip] = loadLocal(key: "trips") {
             trips = fresh
         }
-        if let freshLog: [ChangeLogEntry] = loadLocal(key: "changeLog") {
-            changeLog = freshLog
-        }
+        reloadChangeLog()
         AppLogger.shared.logData("Watch-Fahrt importiert: \(trips.count) Fahrten gesamt")
+    }
+
+    /// Übernimmt neue Einträge aus der Datei. Einträge, die nur im Speicher stehen (z. B. nach
+    /// einem fehlgeschlagenen Schreibvorgang), bleiben erhalten und werden erneut gespeichert.
+    private func reloadChangeLog() {
+        guard let stored = ChangeLogStore.load() else { return }
+        changeLogLoaded = true
+        let storedIDs = Set(stored.map(\.id))
+        let unsaved = changeLog.filter { !storedIDs.contains($0.id) }
+        if unsaved.isEmpty {
+            guard stored.count != changeLog.count else { return }
+            suppressChangeLogSave = true
+            changeLog = stored
+            suppressChangeLogSave = false
+        } else {
+            changeLog = stored + unsaved
+        }
+    }
+
+    private func saveChangeLog() {
+        guard !suppressChangeLogSave else { return }
+        guard changeLogLoaded, ChangeLogStore.save(changeLog) else {
+            warnAboutStorage("Das Änderungsprotokoll konnte nicht gespeichert werden. Bitte beende die App nicht und erstelle unter Einstellungen → Backup sofort eine Sicherung.")
+            return
+        }
+    }
+
+    private func warnAboutStorage(_ text: String) {
+        AppLogger.shared.logError("Speicherwarnung: \(text)")
+        guard !storageWarningShown else { return }   // einmal pro App-Start genügt
+        storageWarningShown = true
+        DispatchQueue.main.async { self.storageWarning = text }
+    }
+
+    /// iOS verwirft UserDefaults oberhalb von 4 MB beim nächsten Start stillschweigend. Rechtzeitig
+    /// vorher warnen, statt neue Einträge zu verlieren.
+    static let localCapacityWarning = 3_500_000
+    private func checkLocalCapacity(key: String, size: Int) {
+        savedSizes[key] = size
+        let idBytes = deletedIDs.values.reduce(0) { $0 + $1.count * 39 }
+        let total = savedSizes.values.reduce(0, +) + idBytes
+        guard total > Self.localCapacityWarning else { return }
+        warnAboutStorage("Der Speicher für deine Einträge ist fast voll (\(total / 1024) von 4096 KB). Bitte erstelle unter Einstellungen → Backup eine Sicherung und melde dich über das Feedback in der App.")
     }
 
     // MARK: - Lokale UserDefaults laden (sofort, kein Warten)
@@ -438,7 +488,7 @@ class DataStore: ObservableObject {
         vehicleCosts    = loadLocal(key: "vehicleCosts")    ?? []
         reiseSpesen     = loadLocal(key: "reiseSpesen")     ?? []
         privateExpenses = loadLocal(key: "privateExpenses") ?? []
-        changeLog       = loadLocal(key: "changeLog")       ?? []
+        reloadChangeLog()
 
         let rawMeals: [MealEntry] = loadLocal(key: "meals") ?? []
         if rawMeals.contains(where: { $0.breakfastAmount < 0 }) {
@@ -453,11 +503,30 @@ class DataStore: ObservableObject {
     private func mergeFromiCloud() {
         guard isSyncEnabled else { return }
         icloud.synchronize()
+        retireCloudChangeLog()
         for key in Self.syncedListKeys { mergeList(key) }
         mergeFavoritesFromiCloud()
         mergeRecurringTripsFromiCloud()
 
         AppLogger.shared.logData("iCloud-Merge abgeschlossen: \(trips.count) Fahrten, gelöscht vermerkt: \(deletedIDs["trips"]?.count ?? 0)")
+    }
+
+    /// Frühere Versionen legten das Änderungsprotokoll in iCloud ab. Den dort liegenden Stand ein
+    /// letztes Mal übernehmen und dann entfernen, damit das 1-MB-Kontingent wieder für die
+    /// eigentlichen Einträge reicht.
+    private func retireCloudChangeLog() {
+        let key = "changeLog"
+        let hasData = icloud.object(forKey: key) != nil
+        guard hasData || icloud.object(forKey: Self.deletedKey(key)) != nil, changeLogLoaded else { return }
+        if let remote: [ChangeLogEntry] = loadiCloud(key: key) {
+            let known = Set(changeLog.map(\.id))
+            let deleted = Set(loadLocal(key: Self.deletedKey(key)) ?? [UUID]())
+            let missing = remote.filter { !known.contains($0.id) && !deleted.contains($0.id) }
+            if !missing.isEmpty { changeLog.append(contentsOf: missing) }
+        }
+        icloud.removeObject(forKey: key)
+        icloud.removeObject(forKey: Self.deletedKey(key))
+        AppLogger.shared.logData("iCloud: Änderungsprotokoll aus dem Abgleich entfernt (bleibt auf dem Gerät und im Backup)")
     }
 
     /// Gleicht eine der sechs Hauptlisten mit iCloud ab (neue Einträge, Änderungen und Löschungen).
@@ -469,7 +538,6 @@ class DataStore: ObservableObject {
         case "vehicleCosts":    if let m = syncedList(vehicleCosts,    key: key) { vehicleCosts    = m }
         case "reiseSpesen":     if let m = syncedList(reiseSpesen,     key: key) { reiseSpesen     = m }
         case "privateExpenses": if let m = syncedList(privateExpenses, key: key) { privateExpenses = m }
-        case "changeLog":       if let m = syncedList(changeLog,       key: key) { changeLog       = m }
         default: break
         }
     }
@@ -556,6 +624,9 @@ class DataStore: ObservableObject {
     // MARK: - iCloud Observer (andere Geräte haben etwas geändert)
     @objc private func icloudDidChange(_ notification: Notification) {
         let keys = notification.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String] ?? []
+        if notification.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int == NSUbiquitousKeyValueStoreQuotaViolationChange {
+            AppLogger.shared.logError("iCloud: Speicherkontingent (1 MB) überschritten, Abgleich unvollständig: \(keys.joined(separator: ", "))")
+        }
         AppLogger.shared.logData("iCloud-Änderung empfangen: \(keys.joined(separator: ", ")) – Sync aktiv: \(isSyncEnabled ? "ja" : "nein (kein Pro?)")")
         guard isSyncEnabled else { return }
         DispatchQueue.main.async {
@@ -592,6 +663,7 @@ class DataStore: ObservableObject {
             local.set(encoded, forKey: key)
             data = encoded
         }
+        checkLocalCapacity(key: key, size: data.count)
         if key == "trips" { WidgetCenter.shared.reloadAllTimelines() }
         guard isSyncEnabled else { return }
         pushListData(data, key: key)

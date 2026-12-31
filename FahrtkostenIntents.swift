@@ -421,35 +421,11 @@ struct GPSFahrtStoppenIntent: AppIntent {
             return .result()
         }
 
-        // Kein tripStartDate in diesem Prozess – aber solange die Aufzeichnung lief, wurden
-        // km/Startzeit laufend (für CarPlay) in die App Group geschrieben. Daraus lässt sich
-        // die Fahrt trotzdem retten (ohne Route/Adresse, aber mit korrekten Kilometern),
-        // statt sie beim Prozess-Neustart stillschweigend zu verwerfen. Lesen, Entscheiden und
-        // Zurücksetzen des Flags laufen dafür unter einer Sperre als ein einziger Vorgang,
-        // sonst könnte ein paralleler Prozess dazwischen einen neuen, gültigen Stand schreiben,
-        // der hier sofort wieder überschrieben würde (Analyse 2026-12-26).
-        let recoveredKm: Double? = await MainActor.run {
-            AppGroupGPSStateLock.withLock {
-                let km = IntentDataAccess.local.double(forKey: "gpsKm")
-                let startedAt = IntentDataAccess.local.object(forKey: "gpsStartedAt") as? Double
-                guard let startedAt, km > 0 else {
-                    IntentDataAccess.local.set(false, forKey: "gpsIsRecording")
-                    return nil
-                }
-                IntentDataAccess.saveGPSTrip(
-                    km: km, note: "GPS via Kurzbefehl (nach Prozess-Neustart wiederhergestellt)",
-                    startDate: Date(timeIntervalSince1970: startedAt), routeCoordinates: []
-                )
-                IntentDataAccess.local.set(false, forKey: "gpsIsRecording")
-                IntentDataAccess.local.removeObject(forKey: "gpsStartedAt")
-                return km
-            }
-        }
-        guard let km = recoveredKm else {
+        // Kein tripStartDate in diesem Prozess: iOS hat den aufzeichnenden Prozess beendet. Aus
+        // den laufend in die App Group geschriebenen Werten lässt sich die Fahrt trotzdem retten.
+        if await LocationTracker.shared.rescueInterruptedTrip() == false {
             await AppLogger.shared.log("Kurzbefehl: Stopp übersprungen, keine aktive Aufzeichnung und keine wiederherstellbaren Daten (vermutlich Prozess-Neustart seit dem Start) – veraltete Markierung zurückgesetzt", level: .gps)
-            return .result()
         }
-        await AppLogger.shared.log("Kurzbefehl: Fahrt aus gespeichertem Zwischenstand wiederhergestellt (Prozess-Neustart), \(String(format: "%.2f", km)) km", level: .gps)
 
         return .result()
     }

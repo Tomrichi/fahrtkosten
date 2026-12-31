@@ -2,6 +2,13 @@
 
 ---
 
+## Version 1.17.55 Build 198 (Dezember 2026)
+
+- **Fix: Drohender Datenverlust bei großem Änderungsprotokoll.** iOS behält UserDefaults nur bis 4 MB, darüber gehen alle neuen Werte beim nächsten App-Start verloren. Das Protokoll (rund 20 KB je Eintrag) liegt jetzt in einer eigenen Datei, der bisherige Stand zieht beim ersten Start unverändert um. Hashes, Signaturen und Zeitstempel bleiben gleich.
+- **Fix: iCloud-Abgleich blockiert.** Das Protokoll überschritt das iCloud-Limit von 1 MB, dadurch wurden auch Fahrten und Spesen nicht abgeglichen. Es wird nicht mehr über iCloud abgeglichen, bleibt aber im Backup enthalten.
+- **Neu: Warnung bei Speicherproblemen.** Die App meldet sich, wenn das Protokoll nicht gespeichert werden kann oder der Speicher für Einträge fast voll ist.
+- **Fix: Fahrt verloren, wenn iOS die App unterwegs beendet.** Start und letzter Punkt werden laufend gesichert. Nach der Ankunft legt die App die Fahrt mit berechneter Strecke an und kennzeichnet sie in der Notiz als geschätzt.
+
 ## Version 1.17.55 Build 197 (Dezember 2026)
 
 - **Fix: iBeacon-Fahrten im Hintergrund weiterhin nicht oder nur bruchstückhaft aufgezeichnet.** Build 196 (Standort-Session) hat das nicht behoben. Ursache jetzt im Simulator mit iOS 27.3 nachgestellt: iOS hält eine App trotz "Immer"-Berechtigung nach rund 30 Sekunden an, wenn GPS erst im Hintergrund gestartet wurde. Solange die iBeacon-Automatik eingeschaltet ist, läuft deshalb ab dem Öffnen der App durchgehend eine grobe, sparsame Standortabfrage. Die Positionen werden nicht gespeichert. Einstellungstext und Datenschutzhinweise sind ergänzt.
