@@ -2,6 +2,12 @@
 
 ---
 
+## Version 1.17.55 Build 197 (Dezember 2026)
+
+- **Fix: iBeacon-Fahrten im Hintergrund weiterhin nicht oder nur bruchstückhaft aufgezeichnet.** Build 196 (Standort-Session) hat das nicht behoben. Ursache jetzt im Simulator mit iOS 27.3 nachgestellt: iOS hält eine App trotz "Immer"-Berechtigung nach rund 30 Sekunden an, wenn GPS erst im Hintergrund gestartet wurde. Solange die iBeacon-Automatik eingeschaltet ist, läuft deshalb ab dem Öffnen der App durchgehend eine grobe, sparsame Standortabfrage. Die Positionen werden nicht gespeichert. Einstellungstext und Datenschutzhinweise sind ergänzt.
+- **Neu: Mitteilung "Auto erkannt".** Hat iOS die App beendet, kann sie die Fahrt nicht selbst aufzeichnen. Am Auto erinnert dann eine Mitteilung daran, die App kurz zu öffnen (höchstens alle 30 Minuten).
+- **Fix: 0,01 km nach einer Aufzeichnungslücke.** Fehlen zwischendurch Standort-Punkte, zählt jetzt mindestens die Luftlinie.
+
 ## Version 1.17.55 Build 196 (Dezember 2026)
 
 - **Fix: iBeacon-Fahrt im Hintergrund nicht erkannt.** iOS suspendierte die App während der Bewegungsbestätigung weiterhin, der 120-Sekunden-Timeout lief teils erst nach 10 bzw. 49 Minuten (Bugreport 2026-12-30, Rückfahrt verloren). Die App hält jetzt eine Standort-Session mit "Immer"-Berechtigung, startet GPS sofort beim Betreten der Beacon-Region statt erst nach der 8-sekündigen Nähe-Prüfung und zeigt dabei den Standort-Hinweis an. Wacht sie trotzdem verspätet auf, startet die Fahrt noch, sofern gerade gefahren wird. Das Protokoll nennt jetzt Wartezeit und Anzahl der Standort-Fixe.

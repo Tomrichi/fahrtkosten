@@ -209,6 +209,7 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <h3>3.2 Standortdaten (GPS-Aufzeichnung)</h3>
 <p>Die GPS-Funktion ist <strong>optional</strong> und wird nur auf ausdrückliche Aktivierung genutzt.</p>
 <ul>
+  <li><strong>iBeacon-Automatik (optional):</strong> Solange sie eingeschaltet ist, fragt die App auch im Hintergrund laufend deinen ungefähren Standort ab, damit iOS sie für die Fahrterkennung nicht anhält. Diese Positionen werden weder gespeichert noch übertragen. Ausschalten kannst du das unter Einstellungen → iBeacon-Automatik.</li>
   <li>GPS-Koordinaten werden <strong>ausschließlich im Arbeitsspeicher (RAM)</strong> verarbeitet und nach Abschluss der Fahrt sofort verworfen.</li>
   <li>Dauerhaft gespeichert werden nur: die berechneten <strong>Kilometer</strong>, die tatsächliche <strong>Fahrzeit</strong> sowie die per Geocoding ermittelten <strong>Adressen</strong> (Text).</li>
   <li>Ein Bewegungsprofil wird <strong>nicht</strong> angelegt.</li>
@@ -416,6 +417,7 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <h3>3.2 Location Data (GPS Recording)</h3>
 <p>The GPS feature is <strong>optional</strong> and only activated on explicit request.</p>
 <ul>
+  <li><strong>iBeacon automation (optional):</strong> While it is switched on, the app continuously requests your approximate location, including in the background, so that iOS does not suspend it and trips can be detected. These positions are neither stored nor transmitted. You can switch this off under Settings → iBeacon-Automatik.</li>
   <li>GPS coordinates are processed <strong>exclusively in RAM</strong> and discarded immediately after the trip ends.</li>
   <li>Only the following are stored permanently: the calculated <strong>kilometres</strong>, the actual <strong>travel time</strong>, and the <strong>addresses</strong> determined via geocoding (as text).</li>
   <li>No movement profile is created.</li>
@@ -620,6 +622,7 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <h3>3.2 Dane lokalizacji (nagrywanie GPS)</h3>
 <p>Funkcja GPS jest <strong>opcjonalna</strong> i aktywowana wyłącznie na wyraźne żądanie.</p>
 <ul>
+  <li><strong>Automatyka iBeacon (opcjonalna):</strong> Gdy jest włączona, aplikacja stale pobiera przybliżoną lokalizację, także w tle, aby system iOS jej nie wstrzymał i mogła wykrywać podróże. Te pozycje nie są zapisywane ani przesyłane. Funkcję można wyłączyć w Ustawieniach → iBeacon-Automatik.</li>
   <li>Współrzędne GPS są przetwarzane <strong>wyłącznie w pamięci RAM</strong> i usuwane natychmiast po zakończeniu podróży.</li>
   <li>Trwale przechowywane są tylko: obliczone <strong>kilometry</strong>, rzeczywisty <strong>czas podróży</strong> oraz <strong>adresy</strong> uzyskane przez geokodowanie (jako tekst).</li>
   <li>Profil ruchu <strong>nie</strong> jest tworzony.</li>
@@ -824,6 +827,7 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <h3>3.2 Údaje o poloze (nahrávání GPS)</h3>
 <p>Funkce GPS je <strong>volitelná</strong> a aktivuje se výhradně na výslovnou žádost.</p>
 <ul>
+  <li><strong>Automatika iBeacon (volitelná):</strong> Pokud je zapnutá, aplikace průběžně zjišťuje přibližnou polohu, a to i na pozadí, aby ji systém iOS nepozastavil a mohla rozpoznávat jízdy. Tyto polohy se neukládají ani nepřenášejí. Funkci lze vypnout v Nastavení → iBeacon-Automatik.</li>
   <li>Souřadnice GPS jsou zpracovávány <strong>výhradně v paměti RAM</strong> a po ukončení cesty jsou okamžitě vymazány.</li>
   <li>Trvale jsou ukládány pouze: vypočítané <strong>kilometry</strong>, skutečná <strong>doba jízdy</strong> a <strong>adresy</strong> zjištěné geokódováním (jako text).</li>
   <li>Profil pohybu <strong>není</strong> vytvářen.</li>
@@ -1268,13 +1272,34 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 196 – aktuell -->
+<!-- 1.17.55 Build 197 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">iBeacon: Fahrten werden im Hintergrund durchgehend aufgezeichnet</div>
+    </div>
+    <span class="build-info">Dezember 2026 · Build 197</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>iBeacon-Fahrten im Hintergrund nicht oder nur teilweise aufgezeichnet:</strong> iOS hielt die App kurz nach dem Erkennen des Beacons wieder an. Solange die iBeacon-Automatik eingeschaltet ist, fragt die App deshalb jetzt laufend deinen ungefähren Standort ab und bleibt so wach. Das kostet etwas Akku, gespeichert werden diese Positionen nicht. Öffne die App nach einem Neustart des iPhones und nach jedem Update einmal und wische sie nicht weg.</li>
+      <li><span class="badge-new">NEU</span> <strong>Mitteilung „Auto erkannt“:</strong> Hat iOS die App beendet, erinnert dich am Auto eine Mitteilung daran, sie kurz zu öffnen. Dafür fragt die App einmalig, ob sie Mitteilungen senden darf.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Zu wenige Kilometer nach einer Aufzeichnungslücke:</strong> Fehlen unterwegs Standortpunkte, zählt für diesen Abschnitt jetzt mindestens die Luftlinie.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 196 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">iBeacon: Fahrten starten zuverlässiger und erscheinen nach dem Abstellen schneller</div>
     </div>

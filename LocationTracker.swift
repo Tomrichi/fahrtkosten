@@ -4,6 +4,7 @@ import Combine
 import MapKit
 import UIKit
 import ActivityKit
+import UserNotifications
 
 // MARK: - Live Activity Attributes
 // activityType-String muss mit FahrtkostenWidgetLiveActivity.swift übereinstimmen
@@ -71,6 +72,92 @@ extension CLAuthorizationStatus {
     }
 }
 
+// MARK: - Wachhalter für die iBeacon-Automatik
+
+/// Hält die App im Hintergrund wach, solange die iBeacon-Automatik eingeschaltet ist.
+///
+/// iOS lässt eine App im Hintergrund nur dann dauerhaft weiterlaufen, wenn ihre Standort-Updates
+/// im VORDERGRUND gestartet wurden. Beginnt GPS erst nach dem Aufwecken durch den Beacon, hält
+/// iOS die App trotz "Immer"-Berechtigung nach rund 30 Sekunden an (locationd: "in-use level 0,
+/// Denying process assertion") – die Fahrt geht verloren (Bugreports 2026-12-18 bis 2026-12-31).
+/// Im Simulator mit iOS 27.3 nachgestellt: CLServiceSession, CLBackgroundActivitySession,
+/// distanceFilter, Standort-Hinweis und Background-Task ändern daran nichts, eine durchgehend
+/// laufende grobe Abfrage dagegen schon – auch über mehrere Fahrten hinweg.
+///
+/// Eigener Manager, damit Start/Stopp der eigentlichen Aufzeichnung ihn nicht beendet. Die
+/// Positionen werden nur gezählt, nie gespeichert.
+final class BeaconKeepAlive: NSObject, CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private var heartbeat: Timer?
+    private var lastBeat = Date()
+    private var lastSummary = Date()
+    private var fixCount = 0
+    private(set) var isRunning = false
+
+    private static let beatInterval: TimeInterval = 600
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        // Gröbste Stufe (Mobilfunk/WLAN statt GPS-Chip) wegen des Akkus. Kein distanceFilter:
+        // grobe Genauigkeit PLUS Distanzfilter ist seit iOS 16.4 ein Grund zum Anhalten.
+        manager.desiredAccuracy = kCLLocationAccuracyThreeKilometers
+        manager.distanceFilter = kCLDistanceFilterNone
+        manager.pausesLocationUpdatesAutomatically = false
+    }
+
+    /// Nur aufrufen, wenn die App im Vordergrund ist – sonst wirkungslos (siehe oben).
+    func startInForeground() {
+        guard manager.authorizationStatus == .authorizedAlways else { return }
+        manager.allowsBackgroundLocationUpdates = true
+        manager.startUpdatingLocation()
+        guard !isRunning else { return }
+        isRunning = true
+        fixCount = 0
+        lastBeat = Date()
+        lastSummary = Date()
+        let timer = Timer(timeInterval: Self.beatInterval, repeats: true) { [weak self] _ in
+            DispatchQueue.main.async { self?.beat() }
+        }
+        timer.tolerance = 60
+        RunLoop.main.add(timer, forMode: .common)
+        heartbeat = timer
+        AppLogger.shared.log("iBeacon: Wachhalter gestartet", level: .gps)
+    }
+
+    func stop() {
+        guard isRunning else { return }
+        isRunning = false
+        heartbeat?.invalidate()
+        heartbeat = nil
+        manager.stopUpdatingLocation()
+        AppLogger.shared.log("iBeacon: Wachhalter beendet", level: .gps)
+    }
+
+    /// Diagnose: Kommt der Takt deutlich zu spät, wurde die App trotz Wachhalter angehalten.
+    private func beat() {
+        let gap = Date().timeIntervalSince(lastBeat)
+        lastBeat = Date()
+        if gap > Self.beatInterval * 1.5 {
+            AppLogger.shared.log("iBeacon: Wachhalter-Takt erst nach \(Int(gap / 60)) min statt \(Int(Self.beatInterval / 60)) min, App war angehalten", level: .gps)
+        }
+        if Date().timeIntervalSince(lastSummary) >= 3600 {
+            AppLogger.shared.log("iBeacon: Wachhalter läuft, \(fixCount) grobe Positionen in \(Int(Date().timeIntervalSince(lastSummary) / 60)) min", level: .gps)
+            lastSummary = Date()
+            fixCount = 0
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        fixCount += locations.count
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        guard (error as? CLError)?.code != .locationUnknown else { return }
+        AppLogger.shared.logError("iBeacon: Wachhalter-Fehler: \(error.localizedDescription)")
+    }
+}
+
 final class LocationTracker: NSObject, ObservableObject {
 
     /// Prozessweiter Singleton: GPS-Aufzeichnung darf nicht an die Lebensdauer einer
@@ -112,11 +199,34 @@ final class LocationTracker: NSObject, ObservableObject {
             self, selector: #selector(appDidBecomeActive),
             name: UIApplication.didBecomeActiveNotification, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(sceneWillEnterForeground),
+            name: UIScene.willEnterForegroundNotification, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(sceneDidEnterBackground),
+            name: UIScene.didEnterBackgroundNotification, object: nil
+        )
+    }
+
+    /// Schon beim Sichtbarwerden, nicht erst bei didBecomeActive: Liegt ein Systemdialog über der
+    /// App (z. B. die Frage nach Mitteilungen), wird sie nie aktiv, der Wachhalter würde fehlen.
+    @objc private func sceneWillEnterForeground(_ notification: Notification) {
+        guard notification.object is UIWindowScene else { return }   // nicht für CarPlay
+        appIsInForeground = true
+        startBeaconKeepAliveIfPossible()
     }
 
     @objc private func appDidBecomeActive() {
-        renewBeaconServiceSessionInForegroundIfNeeded()
+        appIsInForeground = true
+        startBeaconKeepAliveIfPossible()
+        resumeBeaconDetectionAfterColdStart()
         finishBeaconTripIfParkedOnAppOpen()
+    }
+
+    @objc private func sceneDidEnterBackground(_ notification: Notification) {
+        guard notification.object is UIWindowScene else { return }
+        appIsInForeground = false
     }
 
     // Computed helpers – kein == nötig
@@ -728,13 +838,13 @@ final class LocationTracker: NSObject, ObservableObject {
     private var beaconMovementConfirmationStartedAt: Date?
     private var beaconMovementSavedDistanceFilter: CLLocationDistance?
     private var beaconMovementFixCount = 0
-    /// Hält die "Immer"-Berechtigung für Standort-Updates aus dem Hintergrund aktiv, solange die
-    /// iBeacon-Automatik eingeschaltet ist. Laut Apple im Vordergrund anzulegen und nach einem
-    /// Hintergrund-Start sofort neu zu erstellen. Ohne sie wurde die App während der
-    /// Bewegungsbestätigung trotz startUpdatingLocation() suspendiert (Bugreport 2026-12-30:
-    /// 120s-Timeout lief erst nach 10 bzw. 49 Minuten, Fahrt verloren).
-    private var beaconServiceSession: CLServiceSession?
-    private var beaconServiceSessionCreatedInForeground = false
+    private let beaconKeepAlive = BeaconKeepAlive()
+    /// Eigenes Flag statt UIApplication.applicationState: updateBeaconMonitoring() läuft auch in
+    /// FahrtkostenApp.init, dort ist UIApplication noch nicht bereit.
+    private var appIsInForeground = false
+    /// Beacon wurde erkannt, während der Wachhalter nicht lief (Prozess von iOS im Hintergrund
+    /// neu gestartet) – beim nächsten Öffnen der App wird die Erkennung neu angestoßen.
+    private var beaconEnteredWithoutKeepAlive = false
     private var beaconExitPending = false
     /// Kennung des aktuellen Austritts – Prüfungen und Sicherheitsnetz eines früheren, durch
     /// Rückkehr erledigten Austritts dürfen den aktuellen nicht vorzeitig beenden.
@@ -761,9 +871,8 @@ final class LocationTracker: NSObject, ObservableObject {
         let ud = UserDefaults.standard
         guard ud.bool(forKey: "ibeaconAutomatikEnabled"),
               let uuid = UUID(uuidString: ud.string(forKey: "ibeaconUUID") ?? "") else {
-            beaconServiceSession?.invalidate()
-            beaconServiceSession = nil
-            beaconServiceSessionCreatedInForeground = false
+            beaconKeepAlive.stop()
+            beaconEnteredWithoutKeepAlive = false
             return
         }
         let majorStr = ud.string(forKey: "ibeaconMajor") ?? ""
@@ -777,7 +886,7 @@ final class LocationTracker: NSObject, ObservableObject {
             constraint = CLBeaconIdentityConstraint(uuid: uuid)
         }
         monitoredBeaconConstraint = constraint
-        if beaconServiceSession == nil { createBeaconServiceSession(inForeground: false) }
+        startBeaconKeepAliveIfPossible()
         let region = CLBeaconRegion(beaconIdentityConstraint: constraint, identifier: Self.beaconRegionIdentifier)
         region.notifyOnEntry = true
         region.notifyOnExit  = true
@@ -791,24 +900,50 @@ final class LocationTracker: NSObject, ObservableObject {
         AppLogger.shared.log("iBeacon: Region-Monitoring gestartet (\(uuid.uuidString))", level: .gps)
     }
 
-    /// `inForeground` kommt vom Aufrufer statt aus UIApplication.applicationState: Der erste
-    /// Aufruf läuft in FahrtkostenApp.init, dort ist UIApplication noch nicht bereit.
-    private func createBeaconServiceSession(inForeground: Bool) {
-        // Ohne bereits erteiltes "Immer" würde die Session selbst einen Berechtigungsdialog
-        // auslösen – den stößt weiterhin nur requestAlwaysAuthorizationIfNeeded() an.
-        guard manager.authorizationStatus == .authorizedAlways else { return }
-        let previous = beaconServiceSession
-        beaconServiceSession = CLServiceSession(authorization: .always)
-        previous?.invalidate()
-        beaconServiceSessionCreatedInForeground = inForeground
-        AppLogger.shared.log("iBeacon: Standort-Session (immer) angelegt\(inForeground ? ", App im Vordergrund" : "")", level: .gps)
+    private func startBeaconKeepAliveIfPossible() {
+        guard appIsInForeground, monitoredBeaconConstraint != nil else { return }
+        beaconKeepAlive.startInForeground()
+        // Für den Hinweis in notifyKeepAliveMissing(); fragt nur beim ersten Mal nach.
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            guard settings.authorizationStatus == .notDetermined else { return }
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
     }
 
-    /// Beim App-Start ist die App noch nicht im Vordergrund – einmal pro Prozess wird die Session
-    /// deshalb nachgezogen, sobald sie es ist.
-    private func renewBeaconServiceSessionInForegroundIfNeeded() {
-        guard monitoredBeaconConstraint != nil, !beaconServiceSessionCreatedInForeground else { return }
-        createBeaconServiceSession(inForeground: true)
+    private static let keepAliveNotificationID = "beaconKeepAliveMissing"
+    private static let keepAliveNotificationMinInterval: TimeInterval = 30 * 60
+
+    /// Hat iOS die App beendet (Neustart, Update, Speichermangel) und der Beacon weckt sie im
+    /// Hintergrund, kann sie die Fahrt nicht zuverlässig aufzeichnen. Einziger Ausweg ist das
+    /// Öffnen der App – darauf hinweisen, statt die Fahrt still zu verlieren.
+    private func notifyKeepAliveMissing() {
+        let key = "beaconKeepAliveNotifiedAt"
+        let last = UserDefaults.standard.double(forKey: key)
+        guard Date().timeIntervalSince1970 - last >= Self.keepAliveNotificationMinInterval else { return }
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)
+        let content = UNMutableNotificationContent()
+        content.title = "Auto erkannt"
+        content.body = "Bitte öffne die App kurz, damit deine Fahrt aufgezeichnet wird."
+        content.sound = .default
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.keepAliveNotificationID, content: content, trigger: nil)
+        )
+        AppLogger.shared.log("iBeacon: App wurde von iOS im Hintergrund neu gestartet, Wachhalter läuft nicht – Hinweis zum Öffnen der App gesendet", level: .gps)
+    }
+
+    private func resumeBeaconDetectionAfterColdStart() {
+        guard beaconEnteredWithoutKeepAlive, beaconKeepAlive.isRunning else { return }
+        beaconEnteredWithoutKeepAlive = false
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.keepAliveNotificationID])
+        guard !isActive, !isLightSessionActive else { return }
+        AppLogger.shared.log("iBeacon: App geöffnet, Fahrterkennung wird neu gestartet", level: .gps)
+        if beaconAwaitingMovementConfirmation {
+            // Volle Wartezeit ab jetzt – der alte Zeitpunkt lag vor dem Anhalten der App.
+            endBeaconMovementConfirmation()
+            beginBeaconMovementConfirmation()
+        } else if let region = manager.monitoredRegions.first(where: { $0.identifier == Self.beaconRegionIdentifier }) {
+            manager.requestState(for: region)
+        }
     }
 
     /// Fordert "Immer"-Standortzugriff an, falls noch nicht erteilt – nötig, damit das
@@ -841,6 +976,15 @@ final class LocationTracker: NSObject, ObservableObject {
             // sonst spurlos verpuffen und wie eine nicht erkannte Automation aussehen.
             AppLogger.shared.log("iBeacon: Region-Eintritt ignoriert (isActive=\(isActive), GPS-light aktiv=\(isLightSessionActive), wartet schon auf Bewegung=\(beaconAwaitingMovementConfirmation), Ranging läuft=\(beaconRangingTimeoutWorkItem != nil)), Berechtigung: \(authStatus.logText)", level: .gps)
             return
+        }
+        if !beaconKeepAlive.isRunning {
+            // Kurz warten: Öffnet der Nutzer die App gerade selbst, meldet sich der Beacon schon,
+            // bevor sie sichtbar ist – dann startet der Wachhalter gleich noch regulär.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+                guard let self, !self.beaconKeepAlive.isRunning, !self.appIsInForeground else { return }
+                self.beaconEnteredWithoutKeepAlive = true
+                self.notifyKeepAliveMissing()
+            }
         }
         if UserDefaults.standard.bool(forKey: "ibeaconProximityCheckEnabled"),
            let constraint = monitoredBeaconConstraint {
@@ -1181,6 +1325,24 @@ final class LocationTracker: NSObject, ObservableObject {
     }
 }
 
+extension LocationTracker {
+    /// Zurückgelegte Strecke in Metern.
+    static func trackedDistance(_ fixes: [CLLocation]) -> CLLocationDistance {
+        zip(fixes, fixes.dropFirst()).reduce(0) { sum, pair in
+            let (previous, current) = pair
+            let distance = current.distance(from: previous)
+            // Nur Strecke zwischen zwei Punkten zählen, wenn an diesem Punkt echte Bewegung
+            // gemessen wurde – sonst würde GPS-Rauschen im Stand (z. B. an der Ampel oder
+            // beim Tanken, ohne dass pausiert wurde) als Phantom-Kilometer aufsummiert.
+            if max(0, current.speed) * 3.6 > 2.0 { return sum + distance }
+            // Ausnahme Aufzeichnungslücke: Fehlen Punkte und steht das Auto beim nächsten bereits,
+            // zählt wenigstens die Luftlinie (Bugreport 2026-12-31: 0,01 km statt rund 4 km).
+            let gap = current.timestamp.timeIntervalSince(previous.timestamp)
+            return gap >= 60 && distance >= 200 ? sum + distance : sum
+        }
+    }
+}
+
 extension LocationTracker: CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations newLocations: [CLLocation]) {
@@ -1241,14 +1403,7 @@ extension LocationTracker: CLLocationManagerDelegate {
         locations.append(contentsOf: valid)
         currentLocation  = valid.last
         routeCoordinates = locations.map { $0.coordinate }
-        var dist = 0.0
-        for i in 1 ..< locations.count {
-            // Nur Strecke zwischen zwei Punkten zählen, wenn an diesem Punkt echte Bewegung
-            // gemessen wurde – sonst würde GPS-Rauschen im Stand (z. B. an der Ampel oder
-            // beim Tanken, ohne dass pausiert wurde) als Phantom-Kilometer aufsummiert.
-            guard max(0, locations[i].speed) * 3.6 > 2.0 else { continue }
-            dist += locations[i].distance(from: locations[i-1])
-        }
+        let dist = Self.trackedDistance(locations)
         DispatchQueue.main.async { self.totalKm = dist / 1000.0 }
 
         if let lastLocation = valid.last {
@@ -1265,7 +1420,7 @@ extension LocationTracker: CLLocationManagerDelegate {
             // ein iOS-Update oder einen nie beantworteten Erinnerungs-Dialog würde automatische
             // Starts sonst ohne jede sichtbare Spur im Protokoll scheitern lassen.
             AppLogger.shared.log("Standortberechtigung geändert: \(oldStatus.logText) → \(authStatus.logText)", level: .gps)
-            if monitoredBeaconConstraint != nil, beaconServiceSession == nil { createBeaconServiceSession(inForeground: false) }
+            startBeaconKeepAliveIfPossible()
         }
         if case .waitingForPermission = phase {
             switch manager.authorizationStatus {
