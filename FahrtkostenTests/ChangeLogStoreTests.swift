@@ -53,9 +53,12 @@ final class ChangeLogStoreTests: XCTestCase {
             try FileManager.default.contentsOfDirectory(at: ChangeLogStore.directory, includingPropertiesForKeys: nil)
                 .filter { $0.lastPathComponent.hasPrefix("changeLog-beschaedigt-") }
         }
+        // Die parallel laufende Host-App kann dieselbe Datei ebenfalls sichern, auch aus einem früheren Lauf.
+        for url in try backups() { try FileManager.default.removeItem(at: url) }
         XCTAssertEqual(ChangeLogStore.load()?.count, 0)
         let found = try backups()
-        XCTAssertEqual(try found.map { try Data(contentsOf: $0) }, [damaged])
+        XCTAssertFalse(found.isEmpty)
+        for url in found { XCTAssertEqual(try Data(contentsOf: url), damaged) }
         for url in found { try FileManager.default.removeItem(at: url) }
     }
 

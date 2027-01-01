@@ -2,6 +2,13 @@
 
 ---
 
+## Version 1.17.56 Build 200 (Januar 2027)
+
+- **Fix: iBeacon-Fahrt startete erst nach dem Öffnen der App.** Hatte iOS die App beendet, weckte der Beacon sie zwar, iOS hielt sie aber nach rund 30 Sekunden wieder an (Bugreport 2027-01-01, zwei Fahrten). Der Wachhalter nutzt jetzt zusätzlich eine im Vordergrund begonnene Standort-Sitzung (`CLServiceSession` mit `CLLocationUpdate.liveUpdates`). iOS startet die App damit nach dem Beenden selbst neu, und sie zeichnet ohne Öffnen weiter auf. Im Simulator mit iOS 27.3 geprüft.
+- **Geändert: Mitteilung "Auto erkannt" nur noch im Notfall.** Sie erscheint nur, wenn iOS die App am Auto trotz der Sitzung anhält.
+- **Geändert: Hinweise zum Standort angepasst.** Die iBeacon-Automatik fragt nicht mehr nur den ungefähren Standort ab. Einstellungstext und Datenschutzhinweise in allen vier Sprachen sind angepasst. Die Positionen werden weiterhin weder gespeichert noch übertragen.
+- **Neu: Links zu Nutzungsbedingungen und Datenschutz auf der Kaufseite von Fahrtenbuch Plus.** Apple verlangt sie bei Abos.
+
 ## Version 1.17.55 Build 199 (Januar 2027)
 
 - **Fix: Aufzeichnung ohne Fahrt.** Ein einzelner fehlerhafter GPS-Geschwindigkeitswert im Stand genügte für den Fahrt-Start. Nötig sind jetzt mindestens drei schnelle Messwerte in Folge mit echter Strecke oder eine deutliche Entfernung oberhalb der GPS-Ungenauigkeit.

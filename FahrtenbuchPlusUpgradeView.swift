@@ -157,7 +157,14 @@ struct FahrtenbuchPlusUpgradeView: View {
                         .font(.caption2)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
-                        .padding(.bottom, 8)
+
+                    // Von Apple bei Abos direkt auf der Kaufseite verlangt (Richtlinie 3.1.2).
+                    HStack(spacing: 16) {
+                        Link("Nutzungsbedingungen", destination: URL(string: "https://wagner-fahrtkosten.de/nutzungsbedingungen#fahrtkosten")!)
+                        Link("Datenschutz", destination: URL(string: "https://wagner-fahrtkosten.de/datenschutz")!)
+                    }
+                    .font(.caption)
+                    .padding(.bottom, 8)
                 }
             }
             .background(Color(.systemGroupedBackground))

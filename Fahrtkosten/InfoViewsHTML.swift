@@ -209,7 +209,7 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <h3>3.2 Standortdaten (GPS-Aufzeichnung)</h3>
 <p>Die GPS-Funktion ist <strong>optional</strong>. Du startest die Aufzeichnung selbst oder schaltest eine Automatik ein (CarPlay, Kurzbefehle oder iBeacon). Dann beginnt und endet sie ohne weiteres Zutun, auch im Hintergrund.</p>
 <ul>
-  <li><strong>iBeacon-Automatik (optional):</strong> Solange sie eingeschaltet ist, fragt die App auch im Hintergrund laufend deinen ungefähren Standort ab, damit iOS sie für die Fahrterkennung nicht anhält. Diese Positionen werden weder gespeichert noch übertragen. Ausschalten kannst du das unter Einstellungen → iBeacon-Automatik.</li>
+  <li><strong>iBeacon-Automatik (optional):</strong> Solange sie eingeschaltet ist, fragt die App auch im Hintergrund laufend deinen Standort ab, damit iOS sie für die Fahrterkennung nicht anhält. Diese Positionen werden weder gespeichert noch übertragen. Ausschalten kannst du das unter Einstellungen → iBeacon-Automatik.</li>
   <li>Mit einer GPS-Fahrt werden gespeichert: <strong>Kilometer</strong>, <strong>Fahrzeit</strong>, <strong>Adressen</strong> und die gefahrene <strong>Route</strong> als vereinfachte Folge von GPS-Punkten.</li>
   <li>Die Route bleibt mit der Fahrt auf deinem Gerät gespeichert und wird mit Fahrtkosten Pro über deine eigene iCloud abgeglichen. Der Entwickler erhält sie nicht und wertet sie nicht aus.</li>
   <li>Pause ist eine manuelle Option während der Aufzeichnung (z.&nbsp;B. für einen Zwischenstopp); bleibt eine pausierte Aufzeichnung länger als 15 Minuten ohne Fortsetzung, stoppt sie automatisch.</li>
@@ -271,7 +271,7 @@ Entwickler: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li><strong>iOS Data Protection:</strong> Alle lokal gespeicherten Daten sind durch hardwarebasierte Verschlüsselung (AES-256) geschützt.</li>
   <li><strong>Kein eigener Server:</strong> Deine Reisedaten werden nicht an Server des Entwicklers übertragen.</li>
   <li><strong>HTTPS-Übertragung:</strong> Alle externen API-Abfragen erfolgen ausschließlich verschlüsselt über HTTPS/TLS.</li>
-  <li><strong>GPS-Route:</strong> Gespeichert wird eine vereinfachte Route mit der jeweiligen Fahrt. Die groben Positionen der iBeacon-Automatik werden nicht gespeichert.</li>
+  <li><strong>GPS-Route:</strong> Gespeichert wird eine vereinfachte Route mit der jeweiligen Fahrt. Die Positionen, mit denen sich die iBeacon-Automatik wach hält, werden nicht gespeichert.</li>
 </ul>
 
 <hr>
@@ -416,7 +416,7 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <h3>3.2 Location Data (GPS Recording)</h3>
 <p>The GPS feature is <strong>optional</strong>. You start recording yourself or switch on an automation (CarPlay, Shortcuts or iBeacon). Recording then starts and stops without further action, including in the background.</p>
 <ul>
-  <li><strong>iBeacon automation (optional):</strong> While it is switched on, the app continuously requests your approximate location, including in the background, so that iOS does not suspend it and trips can be detected. These positions are neither stored nor transmitted. You can switch this off under Settings → iBeacon-Automatik.</li>
+  <li><strong>iBeacon automation (optional):</strong> While it is switched on, the app continuously requests your location, including in the background, so that iOS does not suspend it and trips can be detected. These positions are neither stored nor transmitted. You can switch this off under Settings → iBeacon-Automatik.</li>
   <li>The following is stored with a GPS trip: <strong>kilometres</strong>, <strong>travel time</strong>, <strong>addresses</strong> and the <strong>route</strong> driven as a simplified series of GPS points.</li>
   <li>The route remains stored with the trip on your device and, with Fahrtkosten Pro, is synced through your own iCloud. The developer does not receive or analyse it.</li>
   <li>Pause is a manual option during recording (e.g. for a stopover); if a paused recording is not resumed within 15 minutes, it stops automatically.</li>
@@ -478,7 +478,7 @@ Developer: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li><strong>iOS Data Protection:</strong> All locally stored data is protected by hardware-based encryption (AES-256).</li>
   <li><strong>No own server:</strong> Your travel data is not transmitted to developer servers.</li>
   <li><strong>HTTPS transfer:</strong> All external API calls are exclusively encrypted via HTTPS/TLS.</li>
-  <li><strong>GPS route:</strong> A simplified route is stored with each trip. The approximate positions used by the iBeacon automation are not stored.</li>
+  <li><strong>GPS route:</strong> A simplified route is stored with each trip. The positions used to keep the iBeacon automation running are not stored.</li>
 </ul>
 
 <hr>
@@ -620,7 +620,7 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <h3>3.2 Dane lokalizacji (nagrywanie GPS)</h3>
 <p>Funkcja GPS jest <strong>opcjonalna</strong>. Nagrywanie uruchamiasz samodzielnie lub włączasz automatykę (CarPlay, Skróty lub iBeacon). Wtedy nagrywanie rozpoczyna się i kończy bez dalszych działań, także w tle.</p>
 <ul>
-  <li><strong>Automatyka iBeacon (opcjonalna):</strong> Gdy jest włączona, aplikacja stale pobiera przybliżoną lokalizację, także w tle, aby system iOS jej nie wstrzymał i mogła wykrywać podróże. Te pozycje nie są zapisywane ani przesyłane. Funkcję można wyłączyć w Ustawieniach → iBeacon-Automatik.</li>
+  <li><strong>Automatyka iBeacon (opcjonalna):</strong> Gdy jest włączona, aplikacja stale pobiera lokalizację, także w tle, aby system iOS jej nie wstrzymał i mogła wykrywać podróże. Te pozycje nie są zapisywane ani przesyłane. Funkcję można wyłączyć w Ustawieniach → iBeacon-Automatik.</li>
   <li>Wraz z podróżą GPS zapisywane są: <strong>kilometry</strong>, <strong>czas podróży</strong>, <strong>adresy</strong> oraz przejechana <strong>trasa</strong> jako uproszczony ciąg punktów GPS.</li>
   <li>Trasa pozostaje zapisana wraz z podróżą na Twoim urządzeniu, a w wersji Fahrtkosten Pro jest synchronizowana przez Twoje własne konto iCloud. Deweloper jej nie otrzymuje ani nie analizuje.</li>
   <li>Pauza jest opcją ręczną podczas nagrywania (np. na postój); jeśli wstrzymane nagrywanie nie zostanie wznowione w ciągu 15 minut, zatrzymuje się automatycznie.</li>
@@ -682,7 +682,7 @@ Deweloper: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li><strong>iOS Data Protection:</strong> Wszystkie lokalnie przechowywane dane są chronione sprzętowym szyfrowaniem (AES-256).</li>
   <li><strong>Brak własnego serwera:</strong> Dane podróży nie są przesyłane na serwery dewelopera.</li>
   <li><strong>Przesyłanie HTTPS:</strong> Wszystkie zewnętrzne wywołania API są szyfrowane przez HTTPS/TLS.</li>
-  <li><strong>Trasa GPS:</strong> Wraz z podróżą zapisywana jest uproszczona trasa. Przybliżone pozycje używane przez automatykę iBeacon nie są zapisywane.</li>
+  <li><strong>Trasa GPS:</strong> Wraz z podróżą zapisywana jest uproszczona trasa. Pozycje używane do podtrzymania działania automatyki iBeacon nie są zapisywane.</li>
 </ul>
 
 <hr>
@@ -824,7 +824,7 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
 <h3>3.2 Údaje o poloze (nahrávání GPS)</h3>
 <p>Funkce GPS je <strong>volitelná</strong>. Nahrávání spustíte sami, nebo zapnete automatiku (CarPlay, Zkratky nebo iBeacon). Nahrávání pak začíná a končí bez dalšího zásahu, a to i na pozadí.</p>
 <ul>
-  <li><strong>Automatika iBeacon (volitelná):</strong> Pokud je zapnutá, aplikace průběžně zjišťuje přibližnou polohu, a to i na pozadí, aby ji systém iOS nepozastavil a mohla rozpoznávat jízdy. Tyto polohy se neukládají ani nepřenášejí. Funkci lze vypnout v Nastavení → iBeacon-Automatik.</li>
+  <li><strong>Automatika iBeacon (volitelná):</strong> Pokud je zapnutá, aplikace průběžně zjišťuje polohu, a to i na pozadí, aby ji systém iOS nepozastavil a mohla rozpoznávat jízdy. Tyto polohy se neukládají ani nepřenášejí. Funkci lze vypnout v Nastavení → iBeacon-Automatik.</li>
   <li>S GPS cestou se ukládají: <strong>kilometry</strong>, <strong>doba jízdy</strong>, <strong>adresy</strong> a ujetá <strong>trasa</strong> jako zjednodušená řada GPS bodů.</li>
   <li>Trasa zůstává uložena spolu s cestou na Vašem zařízení a s Fahrtkosten Pro se synchronizuje přes Váš vlastní iCloud. Vývojář ji nedostává ani nevyhodnocuje.</li>
   <li>Pauza je ruční volba během nahrávání (např. pro zastávku); pokud pozastavené nahrávání není do 15 minut obnoveno, automaticky se zastaví.</li>
@@ -886,7 +886,7 @@ Vývojář: Thomas Wagner · info@wagner-fahrtkosten.de</p>
   <li><strong>iOS Data Protection:</strong> Veškerá lokálně uložená data jsou chráněna hardwarovým šifrováním (AES-256).</li>
   <li><strong>Žádný vlastní server:</strong> Vaše cestovní data nejsou přenášena na servery vývojáře.</li>
   <li><strong>Přenos HTTPS:</strong> Veškerá volání externích API jsou šifrována přes HTTPS/TLS.</li>
-  <li><strong>GPS trasa:</strong> S každou cestou se ukládá zjednodušená trasa. Přibližné polohy používané automatikou iBeacon se neukládají.</li>
+  <li><strong>GPS trasa:</strong> S každou cestou se ukládá zjednodušená trasa. Polohy používané k udržení automatiky iBeacon v chodu se neukládají.</li>
 </ul>
 
 <hr>
@@ -1268,13 +1268,35 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 199 – aktuell -->
+<!-- 1.17.56 Build 200 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
-        Version 1.17.55
+        Version 1.17.56
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">iBeacon: Fahrten starten, ohne dass du die App öffnen musst</div>
+    </div>
+    <span class="build-info">Januar 2027 · Build 200</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>iBeacon-Fahrt startete erst nach dem Öffnen der App:</strong> Die Aufzeichnung läuft jetzt auch dann von selbst an, wenn iOS die App vorher beendet hat. Öffne die App nach diesem Update bitte einmal und wische sie nicht weg.</li>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Mitteilung „Auto erkannt“:</strong> Sie erscheint nur noch, wenn iOS die App am Auto trotzdem anhält.</li>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Standort bei der iBeacon-Automatik:</strong> Die App fragt dafür nicht mehr nur deinen ungefähren Standort ab. Das kann etwas mehr Akku kosten. Gespeichert oder übertragen werden diese Positionen weiterhin nicht.</li>
+      <li><span class="badge-new">NEU</span> <strong>Fahrtenbuch Plus:</strong> Nutzungsbedingungen und Datenschutz sind jetzt direkt auf der Kaufseite verlinkt.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 199 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">iBeacon: Aufzeichnung nur noch im eigenen Auto, iCloud-Abgleich ohne Hänger</div>
     </div>

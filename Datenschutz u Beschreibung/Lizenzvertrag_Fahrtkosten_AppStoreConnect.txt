@@ -1,0 +1,69 @@
+1. Geltungsbereich
+
+Diese Nutzungsbedingungen gelten für die Nutzung der App „Fahrtkosten“ (iPhone und iPad), angeboten von Thomas Wagner, Nebelhornstraße 12 A, 86420 Diedorf (nachfolgend „Anbieter“). Sie gelten ergänzend zu den Store-Bedingungen von Apple.
+
+2. Leistungsbeschreibung
+
+Fahrtkosten dient der Erfassung von Fahrten, Arbeitszeiten, Pauschalen und Reisekostenerstattungen sowie der Erstellung von Berichten und Exporten. Die kostenlose Basisversion und die Pro-Version (Einmalkauf, kein Abo) unterscheiden sich im Funktionsumfang. Fahrtenbuch Plus ist ein eigenständiges Abo, unabhängig von Fahrtkosten Pro (1,99 € monatlich oder 19,99 € jährlich). Wer Pro vor dem 21. Dezember 2026 gekauft hat, behält den Fahrtenbuchmodus kostenlos. Der jeweils gültige Preis wird vor dem Kauf im App Store angezeigt; der aktuelle Umfang ist im Store-Eintrag bzw. in der App ersichtlich.
+
+3. Erwerb kostenpflichtiger Funktionen
+
+Der Kauf von Fahrtkosten Pro und das Abo Fahrtenbuch Plus werden ausschließlich über den App Store von Apple abgewickelt. Das Abo läuft je nach Auswahl einen Monat oder ein Jahr und verlängert sich automatisch um denselben Zeitraum, wenn es nicht mindestens 24 Stunden vor Ablauf gekündigt wird. Kündigen lässt es sich jederzeit in den Einstellungen des Apple Accounts unter „Abonnements“, es gilt dann bis zum Ende des bezahlten Zeitraums. Zahlungsabwicklung, Rechnungsstellung und Rückerstattungen richten sich nach dem jeweiligen Kaufvertrag und den Store-Bedingungen. Gesetzliche Ansprüche gegen den jeweiligen Vertragspartner bleiben unberührt.
+
+4. Widerrufsrecht
+
+Verbrauchern steht grundsätzlich ein gesetzliches Widerrufsrecht zu. Bei entgeltlichen digitalen Inhalten, die nicht auf einem körperlichen Datenträger geliefert werden, erlischt es vorzeitig nur unter den gesetzlichen Voraussetzungen des § 356 Abs. 5 BGB: insbesondere nach ausdrücklicher Zustimmung zum Beginn der Vertragserfüllung vor Ablauf der Widerrufsfrist, Bestätigung der Kenntnis vom Verlust des Widerrufsrechts und Bereitstellung der Vertragsbestätigung gemäß § 312f BGB. Die Erklärungen werden im Bestellprozess des App Store von Apple eingeholt. Gesetzliche Widerrufsrechte werden durch diese Bedingungen nicht eingeschränkt.
+
+5. Nutzungsrechte
+
+Der Anbieter räumt dem Nutzer ein einfaches, nicht übertragbares und nicht unterlizenzierbares Recht ein, die App im Rahmen der Store-Bedingungen für eigene Zwecke zu nutzen. Eigene Anleitungen, Texte und Grafiken des Anbieters sind urheberrechtlich geschützt, soweit die gesetzlichen Voraussetzungen vorliegen. Die Nutzung innerhalb der App ist erlaubt; eine darüber hinausgehende Verbreitung oder Verwertung benötigt eine entsprechende Erlaubnis, sofern sie nicht bereits gesetzlich zulässig ist. Rechte an den eigenen Einträgen des Nutzers bleiben unberührt.
+
+6. Keine Steuerberatung
+
+Die in der App hinterlegten Kilometer-, Verpflegungs- und Übernachtungspauschalen (u. a. nach § 9 EStG) dienen der Orientierung und werden nach bestem Wissen gepflegt. Sie ersetzen keine steuerliche Beratung; für die Richtigkeit der Angaben in der Steuererklärung oder gegenüber dem Arbeitgeber ist der Nutzer selbst verantwortlich.
+
+7. Datenspeicherung
+
+Die Daten werden lokal auf dem Gerät des Nutzers gespeichert; optional nutzt die Pro-Version auf iPhone und iPad die iCloud des Nutzers zur Synchronisation zwischen eigenen Geräten. Für Datenverluste, die durch eine eigene Sicherung vermeidbar gewesen wären (zum Beispiel bei Gerätewechsel oder Deinstallation), haftet der Anbieter nur nach Maßgabe von Ziffer 8. Dem Nutzer wird empfohlen, regelmäßig eigene Sicherungen bzw. Exporte zu erstellen.
+
+8. Haftung
+
+Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit sowie nach dem Produkthaftungsgesetz. Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten (Pflichten, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags überhaupt erst ermöglicht und auf deren Einhaltung der Nutzer regelmäßig vertrauen darf) ist die Haftung auf den vertragstypisch vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen. Gesetzliche Gewährleistungsrechte bleiben unberührt.
+
+9. Gesetzliche Rechte bei digitalen Produkten und Aktualisierungen
+
+Soweit die §§ 327 ff. BGB anwendbar sind, bleiben die gesetzlichen Mängelrechte uneingeschränkt bestehen, insbesondere Nacherfüllung und unter den gesetzlichen Voraussetzungen Vertragsbeendigung, Minderung und Schadensersatz. Hinweise auf Richtwerte oder eigene Sicherungen schließen diese Rechte nicht aus.
+
+Nach § 327f BGB stellt der Anbieter im maßgeblichen Zeitraum die Aktualisierungen bereit, die für den Erhalt der Vertragsmäßigkeit erforderlich sind, einschließlich Sicherheitsaktualisierungen, und informiert über deren Verfügbarkeit. Bei dauerhafter Bereitstellung gilt dies für den Bereitstellungszeitraum; in anderen Fällen für den Zeitraum, den Verbraucher aufgrund von Art, Zweck und Umständen des digitalen Produkts und der Art des Vertrags erwarten können. Bereitstellung und Information erfolgen über den jeweiligen App Store und gegebenenfalls ergänzend in der App oder über den Support.
+
+Wird eine bereitgestellte Aktualisierung nicht innerhalb einer angemessenen Frist installiert, entfällt eine Haftung für ausschließlich dadurch verursachte Mängel nur unter den Voraussetzungen des § 327f Abs. 2 BGB: Der Nutzer muss über die Aktualisierung und die Folgen der unterlassenen Installation informiert worden sein; die fehlende oder fehlerhafte Installation darf nicht auf einer mangelhaften Installationsanleitung beruhen.
+
+10. Änderungen
+
+Der Anbieter kann diese Nutzungsbedingungen für die Zukunft ändern, etwa bei neuen Funktionen oder geänderter Rechtslage. Wesentliche Änderungen werden in der App oder auf dieser Seite rechtzeitig angekündigt. Bereits bezahlte Funktionen werden dadurch nicht nachträglich eingeschränkt.
+
+11. Schlussbestimmungen
+
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Zwingende verbraucherschützende Bestimmungen am gewöhnlichen Aufenthaltsort des Nutzers bleiben unberührt. Gerichtsstand für Kaufleute ist, soweit zulässig, der Sitz des Anbieters. Sollte eine Bestimmung unwirksam sein, bleiben die übrigen Bestimmungen wirksam.
+
+12. Ergänzende Bestimmungen für den App Store von Apple
+
+Vertragsparteien: Diese Bedingungen werden ausschließlich zwischen dem Nutzer und dem Anbieter geschlossen, nicht mit Apple. Für die App und ihren Inhalt ist allein der Anbieter verantwortlich.
+
+Nutzungsumfang: Die App darf auf allen Apple-Geräten genutzt werden, die der Nutzer besitzt oder kontrolliert, soweit die Nutzungsregeln der Apple Media Services dies erlauben. Dazu gehört die Nutzung über Familienfreigabe oder Volumenlizenzen, soweit sie angeboten wird.
+
+Wartung und Support: Wartung und Support leistet allein der Anbieter. Apple ist dazu nicht verpflichtet.
+
+Gewährleistung: Für die Gewährleistung ist allein der Anbieter verantwortlich. Entspricht die App nicht einer anwendbaren Gewährleistung, kann der Nutzer dies Apple mitteilen. Apple erstattet dann gegebenenfalls den Kaufpreis. Darüber hinaus übernimmt Apple, soweit gesetzlich zulässig, keine Gewährleistung für die App.
+
+Ansprüche: Für Ansprüche des Nutzers oder Dritter im Zusammenhang mit der App ist der Anbieter zuständig, nicht Apple. Das gilt insbesondere für Produkthaftung, gesetzliche oder behördliche Anforderungen sowie Verbraucherschutz- und Datenschutzrecht.
+
+Schutzrechte: Macht ein Dritter geltend, dass die App oder ihre Nutzung seine Schutzrechte verletzt, ist allein der Anbieter für Prüfung, Verteidigung und Erledigung verantwortlich, nicht Apple.
+
+Rechtliche Konformität: Der Nutzer versichert, dass er sich nicht in einem Land befindet, das einem Embargo der US-Regierung unterliegt oder von ihr als Terrorismus unterstützend eingestuft ist, und dass er auf keiner Liste der US-Regierung mit verbotenen oder beschränkten Parteien steht.
+
+Bedingungen Dritter: Bei der Nutzung der App sind anwendbare Vertragsbedingungen Dritter einzuhalten, zum Beispiel die des Mobilfunkanbieters.
+
+Drittbegünstigte: Apple und die Tochtergesellschaften von Apple sind Drittbegünstigte dieser Bedingungen. Mit der Annahme durch den Nutzer ist Apple berechtigt, diese Bedingungen gegenüber dem Nutzer durchzusetzen.
+
+Kontakt: Thomas Wagner, Nebelhornstraße 12 A, 86420 Diedorf, E-Mail: info@wagner-fahrtkosten.de
