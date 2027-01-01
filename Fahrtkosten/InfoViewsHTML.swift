@@ -1276,7 +1276,7 @@ let versionHistoryHTML_de = #"""
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
       </div>
-      <div class="preview-text">iBeacon: Aufzeichnung nur noch im eigenen Auto</div>
+      <div class="preview-text">iBeacon: Aufzeichnung nur noch im eigenen Auto, iCloud-Abgleich ohne Hänger</div>
     </div>
     <span class="build-info">Januar 2027 · Build 199</span>
     <span class="chevron">›</span>
@@ -1286,6 +1286,7 @@ let versionHistoryHTML_de = #"""
       <li><span class="badge-fix">FIX</span> <strong>Aufzeichnung ohne Fahrt:</strong> Ein einzelner GPS-Messfehler startet keine Fahrt mehr.</li>
       <li><span class="badge-fix">FIX</span> <strong>Fahrt in einem anderen Auto aufgezeichnet:</strong> Die App prüft jetzt unterwegs, ob der iBeacon wirklich mitfährt. Ist er nicht dabei, wird die Aufzeichnung verworfen.</li>
       <li><span class="badge-change">GEÄNDERT</span> <strong>Keine Mini-Fahrten mehr:</strong> Vom iBeacon gestartete Fahrten unter 200 Metern werden nicht gespeichert.</li>
+      <li><span class="badge-fix">FIX</span> <strong>App hing beim iCloud-Abgleich:</strong> War der iCloud-Speicher der App voll, schickte sie dieselben Daten in einer Schleife immer wieder. Das passiert jetzt nicht mehr.</li>
     </ul>
   </div>
 </details>

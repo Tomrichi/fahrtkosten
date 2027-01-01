@@ -7,6 +7,7 @@
 - **Fix: Aufzeichnung ohne Fahrt.** Ein einzelner fehlerhafter GPS-Geschwindigkeitswert im Stand genügte für den Fahrt-Start. Nötig sind jetzt mindestens drei schnelle Messwerte in Folge mit echter Strecke oder eine deutliche Entfernung oberhalb der GPS-Ungenauigkeit.
 - **Fix: Fahrt im falschen Auto aufgezeichnet.** Parkt ein zweites Auto neben dem eigenen, ist der iBeacon dort beim Losfahren ebenfalls zu empfangen (Bugreport 2027-01-01, 14 km). Vom iBeacon gestartete Fahrten gelten jetzt als vorläufig, bis der Beacon fern vom Startort nachgewiesen ist. Fehlt er 90 Sekunden lang, wird die Aufzeichnung verworfen. Das gilt auch für die Rettung unterbrochener Fahrten. Startet zusätzlich CarPlay, ein Kurzbefehl oder der Nutzer die Fahrt, bleibt sie erhalten.
 - **Geändert: Keine Mini-Fahrten mehr.** Vom iBeacon gestartete Fahrten unter 200 m werden nicht gespeichert.
+- **Fix: iCloud-Sendeschleife, App hängt beim Start.** Der Schutz vom 18.12.2026 verglich die gesendeten Bytes, dieselbe Liste wurde aber jedes Mal in anderer Reihenfolge kodiert und galt deshalb immer als neu. War der iCloud-Speicher voll, löste jede abgelehnte Übertragung sofort die nächste aus (Bugreport 2027-01-01: rund 180 in 2 Sekunden). Listen werden jetzt immer gleich kodiert, und die Meldung "Speicher voll" startet keinen neuen Abgleich mehr. Abgelehnte Daten werden beim nächsten Abgleich oder Speichern erneut gesendet.
 
 ## Version 1.17.55 Build 198 (Dezember 2026)
 

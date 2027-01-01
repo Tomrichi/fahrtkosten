@@ -551,8 +551,8 @@ class DataStore: ObservableObject {
         AppLogger.shared.logData("iCloud-Abgleich \(key): lokal \(list.count), iCloud \(remote.map { String($0.count) } ?? "leer"), Ergebnis \(merged.count)")
         if !sameEntries(merged, list) { return merged }
         if let remote {
-            if !sameEntries(merged, remote), let data = try? JSONEncoder().encode(merged) { pushListData(data, key: key) }
-        } else if !merged.isEmpty, let data = try? JSONEncoder().encode(merged) {
+            if !sameEntries(merged, remote), let data = try? Self.stableEncoder.encode(merged) { pushListData(data, key: key) }
+        } else if !merged.isEmpty, let data = try? Self.stableEncoder.encode(merged) {
             pushListData(data, key: key)   // iCloud noch leer: lokalen Stand hochladen
         }
         return nil
@@ -604,6 +604,14 @@ class DataStore: ObservableObject {
     /// Haupt-Thread (Ruckeln bei der Eingabe).
     private var lastPushedData: [String: Data] = [:]
 
+    /// Feste Schlüssel-Reihenfolge: Ohne sie liefert JSONEncoder für dieselbe Liste jedes Mal andere
+    /// Bytes, der Vergleich mit `lastPushedData` schlug deshalb nie an (Bugreport 2027-01-01).
+    static var stableEncoder: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return encoder
+    }
+
     private func pushListData(_ data: Data, key: String) {
         guard lastPushedData[key] != data else { return }
         lastPushedData[key] = data
@@ -626,6 +634,10 @@ class DataStore: ObservableObject {
         let keys = notification.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String] ?? []
         if notification.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int == NSUbiquitousKeyValueStoreQuotaViolationChange {
             AppLogger.shared.logError("iCloud: Speicherkontingent (1 MB) überschritten, Abgleich unvollständig: \(keys.joined(separator: ", "))")
+            // Keine Änderung eines anderen Geräts: Hier erneut abzugleichen und zu senden ergäbe
+            // eine Endlosschleife. Der nächste Abgleich oder Speichervorgang versucht es wieder.
+            DispatchQueue.main.async { keys.forEach { self.lastPushedData[$0] = nil } }
+            return
         }
         AppLogger.shared.logData("iCloud-Änderung empfangen: \(keys.joined(separator: ", ")) – Sync aktiv: \(isSyncEnabled ? "ja" : "nein (kein Pro?)")")
         guard isSyncEnabled else { return }
@@ -653,13 +665,13 @@ class DataStore: ObservableObject {
             guard let written = AppGroupTripsLock.withLock({ () -> Data? in
                 let onDisk: [E] = loadLocal(key: key) ?? []
                 let merged = mergeSyncedEntries(local: onDisk, remote: items, deleted: deletedIDs[key] ?? [])
-                guard let encoded = try? JSONEncoder().encode(merged) else { return nil }
+                guard let encoded = try? Self.stableEncoder.encode(merged) else { return nil }
                 local.set(encoded, forKey: key)
                 return encoded
             }) else { return }
             data = written
         } else {
-            guard let encoded = try? JSONEncoder().encode(items) else { return }
+            guard let encoded = try? Self.stableEncoder.encode(items) else { return }
             local.set(encoded, forKey: key)
             data = encoded
         }
