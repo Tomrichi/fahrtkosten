@@ -288,6 +288,7 @@ struct GPSFahrtStartenIntent: AppIntent {
                 IntentDataAccess.recoverOrphanedStartFlagIfStale()
             }
             guard let recovered else {
+                await MainActor.run { LocationTracker.shared.adoptBeaconTrip() }
                 await AppLogger.shared.log("Kurzbefehl: Start übersprungen, läuft schon", level: .gps)
                 return .result()
             }

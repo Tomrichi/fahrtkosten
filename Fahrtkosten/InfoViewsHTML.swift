@@ -1268,13 +1268,34 @@ let versionHistoryHTML_de = #"""
 <h1>Versionshinweise</h1>
 <p class="meta">Fahrtkosten · Thomas Wagner</p>
 
-<!-- 1.17.55 Build 197 – aktuell -->
+<!-- 1.17.55 Build 199 – aktuell -->
 <details open>
   <summary>
     <div class="summary-inner">
       <div class="version-title">
         Version 1.17.55
         <span class="current-badge">● Aktuell</span>
+      </div>
+      <div class="preview-text">iBeacon: Aufzeichnung nur noch im eigenen Auto</div>
+    </div>
+    <span class="build-info">Januar 2027 · Build 199</span>
+    <span class="chevron">›</span>
+  </summary>
+  <div class="detail-content">
+    <ul>
+      <li><span class="badge-fix">FIX</span> <strong>Aufzeichnung ohne Fahrt:</strong> Ein einzelner GPS-Messfehler startet keine Fahrt mehr.</li>
+      <li><span class="badge-fix">FIX</span> <strong>Fahrt in einem anderen Auto aufgezeichnet:</strong> Die App prüft jetzt unterwegs, ob der iBeacon wirklich mitfährt. Ist er nicht dabei, wird die Aufzeichnung verworfen.</li>
+      <li><span class="badge-change">GEÄNDERT</span> <strong>Keine Mini-Fahrten mehr:</strong> Vom iBeacon gestartete Fahrten unter 200 Metern werden nicht gespeichert.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- 1.17.55 Build 198 -->
+<details>
+  <summary>
+    <div class="summary-inner">
+      <div class="version-title">
+        Version 1.17.55
       </div>
       <div class="preview-text">Sicherer Speicher für das Änderungsprotokoll, unterbrochene Fahrten werden gerettet</div>
     </div>

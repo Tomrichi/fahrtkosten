@@ -239,7 +239,10 @@ final class LocationTracker: NSObject, ObservableObject {
     func requestAndStart() {
         // Läuft bereits eine Aufzeichnung (z. B. über CarPlay gestartet) → nicht zurücksetzen,
         // sonst gehen bisherige Strecke/Pause verloren, wenn das Sheet erneut erscheint.
-        guard !isActive else { return }
+        guard !isActive else {
+            adoptBeaconTrip()
+            return
+        }
         errorMessage = nil
         switch manager.authorizationStatus {
         case .authorizedAlways, .authorizedWhenInUse:
@@ -418,6 +421,13 @@ final class LocationTracker: NSObject, ObservableObject {
         startedAt        = Date()
         errorMessage     = nil
         phase            = .tracking
+        beaconTripCheck        = pendingBeaconTripCheck
+        pendingBeaconTripCheck = nil
+        storeBeaconTripCheck(beaconTripCheck)
+        // Zusätzlich zur Regionsmeldung: Jeder Empfang fern vom Startort beweist das eigene Auto.
+        if beaconTripCheck != nil, let constraint = monitoredBeaconConstraint {
+            manager.startRangingBeacons(satisfying: constraint)
+        }
 
         // Zwischen Trigger (Kurzbefehl/CarPlay) und dem ersten frischen Live-Fix können einige
         // Sekunden vergehen, in denen das Auto bereits fährt – diese Strecke würde sonst nicht
@@ -523,6 +533,8 @@ final class LocationTracker: NSObject, ObservableObject {
         carPlayTimer?.invalidate()
         carPlayTimer = nil
         writeGPSStateToAppGroup(recording: false)
+        endBeaconTripCheck()
+        storeBeaconTripCheck(nil)
     }
 
     // Direktes Speichern unabhängig von einer laufenden FahrtenView-Instanz – gleiches Prinzip
@@ -641,9 +653,12 @@ final class LocationTracker: NSObject, ObservableObject {
 
         let isPlausiblyRecent = Date().timeIntervalSince(trip.startedAt) <= InterruptedTrip.maxPlausibleDuration
         let destination = isPlausiblyRecent ? await currentLocationForRescue() : nil
+        var check = loadBeaconTripCheck()
+        if let destination { check?.resumed(at: destination, now: Date()) }
+        let verdict = check?.verdict(now: Date())
         // Kurzer Funkaussetzer des Beacons während der Fahrt: Hier wäre das Ziel falsch. Der
         // Zwischenstand bleibt stehen und wird beim nächsten Beacon-Ereignis oder App-Start gerettet.
-        if let speed = destination?.speed, speed >= Self.beaconMovementSpeedThreshold {
+        if verdict != .otherCar, let speed = destination?.speed, speed >= Self.beaconMovementSpeedThreshold {
             AppLogger.shared.log("Unterbrochene Fahrt: Auto fährt noch, Rettung erst nach der Ankunft", level: .gps)
             return true
         }
@@ -655,10 +670,15 @@ final class LocationTracker: NSObject, ObservableObject {
             AppGroupGPSStateLock.withLock {
                 guard !isActive, ud.object(forKey: "gpsStartedAt") as? Double == trip.startedAt.timeIntervalSince1970 else { return }
                 ud.set(false, forKey: "gpsIsRecording")
-                for key in ["gpsStartedAt", "gpsStartLat", "gpsStartLon", "gpsLastLat", "gpsLastLon", "gpsLastAt"] {
+                for key in ["gpsStartedAt", "gpsStartLat", "gpsStartLon", "gpsLastLat", "gpsLastLon", "gpsLastAt", Self.beaconTripCheckKey] {
                     ud.removeObject(forKey: key)
                 }
             }
+        }
+        if verdict == .otherCar || (verdict == .unknown && destination != nil) {
+            clearState()
+            AppLogger.shared.log("Unterbrochene Aufzeichnung verworfen: Beacon ist nicht mitgefahren (\(String(format: "%.2f", provisionalKm)) km)", level: .gps)
+            return true
         }
         guard trip.recordedKm > 0 || trip.start != nil else {
             clearState()
@@ -1015,7 +1035,14 @@ final class LocationTracker: NSObject, ObservableObject {
     private static let beaconProximityTimeout: TimeInterval = 8
 
     private var beaconAwaitingMovementConfirmation = false
-    private var beaconMovementBaselineLocation: CLLocation?
+    /// Genaue Fixe seit Beginn der Bewegungsbestätigung.
+    private var beaconMovementFixes: [CLLocation] = []
+    /// Letzte Regionsmeldung: false nach einem Austritt ohne Rückkehr.
+    private var beaconInRange = true
+    /// Nur bei vom Beacon gestarteten Fahrten gesetzt, `pending` bis die Aufzeichnung läuft.
+    private var beaconTripCheck: BeaconTripCheck?
+    private var pendingBeaconTripCheck: BeaconTripCheck?
+    private static let beaconTripCheckKey = "gpsBeaconTripCheck"
     private var beaconMovementTimeoutWorkItem: DispatchWorkItem?
     private var beaconMovementBgTaskID: UIBackgroundTaskIdentifier = .invalid
     private var beaconMovementConfirmationStartedAt: Date?
@@ -1229,7 +1256,7 @@ final class LocationTracker: NSObject, ObservableObject {
         beaconMovementConfirmationStartedAt = Date()
         beaconMovementFixCount = 0
         startBeaconLocationUpdates()
-        beaconMovementBaselineLocation = nil
+        beaconMovementFixes = []
         // Bleibt über das GESAMTE Bewegungsfenster aktiv, nicht nur für die ersten Sekunden bis
         // zum ersten Fix: Ein einzelner früher Fix reichte iOS zeitweise nicht aus, um die App
         // durchgehend wach zu halten, wenn der GPS-Empfang direkt danach kurz aussetzt (z. B.
@@ -1276,7 +1303,7 @@ final class LocationTracker: NSObject, ObservableObject {
     private func endBeaconMovementConfirmation() {
         beaconAwaitingMovementConfirmation = false
         beaconMovementConfirmationStartedAt = nil
-        beaconMovementBaselineLocation = nil
+        beaconMovementFixes = []
         beaconMovementTimeoutWorkItem?.cancel()
         beaconMovementTimeoutWorkItem = nil
         manager.stopUpdatingLocation()
@@ -1286,8 +1313,99 @@ final class LocationTracker: NSObject, ObservableObject {
 
     private func confirmBeaconMovement(detail: String) {
         endBeaconMovementConfirmation()
-        AppLogger.shared.log("iBeacon: Bewegung bestätigt (\(detail)), starte Fahrt", level: .gps)
-        Task { _ = try? await GPSFahrtStartenIntent().perform() }
+        AppLogger.shared.log("iBeacon: Bewegung bestätigt (\(detail)), starte Fahrt\(beaconInRange ? "" : " vorläufig, Beacon gerade nicht in Reichweite")", level: .gps)
+        pendingBeaconTripCheck = BeaconTripCheck(startedAt: Date(), beaconInRange: beaconInRange)
+        if !beaconInRange { scheduleBeaconTripCheck() }
+        Task {
+            _ = try? await GPSFahrtStartenIntent().perform()
+            self.pendingBeaconTripCheck = nil
+        }
+    }
+
+    // MARK: - Fährt der Beacon wirklich mit? (siehe BeaconTripCheck)
+
+    private func loadBeaconTripCheck() -> BeaconTripCheck? {
+        UserDefaults(suiteName: Self.appGroup)?.data(forKey: Self.beaconTripCheckKey)
+            .flatMap { try? JSONDecoder().decode(BeaconTripCheck.self, from: $0) }
+    }
+
+    private func storeBeaconTripCheck(_ check: BeaconTripCheck?) {
+        let ud = UserDefaults(suiteName: Self.appGroup)
+        if let check, let data = try? JSONEncoder().encode(check) {
+            ud?.set(data, forKey: Self.beaconTripCheckKey)
+        } else {
+            ud?.removeObject(forKey: Self.beaconTripCheckKey)
+        }
+    }
+
+    private func updateBeaconTripCheck(_ change: (inout BeaconTripCheck) -> Void) {
+        if let old = beaconTripCheck {
+            guard !old.confirmed else { return }
+            var check = old
+            change(&check)
+            guard check != old else { return }
+            beaconTripCheck = check
+            storeBeaconTripCheck(check)
+            if check.confirmed {
+                AppLogger.shared.log("iBeacon: Beacon fährt mit, Fahrt bestätigt", level: .gps)
+                stopBeaconTripRanging()
+            }
+        } else if pendingBeaconTripCheck != nil {
+            change(&pendingBeaconTripCheck!)
+        } else if !isActive, var check = loadBeaconTripCheck() {
+            change(&check)   // Fahrt eines von iOS beendeten Prozesses
+            storeBeaconTripCheck(check)
+        }
+    }
+
+    private func beaconContact() {
+        beaconInRange = true
+        let location = isTracking ? locations.last : manager.location
+        let fresh = location.flatMap { Date().timeIntervalSince($0.timestamp) <= Self.beaconFreshFixMaxAge ? $0 : nil }
+        updateBeaconTripCheck { $0.beaconSeen(at: fresh) }
+    }
+
+    private func beaconContactLost() {
+        let location = isTracking ? locations.last : nil
+        let lastDriving = locations.last(where: { $0.speed >= Self.beaconMovementSpeedThreshold })?.timestamp
+        updateBeaconTripCheck { $0.beaconLost(at: location, lastDrivingAt: isTracking ? lastDriving : nil, now: Date()) }
+        scheduleBeaconTripCheck()
+    }
+
+    private func scheduleBeaconTripCheck() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + BeaconTripCheck.maxLostDuration + 1) { [weak self] in
+            self?.discardTripInOtherCar()
+        }
+    }
+
+    /// Läuft zusätzlich bei jedem Standort-Update, falls der Timer durch Anhalten der App ausfiel.
+    private func discardTripInOtherCar() {
+        guard isActive, beaconTripCheck?.verdict(now: Date()) == .otherCar else { return }
+        discardBeaconTrip(reason: "Beacon ist nicht mitgefahren, vermutlich anderes Auto")
+    }
+
+    private func discardBeaconTrip(reason: String) {
+        clearBeaconExit()
+        let (km, _, _) = stopImmediately()
+        AppLogger.shared.log("iBeacon: Aufzeichnung verworfen (\(reason)), \(String(format: "%.2f", km)) km", level: .gps)
+    }
+
+    /// Will auch eine andere Quelle (Nutzer, CarPlay, Kurzbefehl) diese Fahrt, nicht mehr verwerfen.
+    func adoptBeaconTrip() {
+        guard beaconTripCheck != nil else { return }
+        endBeaconTripCheck()
+        storeBeaconTripCheck(nil)
+    }
+
+    private func endBeaconTripCheck() {
+        guard beaconTripCheck != nil else { return }
+        beaconTripCheck = nil
+        stopBeaconTripRanging()
+    }
+
+    private func stopBeaconTripRanging() {
+        guard beaconRangingTimeoutWorkItem == nil, let constraint = monitoredBeaconConstraint else { return }
+        manager.stopRangingBeacons(satisfying: constraint)
     }
 
     private func restoreDistanceFilterAfterBeaconMovementConfirmation() {
@@ -1498,6 +1616,18 @@ final class LocationTracker: NSObject, ObservableObject {
     /// regulären Exit-Grace-Ablauf (siehe handleBeaconExit) und den erzwungenen Abschluss bei
     /// Rückkehr nach Ablauf von beaconExitStreakMaxDuration (siehe handleBeaconEnter).
     private func finalizeBeaconTrip(wasLight: Bool) {
+        // nil: Fahrt kam von CarPlay, Kurzbefehl oder dem Nutzer und wird immer gespeichert.
+        if !wasLight, isActive, let check = beaconTripCheck {
+            let displacement = locations.first.flatMap { first in locations.last.map { $0.distance(from: first) } } ?? 0
+            if max(totalKm, displacement / 1000) < InterruptedTrip.minimumKm {
+                discardBeaconTrip(reason: "keine nennenswerte Strecke")
+                return
+            }
+            if check.verdict(now: Date()) != .ownCar {
+                discardBeaconTrip(reason: "kein Beleg, dass der Beacon mitgefahren ist")
+                return
+            }
+        }
         Task {
             if wasLight {
                 await LocationTracker.stopLightSessionAndSave(note: "GPS-Fahrt (iBeacon)")
@@ -1562,17 +1692,10 @@ extension LocationTracker: CLLocationManagerDelegate {
                 return
             }
             let accurateFixes = newLocations.filter { $0.horizontalAccuracy > 0 && $0.horizontalAccuracy < 65 }
-            if beaconMovementBaselineLocation == nil {
-                beaconMovementBaselineLocation = accurateFixes.first
-            }
-            let fastFix = newLocations.first(where: { $0.speed >= Self.beaconMovementSpeedThreshold })
-            let farFix = fastFix == nil ? beaconMovementBaselineLocation.flatMap { baseline in
-                accurateFixes.first(where: { $0.distance(from: baseline) >= Self.beaconMovementDistanceThreshold })
-            } : nil
-            if let confirmed = fastFix ?? farFix {
-                let detail = fastFix != nil
-                    ? "\(String(format: "%.1f", confirmed.speed * 3.6)) km/h"
-                    : "Strecke ≥\(Int(Self.beaconMovementDistanceThreshold))m"
+            beaconMovementFixes.append(contentsOf: accurateFixes)
+            if !accurateFixes.isEmpty, let detail = BeaconTripCheck.movementDetail(
+                fixes: beaconMovementFixes, minSpeed: Self.beaconMovementSpeedThreshold, minDistance: Self.beaconMovementDistanceThreshold
+            ) {
                 confirmBeaconMovement(detail: detail)
             }
             return
@@ -1592,6 +1715,10 @@ extension LocationTracker: CLLocationManagerDelegate {
         if let lastLocation = valid.last {
             let speedKmh = max(0, lastLocation.speed) * 3.6
             DispatchQueue.main.async { self.currentSpeedKmh = speedKmh }
+            if beaconTripCheck != nil {
+                updateBeaconTripCheck { check in valid.forEach { check.moved(to: $0, now: $0.timestamp) } }
+                discardTripInOtherCar()
+            }
         }
     }
 
@@ -1630,11 +1757,14 @@ extension LocationTracker: CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
         guard region.identifier == Self.beaconRegionIdentifier else { return }
+        beaconContact()
         handleBeaconEnter()
     }
 
     func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
         guard region.identifier == Self.beaconRegionIdentifier else { return }
+        beaconInRange = false
+        beaconContactLost()
         handleBeaconExit()
     }
 
@@ -1657,6 +1787,7 @@ extension LocationTracker: CLLocationManagerDelegate {
             // recoverOrphanedBeaconTripIfNeeded eigentlich voraussetzt (Bugreport 2026-12-27:
             // echte, gerade gestartete Fahrt wurde nach 37s fälschlich als verwaist gestoppt).
             guard !isActive && !isLightSessionActive else { return }
+            updateBeaconTripCheck { $0.beaconLost(at: nil, lastDrivingAt: nil, now: Date()) }
             recoverOrphanedBeaconTripIfNeeded()
         case .inside:
             // didEnterRegion feuert laut CoreLocation nur bei einem frischen Übergang
@@ -1665,6 +1796,7 @@ extension LocationTracker: CLLocationManagerDelegate {
             // ganze Bewegungsbestätigung sonst für immer unausgelöst, obwohl man kurz danach
             // tatsächlich losfährt (Bugreport 2026-12-30). handleBeaconEnter() hat dieselben
             // Schutz-Guards wie ein echter Region-Eintritt, ein Doppelstart ist also ausgeschlossen.
+            beaconContact()
             handleBeaconEnter()
         case .unknown:
             break
@@ -1674,6 +1806,8 @@ extension LocationTracker: CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didRange beacons: [CLBeacon], satisfying beaconConstraint: CLBeaconIdentityConstraint) {
+        // rssi 0 = nur noch zwischengespeichert, nicht wirklich empfangen.
+        if beaconTripCheck != nil, beacons.contains(where: { $0.rssi != 0 }) { beaconContact() }
         guard beaconRangingTimeoutWorkItem != nil else { return }
         guard beacons.contains(where: { $0.proximity == .immediate }) else { return }
         beaconRangingTimeoutWorkItem?.cancel()
