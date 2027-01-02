@@ -372,6 +372,15 @@ final class LocationTracker: NSObject, ObservableObject {
         carPlayAutoStopBgTaskID = .invalid
     }
 
+    /// Ankunftszeit bei automatischem Stopp: Gestoppt wird erst Minuten nach dem Abstellen,
+    /// deshalb zählt der letzte Fix mit Fahrgeschwindigkeit. Ohne einen solchen gilt `now`.
+    static func arrivalDate(fixes: [CLLocation], start: Date?, now: Date = Date()) -> Date {
+        guard let lastDriving = fixes.last(where: { $0.speed >= beaconMovementSpeedThreshold })?.timestamp else { return now }
+        return min(now, max(lastDriving, start ?? lastDriving))
+    }
+
+    var arrivalDate: Date { Self.arrivalDate(fixes: locations, start: tripStartDate) }
+
     /// Stoppt sofort ohne Geocoding (keine Netzwerk-Abfrage) – für Kontexte mit sehr knappem
     /// Hintergrund-Zeitfenster (Kurzbefehl-Automation ohne CarPlay/Bildschirm), wo schon die
     /// kurze Wartezeit der Reverse-Geocodierung riskiert, dass der Prozess vorher beendet wird

@@ -155,6 +155,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             }
 
             let startDate = LocationTracker.shared.tripStartDate
+            let endDate = LocationTracker.shared.arrivalDate
             LocationTracker.shared.stopAndGeocode { from, to, km in
                 let start = startDate ?? Date()
                 var trip = Trip(
@@ -162,7 +163,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                     to:   to.isEmpty   ? "Zielort"  : to,
                     date: start, km: km,
                     note: "GPS via CarPlay (automatisch gestoppt)",
-                    startTime: start, endTime: Date()
+                    startTime: start, endTime: endDate
                 )
                 applyDefaultFuelData(to: &trip)
                 trip.routeCoordinatesEncoded = encodeRoute(LocationTracker.shared.routeCoordinates)

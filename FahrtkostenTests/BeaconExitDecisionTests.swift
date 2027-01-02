@@ -54,4 +54,13 @@ final class BeaconExitDecisionTests: XCTestCase {
         XCTAssertFalse(stops(fixes))
         XCTAssertTrue(stops(fixes, standstill: LocationTracker.beaconStandstillDurationOnAppOpen))
     }
+
+    func testArrivalIsLastDrivingFixNotSaveTime() {
+        let now = Date()
+        let fixes = [fix(meters: 0, speed: 15, age: 400), fix(meters: 900, speed: 5, age: 188), fix(meters: 905, speed: 0, age: 1)]
+        XCTAssertEqual(LocationTracker.arrivalDate(fixes: fixes, start: nil, now: now), fixes[1].timestamp)
+        XCTAssertEqual(LocationTracker.arrivalDate(fixes: [fixes[2]], start: nil, now: now), now)
+        let lateStart = fixes[1].timestamp.addingTimeInterval(10)
+        XCTAssertEqual(LocationTracker.arrivalDate(fixes: fixes, start: lateStart, now: now), lateStart)
+    }
 }

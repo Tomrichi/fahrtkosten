@@ -86,9 +86,9 @@ private struct IntentDataAccess {
     /// Kontroll-Sheet (gleicher Mechanismus wie beim CarPlay-Auto-Stopp). Gibt die Fahrt-ID
     /// zurück, damit eine spätere Best-Effort-Adressermittlung sie wiederfinden kann.
     @discardableResult
-    static func saveGPSTrip(km: Double, note: String, startDate: Date?, routeCoordinates: [CLLocationCoordinate2D]) -> UUID {
+    static func saveGPSTrip(km: Double, note: String, startDate: Date?, endDate: Date = Date(), routeCoordinates: [CLLocationCoordinate2D]) -> UUID {
         let start = startDate ?? Date()
-        var trip = makeTrip(from: "Startort", to: "Zielort", km: km, note: note, startTime: start, endTime: Date())
+        var trip = makeTrip(from: "Startort", to: "Zielort", km: km, note: note, startTime: start, endTime: endDate)
         trip.routeCoordinatesEncoded = encodeRoute(routeCoordinates)
         let resultID = appendTrip(trip)
         local.set(resultID.uuidString, forKey: "gpsReviewTripID")
@@ -388,8 +388,9 @@ struct GPSFahrtStoppenIntent: AppIntent {
                 let startDate   = LocationTracker.shared.tripStartDate
                 let routeCoords = LocationTracker.shared.routeCoordinates
                 let status      = LocationTracker.shared.authStatus
+                let endDate     = LocationTracker.shared.arrivalDate
                 let (km, startLoc, endLoc) = LocationTracker.shared.stopImmediately()
-                let tripID = IntentDataAccess.saveGPSTrip(km: km, note: "GPS via Kurzbefehl", startDate: startDate, routeCoordinates: routeCoords)
+                let tripID = IntentDataAccess.saveGPSTrip(km: km, note: "GPS via Kurzbefehl", startDate: startDate, endDate: endDate, routeCoordinates: routeCoords)
                 return (km, startLoc, endLoc, tripID, routeCoords.count, status)
             }
             // Punkte-Anzahl + Berechtigung mitloggen: bei 0 km/0 Punkten zeigt das, ob die

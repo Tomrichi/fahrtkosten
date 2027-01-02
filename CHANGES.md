@@ -2,6 +2,12 @@
 
 ---
 
+## Version 1.17.56 Build 201 (Januar 2027)
+
+- **Fix: Zwischenziele verschwanden.** Automatisch erfasste Fahrten wurden bis zu 60 Minuten später angehängt, wenn sie höchstens 150 m vom letzten Ziel begannen, also nach fast jedem Parken. Angehängt wird jetzt nur noch bis 5 Minuten Pause.
+- **Fix: Ankunftszeit rund 3 Minuten zu spät.** Bei automatischem Stopp (iBeacon, Kurzbefehl, CarPlay) zählt die letzte Fahrbewegung statt des Speicherzeitpunkts. GPS-light ist ausgenommen.
+- **Neu: Protokolleintrag**, wenn eine Fahrt an die vorherige angehängt wird.
+
 ## Version 1.17.56 Build 200 (Januar 2027)
 
 - **Fix: iBeacon-Fahrt startete erst nach dem Öffnen der App.** Hatte iOS die App beendet, weckte der Beacon sie zwar, iOS hielt sie aber nach rund 30 Sekunden wieder an (Bugreport 2027-01-01, zwei Fahrten). Der Wachhalter nutzt jetzt zusätzlich eine im Vordergrund begonnene Standort-Sitzung (`CLServiceSession` mit `CLLocationUpdate.liveUpdates`). iOS startet die App damit nach dem Beenden selbst neu, und sie zeichnet ohne Öffnen weiter auf. Im Simulator mit iOS 27.3 geprüft.
